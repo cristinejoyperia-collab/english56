@@ -994,11 +994,31 @@
       isSpinning = true;
       btnSpin.disabled = true;
 
+      // Filter out 'pe' and 'art' so the wheel never lands on them,
+      // while keeping all 8 subjects visible on the wheel
+      const allowedIndices = SUBJECTS
+        .map((subject, idx) => (subject.id !== 'pe' && subject.id !== 'art' ? idx : -1))
+        .filter((idx) => idx !== -1);
+
+      const chosenIndex = allowedIndices[Math.floor(Math.random() * allowedIndices.length)];
+      const count = SUBJECTS.length;
+      const sliceAngle = (Math.PI * 2) / count;
+
+      // Keep landing position safely inside the middle 70% of the chosen slice (away from borders)
+      const sliceOffset = (0.15 + Math.random() * 0.7) * sliceAngle;
+      const targetNormalized = (chosenIndex * sliceAngle + sliceOffset) % (Math.PI * 2);
+
+      // Top pointer is at 1.5 * Math.PI; calculate exact wheelAngle that aligns targetNormalized with it
+      const targetFinalAngle = (1.5 * Math.PI - targetNormalized + Math.PI * 4) % (Math.PI * 2);
+
       const startAngle = wheelAngle;
-      // 6 to 9 full rotations + random landing offset
-      const extraSpins = (6 + Math.random() * 3) * Math.PI * 2;
-      const randomOffset = Math.random() * Math.PI * 2;
-      const totalDelta = extraSpins + randomOffset;
+      const currentMod = ((startAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      const forwardRemainder = (targetFinalAngle - currentMod + Math.PI * 2) % (Math.PI * 2);
+
+      // 6 to 8 full rotations plus exact offset to hit the chosen subject
+      const extraSpins = (6 + Math.floor(Math.random() * 3)) * Math.PI * 2;
+      const totalDelta = extraSpins + forwardRemainder;
+
       const duration = 4200; // 4.2 seconds
       const startTime = performance.now();
       let lastSliceIdx = getWinningIndex(wheelAngle);
@@ -1023,7 +1043,8 @@
         if (progress < 1) {
           requestAnimationFrame(step);
         } else {
-          wheelAngle = wheelAngle % (Math.PI * 2);
+          wheelAngle = targetFinalAngle;
+          drawWheel();
           isSpinning = false;
           btnSpin.disabled = false;
           const winner = SUBJECTS[getWinningIndex(wheelAngle)];
