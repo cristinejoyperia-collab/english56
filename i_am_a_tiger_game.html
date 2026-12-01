@@ -1,0 +1,2105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>I Am A Tiger! 《我是大老虎！》 — Interactive Classroom Game</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Playful Classroom Fonts + Traditional Chinese Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      font-family: 'Comic Sans MS', 'Chalkboard SE', 'Noto Sans TC', 'Microsoft JhengHei', 'Fredoka', sans-serif;
+      background-color: #fff9eb;
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(255, 212, 59, 0.34) 0%, transparent 30%),
+        radial-gradient(circle at 88% 12%, rgba(47, 179, 68, 0.22) 0%, transparent 32%),
+        radial-gradient(circle at 85% 88%, rgba(255, 123, 28, 0.24) 0%, transparent 34%),
+        radial-gradient(circle at 14% 86%, rgba(47, 179, 68, 0.18) 0%, transparent 28%);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', 'Noto Sans TC', 'Comic Sans MS', 'Microsoft JhengHei', sans-serif;
+    }
+
+    /* Toggle Traditional Chinese visibility globally */
+    body.hide-zh .zh-text {
+      display: none !important;
+    }
+
+    /* Chunky 3D Classroom Buttons */
+    .btn-3d {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+    }
+    .btn-3d:hover:not(:disabled) {
+      filter: brightness(1.05);
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(4px);
+    }
+
+    .btn-orange {
+      background: linear-gradient(180deg, #ff922b 0%, #f76707 100%);
+      box-shadow: 0 5px 0 #c2410c, 0 8px 16px rgba(247, 103, 7, 0.28);
+    }
+    .btn-orange:active:not(:disabled) {
+      box-shadow: 0 2px 0 #c2410c;
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #40c057 0%, #2b8a3e 100%);
+      box-shadow: 0 5px 0 #1b5e20, 0 8px 16px rgba(43, 138, 62, 0.26);
+    }
+    .btn-green:active:not(:disabled) {
+      box-shadow: 0 2px 0 #1b5e20;
+    }
+
+    .btn-coral {
+      background: linear-gradient(180deg, #ff6b6b 0%, #e03131 100%);
+      box-shadow: 0 5px 0 #a61e1e, 0 8px 16px rgba(224, 49, 49, 0.26);
+    }
+    .btn-coral:active:not(:disabled) {
+      box-shadow: 0 2px 0 #a61e1e;
+    }
+
+    .btn-blue {
+      background: linear-gradient(180deg, #339af0 0%, #1c7ed6 100%);
+      box-shadow: 0 5px 0 #1864ab, 0 8px 16px rgba(28, 126, 214, 0.26);
+    }
+    .btn-blue:active:not(:disabled) {
+      box-shadow: 0 2px 0 #1864ab;
+    }
+
+    .btn-purple {
+      background: linear-gradient(180deg, #845ef7 0%, #5f3dc4 100%);
+      box-shadow: 0 5px 0 #3b2482, 0 8px 16px rgba(95, 61, 196, 0.26);
+    }
+    .btn-purple:active:not(:disabled) {
+      box-shadow: 0 2px 0 #3b2482;
+    }
+
+    .btn-amber {
+      background: linear-gradient(180deg, #ffe066 0%, #fab005 100%);
+      box-shadow: 0 4px 0 #c97a00, 0 6px 12px rgba(250, 176, 5, 0.24);
+    }
+    .btn-amber:active:not(:disabled) {
+      box-shadow: 0 2px 0 #c97a00;
+    }
+
+    /* Storybook Cover Frame */
+    .storybook-frame {
+      background: linear-gradient(135deg, #fff3bf 0%, #ffd8a8 50%, #d3f9d8 100%);
+      box-shadow: 0 16px 36px rgba(217, 119, 6, 0.24), inset 0 0 0 6px rgba(255, 255, 255, 0.88);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(-1.2deg); }
+      50% { transform: translateY(-8px) rotate(1.2deg); }
+    }
+    .animate-float {
+      animation: floatSlow 3.4s ease-in-out infinite;
+    }
+
+    /* Flashlight Stage */
+    #flashlight-stage {
+      --fx: 50%;
+      --fy: 50%;
+      --fr: 115px;
+      touch-action: none;
+    }
+    #flashlight-stage.manual-mode:not(.lights-on) {
+      cursor: none;
+    }
+    #flashlight-stage.lights-on {
+      cursor: default;
+    }
+
+    #flashlight-overlay {
+      background: radial-gradient(
+        circle var(--fr) at var(--fx) var(--fy),
+        rgba(0, 0, 0, 0) 0%,
+        rgba(0, 0, 0, 0.08) 56%,
+        rgba(0, 0, 0, 0.96) 82%,
+        rgba(0, 0, 0, 0.995) 100%
+      );
+      transition: opacity 0.55s ease;
+    }
+    #flashlight-stage.lights-on #flashlight-overlay {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #flashlight-ring {
+      position: absolute;
+      width: calc(var(--fr) * 2);
+      height: calc(var(--fr) * 2);
+      left: var(--fx);
+      top: var(--fy);
+      transform: translate(-50%, -50%);
+      border-radius: 9999px;
+      border: 3px solid rgba(255, 224, 102, 0.65);
+      box-shadow: 0 0 26px rgba(255, 224, 102, 0.38), inset 0 0 18px rgba(255, 224, 102, 0.25);
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+    #flashlight-stage.lights-on #flashlight-ring {
+      opacity: 0;
+    }
+
+    /* Shake & Pop Animations */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-9px); }
+      40% { transform: translateX(9px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: gentleShake 0.4s ease-in-out;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.9); opacity: 0; }
+      75% { transform: scale(1.02); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes mouseBounce {
+      0%, 100% { transform: translateY(0) scale(1.05); }
+      50% { transform: translateY(-10px) scale(1.12); }
+    }
+    .animate-mouse-peek {
+      animation: mouseBounce 0.75s ease-in-out infinite;
+    }
+
+    /* Full-Screen Pokéball Cup Game Stage */
+    .cup-unit {
+      position: absolute;
+      bottom: 8%;
+      width: 24%;
+      height: 76%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      pointer-events: none;
+      will-change: left, transform;
+    }
+
+    .cup-lid-wrap {
+      position: relative;
+      z-index: 25;
+      transition: transform 0.38s cubic-bezier(0.34, 1.45, 0.64, 1);
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Lifted high so the animal card underneath is completely visible */
+    .cup-lid-wrap.lifted {
+      transform: translateY(-145px);
+    }
+    @media (min-height: 740px) {
+      .cup-lid-wrap.lifted {
+        transform: translateY(-175px);
+      }
+    }
+    @media (max-height: 580px) {
+      .cup-lid-wrap.lifted {
+        transform: translateY(-110px);
+      }
+    }
+
+    .cup-lid-wrap.clickable {
+      cursor: pointer;
+    }
+    .cup-lid-wrap.clickable:hover {
+      filter: drop-shadow(0 0 18px rgba(255, 200, 0, 0.98));
+      transform: scale(1.07);
+    }
+
+    .animal-under {
+      position: absolute;
+      bottom: 16px;
+      z-index: 12;
+      transition: opacity 0.2s ease, transform 0.3s ease;
+    }
+
+    .ground-shadow {
+      width: 72%;
+      max-width: 190px;
+      height: 28px;
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.34) 0%, rgba(0, 0, 0, 0.16) 55%, rgba(0, 0, 0, 0) 76%);
+      border-radius: 50%;
+      margin-top: -10px;
+      z-index: 5;
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 100;
+    }
+  </style>
+</head>
+<body class="text-stone-800 antialiased">
+  <!-- Confetti Overlay -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- =================================================================== -->
+  <!-- 1. FULL-SCREEN STORYBOOK JUNGLE COVER (100vw x 100vh)               -->
+  <!-- =================================================================== -->
+  <section id="cover-screen" class="w-screen h-screen flex flex-col items-center justify-between p-4 sm:p-6 relative overflow-hidden bg-amber-50">
+    <!-- Full-Screen Cover Image Background (tiger.gif with SVG fallback) -->
+    <div id="cover-hero-container" class="absolute inset-0 w-full h-full z-0 flex items-center justify-center bg-amber-100">
+      <!-- Populated dynamically -->
+    </div>
+    <!-- Subtle Top & Bottom Scrims so Title and Buttons Stay Easy to Read -->
+    <div class="pointer-events-none absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-black/55 via-black/25 to-transparent z-[1]"></div>
+    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-black/60 via-black/25 to-transparent z-[1]"></div>
+
+    <!-- Top Utility Bar on Cover -->
+    <div class="w-full flex items-center justify-between z-10 max-w-6xl gap-2">
+      <div class="inline-flex items-center gap-2 bg-emerald-100/95 border-3 border-emerald-400 text-emerald-900 font-extrabold text-xs sm:text-sm tracking-wider px-4 py-1.5 rounded-full shadow-sm">
+        <span>📖</span>
+        <span>Picture Book Interactive Edition <span class="zh-text">・繪本互動遊戲</span></span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="toggleChinese()" id="cover-zh-btn"
+          class="btn-3d btn-blue px-3 sm:px-4 py-2 rounded-2xl text-white font-display font-bold text-xs sm:text-sm flex items-center gap-1.5">
+          <span>🇹🇼</span>
+          <span>中文 ON</span>
+        </button>
+        <button onclick="toggleMute()" id="cover-mute-btn"
+          class="btn-3d btn-purple px-3 sm:px-4 py-2 rounded-2xl text-white font-display font-bold text-xs sm:text-sm flex items-center gap-1.5">
+          <span id="cover-mute-icon">🔊</span>
+          <span id="cover-mute-label">Sound ON</span>
+        </button>
+        <button onclick="openUploadModal()"
+          class="btn-3d btn-green px-3.5 sm:px-4 py-2 rounded-2xl text-white font-display font-bold text-xs sm:text-sm flex items-center gap-1.5">
+          <span>⚙️</span>
+          <span>Upload Files <span class="zh-text">/ 上傳檔案</span> (18)</span>
+        </button>
+        <button onclick="toggleFullscreen()" id="cover-fs-btn"
+          class="btn-3d btn-amber px-3.5 sm:px-4 py-2 rounded-2xl text-stone-900 font-display font-bold text-xs sm:text-sm flex items-center gap-1.5">
+          <span>⛶</span>
+          <span>Fullscreen <span class="zh-text">/ 全螢幕</span></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Top-Aligned Storybook Title (leaves the full-screen cover art unobstructed in the center) -->
+    <div class="flex-1 flex flex-col items-center justify-start pt-2 sm:pt-4 text-center max-w-4xl w-full z-10 pointer-events-none">
+      <h1 class="font-display text-5xl sm:text-7xl lg:text-8xl font-bold text-amber-300 drop-shadow-[0_5px_0_rgba(124,45,18,0.9)] leading-none">
+        I Am A Tiger!
+      </h1>
+      <p class="zh-text font-display text-2xl sm:text-4xl font-bold text-white drop-shadow-[0_3px_6px_rgba(0,0,0,0.75)] mt-1">
+        「我是大老虎！」
+      </p>
+      <p class="font-display text-sm sm:text-lg font-bold text-amber-100 bg-black/35 backdrop-blur-xs px-4 py-1 rounded-full mt-2 shadow-sm">
+        Interactive Classroom Game <span class="zh-text">・趣味英語互動教室</span>
+      </p>
+    </div>
+
+    <!-- Bottom Huge Launch Buttons -->
+    <div class="w-full max-w-4xl grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5 z-10 pb-1">
+      <button onclick="enterGame('flashlight')"
+        class="btn-3d btn-orange py-3.5 sm:py-4 px-6 rounded-3xl text-white font-display font-bold flex flex-col items-center justify-center border-2 border-orange-300">
+        <div class="flex items-center gap-2.5 text-xl sm:text-2xl">
+          <span class="text-2xl sm:text-3xl">🔦</span>
+          <span>Play Flashlight Game</span>
+        </div>
+        <span class="zh-text text-sm sm:text-lg text-amber-100 mt-0.5">手電筒大冒險</span>
+      </button>
+
+      <button onclick="enterGame('pokeball')"
+        class="btn-3d btn-coral py-3.5 sm:py-4 px-6 rounded-3xl text-white font-display font-bold flex flex-col items-center justify-center border-2 border-rose-300">
+        <div class="flex items-center gap-2.5 text-xl sm:text-2xl">
+          <span class="text-2xl sm:text-3xl">🔴</span>
+          <span>Play Find the Mouse!</span>
+        </div>
+        <span class="zh-text text-sm sm:text-lg text-rose-100 mt-0.5">神奇寶貝球找老鼠</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- =================================================================== -->
+  <!-- 2. COMPACT FULL-WIDTH GAME WORKSPACE (100vw x 100vh)                -->
+  <!-- =================================================================== -->
+  <div id="game-app" class="hidden w-screen h-screen flex flex-col overflow-hidden">
+
+    <!-- COMPACT 64px TOP HEADER BAR -->
+    <header class="w-full h-16 shrink-0 bg-white/95 backdrop-blur-sm border-b-4 border-amber-300 px-3 sm:px-5 flex items-center justify-between gap-2 z-30 shadow-sm">
+      <!-- Left: Mini tiger.gif Badge + Title (returns to Cover) -->
+      <button onclick="showCoverScreen()" title="Back to Cover Screen / 回到封面"
+        class="flex items-center gap-2.5 text-left group hover:opacity-90 transition shrink-0">
+        <div id="mini-cover-container" class="w-11 h-11 rounded-xl overflow-hidden border-2 border-orange-400 bg-amber-100 shadow-xs flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+          <!-- Populated dynamically -->
+        </div>
+        <div class="hidden sm:block">
+          <h2 class="font-display text-base sm:text-lg font-bold text-orange-600 leading-none">I Am A Tiger!</h2>
+          <p class="text-[11px] font-extrabold text-emerald-700 mt-0.5">🏠 Cover <span class="zh-text">/ 封面</span></p>
+        </div>
+      </button>
+
+      <!-- Center: Large Pill Tab Switcher -->
+      <nav class="flex items-center gap-1.5 sm:gap-2 bg-amber-100/80 p-1 rounded-2xl border-2 border-amber-300">
+        <button id="tab-btn-flashlight" onclick="switchTab('flashlight')"
+          class="px-2.5 sm:px-4 py-1.5 rounded-xl font-display font-bold text-xs sm:text-sm transition-all bg-orange-500 text-white shadow-sm">
+          🔦 Flashlight Game <span class="zh-text hidden md:inline">(手電筒遊戲)</span>
+        </button>
+        <button id="tab-btn-pokeball" onclick="switchTab('pokeball')"
+          class="px-2.5 sm:px-4 py-1.5 rounded-xl font-display font-bold text-xs sm:text-sm transition-all text-stone-700 hover:bg-amber-200/70">
+          🔴 Find the Mouse! <span class="zh-text hidden md:inline">(找找小老鼠)</span>
+        </button>
+      </nav>
+
+      <!-- Right: 中文 Toggle, Fullscreen, Sound Toggle, Upload Files -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="toggleChinese()" id="header-zh-btn" title="Toggle Traditional Chinese / 切換繁體中文"
+          class="px-2.5 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 text-sky-900 font-bold text-xs sm:text-sm transition flex items-center gap-1">
+          <span>🇹🇼</span>
+          <span id="header-zh-label">中文 ON</span>
+        </button>
+        <button onclick="toggleFullscreen()" id="header-fs-btn" title="Toggle Fullscreen / 全螢幕"
+          class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 border-2 border-amber-300 text-stone-800 font-bold text-xs sm:text-sm transition flex items-center gap-1">
+          <span>⛶</span>
+          <span class="hidden xl:inline">Fullscreen</span>
+        </button>
+        <button id="mute-btn" onclick="toggleMute()" title="Toggle Sound Effects / 音效開關"
+          class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 border-2 border-amber-300 text-stone-800 font-bold text-xs sm:text-sm transition flex items-center gap-1">
+          <span id="mute-icon">🔊</span>
+          <span id="mute-label" class="hidden xl:inline">Sound</span>
+        </button>
+        <button onclick="openUploadModal()" title="Upload Custom Photos & Sounds / 上傳檔案"
+          class="px-2.5 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 border-2 border-emerald-300 text-emerald-900 font-bold text-xs sm:text-sm transition flex items-center gap-1">
+          <span>⚙️</span>
+          <span class="hidden md:inline">Upload <span class="zh-text">上傳</span> (18)</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ================================================================= -->
+    <!-- TAB 1: AUTOMATIC FAST-PACED FLASHLIGHT GAME (calc(100vh - 64px))  -->
+    <!-- ================================================================= -->
+    <section id="tab-flashlight" class="w-full h-[calc(100vh-64px)] p-2.5 sm:p-3.5 overflow-hidden">
+      <!-- Full-Screen Split Layout -->
+      <div id="fl-game-view" class="w-full h-full flex flex-col lg:flex-row gap-3 sm:gap-4">
+
+        <!-- Left Stage (~64% width on desktop, 100% height): Pitch-Dark Jungle Canvas -->
+        <div class="w-full lg:w-[64%] h-[54%] lg:h-full bg-white rounded-3xl border-4 border-amber-300 shadow-lg p-2 sm:p-2.5 flex flex-col">
+          <div id="flashlight-stage"
+            class="relative w-full h-full rounded-2xl overflow-hidden bg-stone-950 border-3 border-stone-800 shadow-inner select-none">
+
+            <!-- Floating Top Toolbar Inside Dark Stage -->
+            <div class="absolute top-2.5 left-2.5 right-2.5 z-30 flex flex-wrap items-center justify-between gap-1.5 pointer-events-none">
+              <!-- Speed Selector -->
+              <div class="pointer-events-auto flex items-center gap-1 bg-stone-900/85 backdrop-blur-xs border border-amber-400/40 rounded-xl p-1 shadow-md">
+                <span class="text-[11px] font-extrabold text-amber-300 px-1.5">Speed <span class="zh-text">速度</span>:</span>
+                <button onclick="setFlashlightSpeed('normal')" id="speed-normal"
+                  class="px-2 py-1 rounded-lg text-xs font-bold bg-stone-800 text-stone-200 hover:bg-stone-700">
+                  Normal <span class="zh-text">普通</span>
+                </button>
+                <button onclick="setFlashlightSpeed('fast')" id="speed-fast"
+                  class="px-2 py-1 rounded-lg text-xs font-bold bg-orange-500 text-white">
+                  Fast <span class="zh-text">快速</span>
+                </button>
+                <button onclick="setFlashlightSpeed('turbo')" id="speed-turbo"
+                  class="px-2 py-1 rounded-lg text-xs font-bold bg-stone-800 text-stone-200 hover:bg-stone-700">
+                  Turbo <span class="zh-text">超快</span> 🔥
+                </button>
+                <button onclick="toggleFlashlightMode()" id="fl-mode-btn"
+                  class="px-2 py-1 rounded-lg text-xs font-bold bg-purple-600 text-white hover:bg-purple-500 transition">
+                  Manual <span class="zh-text">手動模式</span>
+                </button>
+              </div>
+
+              <!-- Beam Size & Dark/Lights Badge -->
+              <div class="pointer-events-auto flex items-center gap-1 bg-stone-900/85 backdrop-blur-xs border border-amber-400/40 rounded-xl p-1 shadow-md">
+                <span class="text-[11px] font-extrabold text-amber-300 px-1.5 hidden sm:inline">Beam <span class="zh-text">光圈</span>:</span>
+                <button onclick="setBeamSize('small')" id="beam-small"
+                  class="px-2 py-1 rounded-lg text-xs font-bold bg-stone-800 text-stone-200 hover:bg-stone-700">
+                  S <span class="zh-text">小</span>
+                </button>
+                <button onclick="setBeamSize('medium')" id="beam-medium"
+                  class="px-2 py-1 rounded-lg text-xs font-bold bg-orange-500 text-white">
+                  M <span class="zh-text">中</span>
+                </button>
+                <button onclick="setBeamSize('large')" id="beam-large"
+                  class="px-2 py-1 rounded-lg text-xs font-bold bg-stone-800 text-stone-200 hover:bg-stone-700">
+                  L <span class="zh-text">大</span>
+                </button>
+                <span id="fl-lights-badge" class="ml-1 text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-stone-800 text-amber-300">
+                  🔦 Dark <span class="zh-text">關燈中</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Scene Image Layer -->
+            <div id="fl-media-layer" class="absolute inset-0 w-full h-full flex items-center justify-center bg-amber-50">
+              <!-- Populated dynamically -->
+            </div>
+
+            <!-- Darkness Mask & Glowing Spotlight Ring -->
+            <div id="flashlight-overlay" class="absolute inset-0 w-full h-full"></div>
+            <div id="flashlight-ring"></div>
+          </div>
+        </div>
+
+        <!-- Right Control Panel (~36% width on desktop, 100% height) -->
+        <div class="w-full lg:w-[36%] h-[46%] lg:h-full bg-white rounded-3xl border-4 border-amber-300 shadow-lg p-3.5 sm:p-5 flex flex-col justify-between gap-2.5 overflow-y-auto">
+          <!-- Progress Pill & Score -->
+          <div class="flex items-center justify-between gap-2">
+            <div class="bg-orange-100 border-2 border-orange-300 text-orange-800 font-display font-bold px-3 py-1 rounded-2xl text-xs sm:text-base">
+              Question <span id="fl-q-num">1</span> / 6 <span class="zh-text text-orange-700">(第 <span id="fl-q-num-zh">1</span> 題)</span>
+            </div>
+            <div class="bg-green-100 border-2 border-green-300 text-green-800 font-display font-bold px-3 py-1 rounded-2xl text-xs sm:text-base">
+              ⭐ Score <span class="zh-text">分數</span>: <span id="fl-score">0</span>
+            </div>
+          </div>
+
+          <!-- Sentence Clue Card with Show / Hide Toggle -->
+          <div class="bg-amber-50 border-3 border-dashed border-amber-400 rounded-2xl p-3 sm:p-4 text-center relative">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-amber-700">Story Clue <span class="zh-text">故事線索</span></span>
+              <button onclick="toggleClueVisibility()" id="clue-toggle-btn"
+                class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-white border border-amber-300 text-stone-700 hover:bg-amber-100">
+                👁️ Hide <span class="zh-text">隱藏句子</span>
+              </button>
+            </div>
+            <div id="fl-clue-wrap">
+              <p id="fl-clue-text" class="font-display text-lg sm:text-xl font-bold text-stone-800 leading-snug">
+                "The mouse has stripes like a tiger."
+              </p>
+              <p id="fl-clue-zh" class="zh-text font-display text-base sm:text-lg font-bold text-amber-800 mt-1">
+                「小老鼠有像老虎一樣的條紋。」
+              </p>
+            </div>
+            <p id="fl-clue-hidden-msg" class="hidden font-display text-base sm:text-lg font-bold text-amber-700 italic">
+              Clue hidden — look closely! <span class="zh-text block not-italic text-sm mt-0.5">句子已隱藏，用眼睛仔細找找看！🔦</span>
+            </p>
+          </div>
+
+          <!-- Two Huge High-Contrast Classroom Answer Buttons -->
+          <div class="flex flex-col gap-2.5 sm:gap-3 my-auto">
+            <button id="btn-ans-tiger" onclick="submitFlashlightAnswer(true)"
+              class="btn-3d btn-green w-full py-3 sm:py-4 px-4 rounded-2xl text-white font-display font-bold flex flex-col items-center justify-center disabled:opacity-55">
+              <div class="flex items-center gap-2.5 text-lg sm:text-2xl">
+                <span class="text-2xl sm:text-3xl">🐯</span>
+                <span>You are a tiger!</span>
+              </div>
+              <span class="zh-text text-sm sm:text-base text-emerald-100 mt-0.5">「你是老虎！」</span>
+            </button>
+
+            <button id="btn-ans-not-tiger" onclick="submitFlashlightAnswer(false)"
+              class="btn-3d btn-purple w-full py-3 sm:py-4 px-4 rounded-2xl text-white font-display font-bold flex flex-col items-center justify-center disabled:opacity-55">
+              <div class="flex items-center gap-2.5 text-lg sm:text-2xl">
+                <span class="text-2xl sm:text-3xl">🐭</span>
+                <span>No! You're not a tiger.</span>
+              </div>
+              <span class="zh-text text-sm sm:text-base text-purple-100 mt-0.5">「不對！你不是老虎。」</span>
+            </button>
+          </div>
+
+          <!-- Feedback Banner -->
+          <div id="fl-feedback-area" class="hidden animate-pop rounded-2xl p-2.5 sm:p-3 border-2 text-center">
+            <p id="fl-feedback-title" class="font-display font-bold text-base sm:text-lg leading-tight"></p>
+            <p id="fl-feedback-sub" class="text-xs sm:text-sm font-bold opacity-95 mt-0.5"></p>
+          </div>
+
+          <!-- Prev / Next Navigation -->
+          <div class="flex items-center justify-between gap-2.5 pt-1 border-t-2 border-amber-100">
+            <button id="fl-prev-btn" onclick="prevFlashlightQuestion()"
+              class="btn-3d px-3.5 py-2.5 rounded-2xl bg-stone-200 hover:bg-stone-300 text-stone-800 font-display font-bold text-sm sm:text-base disabled:opacity-45">
+              ⬅️ Prev <span class="zh-text">上一題</span>
+            </button>
+            <button id="fl-next-btn" onclick="nextFlashlightQuestion()"
+              class="btn-3d btn-orange flex-1 py-2.5 px-4 rounded-2xl text-white font-display font-bold text-sm sm:text-lg">
+              Next Question ➡️ <span class="zh-text">下一題</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 1 Full-Viewport Summary Card -->
+      <div id="fl-end-view" class="hidden w-full h-full flex items-center justify-center">
+        <div class="max-w-2xl w-full bg-white rounded-3xl border-4 border-amber-300 shadow-2xl p-8 text-center animate-pop">
+          <div class="text-7xl mb-3">🏆🐯🎉</div>
+          <h2 class="font-display text-4xl sm:text-5xl font-bold text-orange-600 mb-1">Amazing Detective Work!</h2>
+          <p class="zh-text font-display text-2xl sm:text-3xl font-bold text-amber-700 mb-2">太厲害了！小小偵探過關囉！</p>
+          <p class="text-base sm:text-lg font-bold text-stone-600 mb-5">
+            You finished all 6 Flashlight Mysteries! <span class="zh-text block text-sm mt-0.5">你完成了全部 6 題手電筒大挑戰！</span>
+          </p>
+          <div class="inline-block bg-amber-100 border-4 border-amber-300 rounded-3xl px-10 py-4 mb-7">
+            <p class="text-sm font-extrabold uppercase text-amber-800">Final Score <span class="zh-text">/ 總分數</span></p>
+            <p class="font-display text-5xl sm:text-6xl font-bold text-orange-600"><span id="fl-final-score">6</span> / 6</p>
+          </div>
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <button onclick="resetFlashlightGame()"
+              class="btn-3d btn-orange w-full sm:w-auto px-7 py-3.5 rounded-2xl text-white font-display font-bold text-lg sm:text-xl">
+              Play Again 🔄 <span class="zh-text block text-sm text-amber-100">再玩一次</span>
+            </button>
+            <button onclick="switchTab('pokeball')"
+              class="btn-3d btn-green w-full sm:w-auto px-7 py-3.5 rounded-2xl text-white font-display font-bold text-lg sm:text-xl">
+              🔴 Go to Pokéball Game <span class="zh-text block text-sm text-emerald-100">去玩寶貝球遊戲</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TAB 2: FIND THE MOUSE! (10-ROUND FULL-SCREEN POKÉBALL CUP GAME)    -->
+    <!-- ================================================================= -->
+    <section id="tab-pokeball" class="hidden w-full h-[calc(100vh-64px)] p-2.5 sm:p-3.5 overflow-hidden">
+      <div id="pb-game-view" class="w-full h-full bg-white rounded-3xl border-4 border-amber-300 shadow-lg p-3 sm:p-4 flex flex-col justify-between">
+
+        <!-- Top HUD Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b-2 border-amber-100 shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="bg-orange-100 border-2 border-orange-300 text-orange-800 font-display font-bold px-3 py-1 rounded-2xl text-xs sm:text-base">
+              Round <span id="pb-round">1</span> / 10 <span class="zh-text text-orange-700">(第 <span id="pb-round-zh">1</span> 回合)</span>
+            </span>
+            <span class="bg-green-100 border-2 border-green-300 text-green-800 font-display font-bold px-3 py-1 rounded-2xl text-xs sm:text-base">
+              ⭐ Score <span class="zh-text">分數</span>: <span id="pb-score">0</span>
+            </span>
+          </div>
+
+          <!-- Instruction Banner -->
+          <div class="text-center order-3 lg:order-2 w-full lg:w-auto">
+            <h2 id="pb-prompt" class="font-display text-base sm:text-xl font-bold text-stone-800 leading-tight">
+              Remember where the mouse is! 🐭
+            </h2>
+            <p id="pb-prompt-zh" class="zh-text font-display text-sm sm:text-base font-bold text-emerald-700 leading-tight">
+              記住小老鼠躲在哪裡喔！
+            </p>
+          </div>
+
+          <!-- Speed Meter Badge + Restart -->
+          <div class="flex items-center gap-2 order-2 lg:order-3">
+            <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl px-3 py-1 flex items-center gap-2">
+              <span id="pb-speed-label" class="font-display font-bold text-xs sm:text-sm text-purple-900 whitespace-nowrap">
+                Level 1 <span class="zh-text">慢速</span>
+              </span>
+              <div id="pb-speed-bars" class="hidden sm:flex items-end gap-0.5 h-4">
+                <!-- 10 visual speed bars populated by JS -->
+              </div>
+            </div>
+            <button onclick="resetPokeballGame()" title="Restart 10 Rounds / 重新開始"
+              class="px-2.5 py-1 rounded-xl bg-stone-100 hover:bg-stone-200 border-2 border-stone-300 text-stone-700 font-bold text-xs sm:text-sm">
+              🔄
+            </button>
+          </div>
+        </div>
+
+        <!-- Grassy Full-Screen Arena Floor (4 Evenly Spaced Slots) -->
+        <div id="pb-stage"
+          class="relative w-full flex-1 my-2 rounded-3xl bg-gradient-to-b from-sky-100/80 via-emerald-50/60 to-emerald-200/85 border-3 border-emerald-300 overflow-hidden shadow-inner">
+          <!-- Decorative Horizon Grass Strip -->
+          <div class="absolute bottom-0 inset-x-0 h-16 bg-gradient-to-t from-emerald-400/45 to-transparent pointer-events-none"></div>
+          <!-- 4 Pokéball Cup Units injected dynamically -->
+        </div>
+
+        <!-- Bottom Action Bar -->
+        <div class="shrink-0 flex items-center justify-center gap-4 min-h-[60px]">
+          <p id="pb-subprompt" class="hidden sm:block font-display font-bold text-sm sm:text-base text-stone-600">
+            Tap "Start Shuffling!" to cover the 4 animals! <span class="zh-text text-emerald-700">點擊「開始洗牌！」蓋住 4 隻動物！</span>
+          </p>
+          <button id="pb-start-btn" onclick="startPokeballShuffle()"
+            class="btn-3d btn-orange px-7 sm:px-10 py-2.5 rounded-2xl text-white font-display font-bold text-lg sm:text-2xl tracking-wide">
+            ▶ Click to Start! <span class="zh-text text-amber-100 text-base sm:text-xl">點這裡開始！</span>
+          </button>
+
+          <button id="pb-next-btn" onclick="nextPokeballRound()"
+            class="hidden btn-3d btn-green px-7 sm:px-10 py-2.5 rounded-2xl text-white font-display font-bold text-lg sm:text-2xl">
+            Next Round ➡️ <span class="zh-text text-emerald-100 text-base sm:text-xl">下一回合</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Round 10 Full-Screen Celebration Modal -->
+      <div id="pb-end-view" class="hidden w-full h-full flex items-center justify-center">
+        <div class="max-w-2xl w-full bg-white rounded-3xl border-4 border-amber-300 shadow-2xl p-8 text-center animate-pop">
+          <div class="text-7xl mb-3">🏆🐭🎉</div>
+          <h2 class="font-display text-4xl sm:text-5xl font-bold text-orange-600 mb-1">Mouse-Finding Champion!</h2>
+          <p class="zh-text font-display text-2xl sm:text-3xl font-bold text-amber-700 mb-2">太強了！尋找小老鼠大冠軍！</p>
+          <p class="text-base sm:text-lg font-bold text-stone-600 mb-3">
+            You completed all 10 Pokéball rounds! <span class="zh-text block text-sm mt-0.5">你完成了全部 10 回合寶貝球大考驗！</span>
+          </p>
+          <div id="pb-star-rating" class="text-4xl sm:text-5xl mb-5 tracking-widest">⭐⭐⭐⭐⭐</div>
+          <div class="inline-block bg-amber-100 border-4 border-amber-300 rounded-3xl px-10 py-4 mb-7">
+            <p class="text-sm font-extrabold uppercase text-amber-800">Final Score <span class="zh-text">/ 總分數</span></p>
+            <p class="font-display text-5xl sm:text-6xl font-bold text-orange-600"><span id="pb-final-score">10</span> / 10</p>
+          </div>
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <button onclick="resetPokeballGame()"
+              class="btn-3d btn-orange w-full sm:w-auto px-7 py-3.5 rounded-2xl text-white font-display font-bold text-lg sm:text-xl">
+              Play Again 🔄 <span class="zh-text block text-sm text-amber-100">再玩一次</span>
+            </button>
+            <button onclick="switchTab('flashlight')"
+              class="btn-3d btn-blue w-full sm:w-auto px-7 py-3.5 rounded-2xl text-white font-display font-bold text-lg sm:text-xl">
+              🔦 Flashlight Game <span class="zh-text block text-sm text-sky-100">去玩手電筒遊戲</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- 3. TEACHER ASSET MANAGER MODAL (18 EXACT FILES + BULK UPLOAD)       -->
+  <!-- =================================================================== -->
+  <div id="upload-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-5">
+    <div class="bg-white rounded-3xl border-4 border-amber-300 shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-pop">
+      <div class="p-4 sm:p-5 bg-amber-50 border-b-2 border-amber-200 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="font-display text-xl sm:text-2xl font-bold text-orange-600">
+            ⚙️ Teacher Asset Manager <span class="zh-text text-amber-700">/ 老師檔案管理</span> (18)
+          </h3>
+          <p class="text-xs sm:text-sm font-bold text-stone-600">
+            Place files in the same folder OR bulk-upload to auto-match by filename!
+            <span class="zh-text block text-emerald-700">可將檔案放在同一資料夾，或一次選取多個檔案自動配對！</span>
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="cursor-pointer btn-3d btn-blue px-4 py-2 rounded-2xl text-white font-display font-bold text-xs sm:text-sm flex items-center gap-1.5">
+            <span>📂 Bulk Upload Multiple Files <span class="zh-text">(一次上傳全部檔案)</span></span>
+            <input type="file" multiple accept="image/*,audio/*" class="hidden" onchange="handleBulkFileSelect(event)" />
+          </label>
+          <button onclick="closeUploadModal()"
+            class="w-10 h-10 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-700 font-extrabold text-xl flex items-center justify-center shrink-0">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <div id="bulk-feedback-bar" class="hidden px-5 py-2 bg-emerald-100 border-b border-emerald-300 text-emerald-900 font-bold text-xs sm:text-sm"></div>
+
+      <div id="upload-list" class="p-4 sm:p-5 overflow-y-auto space-y-4">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="p-4 bg-amber-50 border-t-2 border-amber-200 flex flex-wrap items-center justify-between gap-2">
+        <button onclick="clearCustomUploads()"
+          class="px-4 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold text-sm">
+          Reset Uploads <span class="zh-text">/ 清除上傳</span>
+        </button>
+        <button onclick="closeUploadModal()"
+          class="btn-3d btn-green px-7 py-2.5 rounded-2xl text-white font-display font-bold text-lg">
+          Done ✓ <span class="zh-text">完成</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- APPLICATION JAVASCRIPT                                              -->
+  <!-- =================================================================== -->
+  <script>
+    /* =========================================================================
+       1. GAME DATA & 18-FILE ASSET REGISTRY
+       ========================================================================= */
+    const FLASHLIGHT_ITEMS = [
+      {
+        id: 1,
+        file: '1_mouse_stripes.jpg',
+        clue: 'The mouse has stripes like a tiger.',
+        clueZh: '「小老鼠有像老虎一樣的條紋。」',
+        isTiger: false,
+        caption: 'A tiny mouse painted with tiger stripes! 小老鼠畫上了老虎條紋！',
+        feedbackSub: 'Right! That is a sneaky mouse, not a tiger! 🐭 <span class="zh-text block">答對了！那是調皮的小老鼠，不是老虎喔！</span>'
+      },
+      {
+        id: 2,
+        file: '2_mouse_big_hands.jpg',
+        clue: 'The mouse has big hands.',
+        clueZh: '「小老鼠有大大的手。」',
+        isTiger: false,
+        caption: 'A cheeky mouse wearing giant paws! 小老鼠戴上了大大的手掌！',
+        feedbackSub: 'Right! That is a sneaky mouse, not a tiger! 🐭 <span class="zh-text block">答對了！那是調皮的小老鼠，不是老虎喔！</span>'
+      },
+      {
+        id: 3,
+        file: '3_tiger_eats_cheese.jpg',
+        clue: 'The tiger eats cheese.',
+        clueZh: '「老虎在吃起司。」',
+        isTiger: false,
+        caption: 'Tigers do not eat cheese! 老虎不會吃起司喔！',
+        feedbackSub: 'Right! Tigers don\'t eat cheese — you\'re not a tiger! 🧀 <span class="zh-text block">答對了！老虎不吃起司，你不是老虎喔！</span>'
+      },
+      {
+        id: 4,
+        file: '4_tiger_hangs_trees.jpg',
+        clue: 'The tiger hangs in trees.',
+        clueZh: '「老虎掛在樹上。」',
+        isTiger: false,
+        caption: 'Tigers do not hang in trees! 老虎不會倒掛在樹上喔！',
+        feedbackSub: 'Right! Tigers don\'t hang in trees — you\'re not a tiger! 🌳 <span class="zh-text block">答對了！老虎不會掛在樹上，你不是老虎喔！</span>'
+      },
+      {
+        id: 5,
+        file: '5_tiger_climbs_tree.jpg',
+        clue: 'The tiger climbs a tree.',
+        clueZh: '「老虎在爬樹。」',
+        isTiger: true,
+        caption: 'A real tiger climbing up a tree! 老虎正努力往樹上爬！',
+        feedbackSub: 'Yes! That really is a tiger! 🐯 <span class="zh-text block">沒錯！這真的是一隻老虎！</span>'
+      },
+      {
+        id: 6,
+        file: '6_mouse_roars.jpg',
+        clue: 'The mouse roars like a tiger.',
+        clueZh: '「小老鼠像老虎一樣大吼。」',
+        isTiger: false,
+        caption: 'A little mouse letting out a mighty ROAR! 小老鼠發出大大的吼聲！',
+        feedbackSub: 'Right! That is a roaring mouse, not a tiger! 🐭 <span class="zh-text block">答對了！那是愛大吼的小老鼠，不是老虎喔！</span>'
+      }
+    ];
+
+    // All 7 animal photos in .png format with lowercase English + kid-friendly Traditional Chinese
+    const ANIMALS = [
+      { key: 'mouse',     name: 'mouse',     nameZh: '小老鼠', file: 'mouse.png',     emoji: '🐭', color: 'bg-amber-100 border-amber-400' },
+      { key: 'raccoon',   name: 'raccoon',   nameZh: '小浣熊', file: 'raccoon.png',   emoji: '🦝', color: 'bg-slate-100 border-slate-400' },
+      { key: 'fox',       name: 'fox',       nameZh: '小狐狸', file: 'fox.png',       emoji: '🦊', color: 'bg-orange-100 border-orange-400' },
+      { key: 'snake',     name: 'snake',     nameZh: '小蛇',   file: 'snake.png',     emoji: '🐍', color: 'bg-lime-100 border-lime-400' },
+      { key: 'bird',      name: 'bird',      nameZh: '小鳥',   file: 'bird.png',      emoji: '🐦', color: 'bg-sky-100 border-sky-400' },
+      { key: 'tiger',     name: 'tiger',     nameZh: '大老虎', file: 'tiger.png',     emoji: '🐯', color: 'bg-yellow-100 border-yellow-400' },
+      { key: 'crocodile', name: 'crocodile', nameZh: '大鱷魚', file: 'crocodile.png', emoji: '🐊', color: 'bg-emerald-100 border-emerald-400' }
+    ];
+
+    const ALL_18_FILENAMES = [
+      'tiger.gif',
+      'pokeball_close.png',
+      'pokeball_open.jpg',
+      'correct.mp3',
+      'wrong.mp3',
+      ...FLASHLIGHT_ITEMS.map((i) => i.file),
+      ...ANIMALS.map((a) => a.file)
+    ];
+
+    const customAssets = {};
+    const assetStatus = {}; // filename -> 'loaded' | 'uploaded' | 'fallback'
+
+    function getAssetSrc(filename) {
+      return customAssets[filename] || filename;
+    }
+
+    function probeAllAssets() {
+      const imageFiles = [
+        'tiger.gif',
+        'pokeball_close.png',
+        'pokeball_open.jpg',
+        ...FLASHLIGHT_ITEMS.map((i) => i.file),
+        ...ANIMALS.map((a) => a.file)
+      ];
+      imageFiles.forEach((file) => {
+        if (customAssets[file]) {
+          assetStatus[file] = 'uploaded';
+          return;
+        }
+        const img = new Image();
+        img.onload = () => {
+          if (!customAssets[file]) assetStatus[file] = 'loaded';
+          refreshModalStatusIfOpen();
+        };
+        img.onerror = () => {
+          if (!customAssets[file]) assetStatus[file] = 'fallback';
+          refreshModalStatusIfOpen();
+        };
+        img.src = file;
+      });
+
+      ['correct.mp3', 'wrong.mp3'].forEach((file) => {
+        if (customAssets[file]) {
+          assetStatus[file] = 'uploaded';
+          return;
+        }
+        const audio = new Audio();
+        audio.oncanplaythrough = () => {
+          if (!customAssets[file]) assetStatus[file] = 'loaded';
+          refreshModalStatusIfOpen();
+        };
+        audio.onerror = () => {
+          if (!customAssets[file]) assetStatus[file] = 'fallback';
+          refreshModalStatusIfOpen();
+        };
+        audio.src = file;
+      });
+    }
+
+    function refreshModalStatusIfOpen() {
+      const modal = document.getElementById('upload-modal');
+      if (modal && !modal.classList.contains('hidden')) {
+        renderUploadList();
+      }
+    }
+
+    /* =========================================================================
+       2. TRADITIONAL CHINESE TOGGLE & FULLSCREEN API
+       ========================================================================= */
+    let showChinese = true;
+
+    function toggleChinese() {
+      playSound('click');
+      showChinese = !showChinese;
+      document.body.classList.toggle('hide-zh', !showChinese);
+      const label = showChinese ? '中文 ON' : '中文 OFF';
+      const coverBtn = document.getElementById('cover-zh-btn');
+      const headerLabel = document.getElementById('header-zh-label');
+      if (coverBtn) coverBtn.innerHTML = `<span>🇹🇼</span><span>${label}</span>`;
+      if (headerLabel) headerLabel.textContent = label;
+    }
+
+    function toggleFullscreen() {
+      playSound('click');
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+      const isFs = Boolean(document.fullscreenElement);
+      const coverBtn = document.getElementById('cover-fs-btn');
+      const headerBtn = document.getElementById('header-fs-btn');
+      if (coverBtn) coverBtn.innerHTML = isFs
+        ? '<span>🗗</span><span>Exit Full <span class="zh-text">/ 退出全螢幕</span></span>'
+        : '<span>⛶</span><span>Fullscreen <span class="zh-text">/ 全螢幕</span></span>';
+      if (headerBtn) headerBtn.innerHTML = isFs
+        ? '<span>🗗</span><span class="hidden xl:inline">Exit</span>'
+        : '<span>⛶</span><span class="hidden xl:inline">Fullscreen</span>';
+    });
+
+    /* =========================================================================
+       3. SOUND EFFECTS (Custom MP3 + Web Audio API Fallback)
+       ========================================================================= */
+    let audioCtx = null;
+    let isMuted = false;
+
+    function ensureAudio() {
+      if (isMuted) return null;
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playSynthSound(type) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      if (type === 'click') {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(220, now + 0.06);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.07);
+      } else if (type === 'correct') {
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.08);
+          gain.gain.setValueAtTime(0.18, now + i * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.28);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.08);
+          osc.stop(now + i * 0.08 + 0.3);
+        });
+      } else if (type === 'wrong') {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(250, now);
+        osc.frequency.linearRampToValueAtTime(160, now + 0.22);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      } else if (type === 'whoosh') {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.exponentialRampToValueAtTime(420, now + 0.07);
+        osc.frequency.exponentialRampToValueAtTime(160, now + 0.14);
+        gain.gain.setValueAtTime(0.07, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.16);
+      } else if (type === 'fanfare') {
+        const notes = [523.25, 659.25, 783.99, 659.25, 1046.5];
+        const times = [0, 0.11, 0.22, 0.34, 0.45];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + times[i]);
+          gain.gain.setValueAtTime(0.2, now + times[i]);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + times[i] + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + times[i]);
+          osc.stop(now + times[i] + 0.38);
+        });
+      }
+    }
+
+    function playSound(type) {
+      if (isMuted) return;
+      if (type === 'correct' || type === 'wrong') {
+        const filename = type === 'correct' ? 'correct.mp3' : 'wrong.mp3';
+        const audio = new Audio(getAssetSrc(filename));
+        audio.volume = 0.92;
+        let fellBack = false;
+        const fallback = () => {
+          if (!fellBack) {
+            fellBack = true;
+            playSynthSound(type);
+          }
+        };
+        audio.addEventListener('error', fallback, { once: true });
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(fallback);
+        }
+        return;
+      }
+      playSynthSound(type);
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById('mute-icon').textContent = isMuted ? '🔇' : '🔊';
+      document.getElementById('mute-label').textContent = isMuted ? 'Muted' : 'Sound';
+      const coverIcon = document.getElementById('cover-mute-icon');
+      const coverLabel = document.getElementById('cover-mute-label');
+      if (coverIcon) coverIcon.textContent = isMuted ? '🔇' : '🔊';
+      if (coverLabel) coverLabel.textContent = isMuted ? 'Sound OFF' : 'Sound ON';
+      if (!isMuted) playSound('click');
+    }
+
+    /* =========================================================================
+       4. CONFETTI ENGINE
+       ========================================================================= */
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const confettiCtx = confettiCanvas.getContext('2d');
+    let confettiParticles = [];
+    let confettiAnimating = false;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfetti);
+    resizeConfetti();
+
+    function launchConfetti(count = 80) {
+      const colors = ['#ff7b1c', '#ffd43b', '#40c057', '#339af0', '#ff6b6b', '#9775fa'];
+      for (let i = 0; i < count; i++) {
+        confettiParticles.push({
+          x: window.innerWidth * (0.2 + Math.random() * 0.6),
+          y: window.innerHeight * 0.35,
+          vx: (Math.random() - 0.5) * 14,
+          vy: -Math.random() * 12 - 4,
+          size: Math.random() * 8 + 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 14,
+          life: 1
+        });
+      }
+      if (!confettiAnimating) {
+        confettiAnimating = true;
+        requestAnimationFrame(animateConfetti);
+      }
+    }
+
+    function animateConfetti() {
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiParticles.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.36;
+        p.rot += p.vRot;
+        p.life -= 0.012;
+        confettiCtx.save();
+        confettiCtx.translate(p.x, p.y);
+        confettiCtx.rotate((p.rot * Math.PI) / 180);
+        confettiCtx.globalAlpha = Math.max(0, p.life);
+        confettiCtx.fillStyle = p.color;
+        confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        confettiCtx.restore();
+      });
+      confettiParticles = confettiParticles.filter((p) => p.life > 0 && p.y < confettiCanvas.height + 40);
+      if (confettiParticles.length > 0) {
+        requestAnimationFrame(animateConfetti);
+      } else {
+        confettiAnimating = false;
+      }
+    }
+
+    /* =========================================================================
+       5. COVER SCREEN, CUSTOM SVG STORYBOOK FALLBACKS & NAVIGATION
+       ========================================================================= */
+    function getCharmingTigerSVG() {
+      return `
+        <svg viewBox="0 0 200 200" class="w-full h-full p-2" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="tigerBg" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fff9db"/>
+              <stop offset="100%" stop-color="#ffd8a8"/>
+            </radialGradient>
+          </defs>
+          <rect width="200" height="200" rx="28" fill="url(#tigerBg)"/>
+          <circle cx="48" cy="54" r="24" fill="#ff922b" stroke="#5c2b00" stroke-width="5"/>
+          <circle cx="48" cy="54" r="12" fill="#ffd8a8"/>
+          <circle cx="152" cy="54" r="24" fill="#ff922b" stroke="#5c2b00" stroke-width="5"/>
+          <circle cx="152" cy="54" r="12" fill="#ffd8a8"/>
+          <ellipse cx="100" cy="112" rx="68" ry="60" fill="#ff922b" stroke="#5c2b00" stroke-width="5"/>
+          <path d="M 85 55 L 100 76 L 115 55 Z" fill="#5c2b00"/>
+          <path d="M 65 62 L 77 78 L 83 60 Z" fill="#5c2b00"/>
+          <path d="M 135 62 L 123 78 L 117 60 Z" fill="#5c2b00"/>
+          <path d="M 34 104 L 58 108 L 36 118 Z" fill="#5c2b00"/>
+          <path d="M 166 104 L 142 108 L 164 118 Z" fill="#5c2b00"/>
+          <ellipse cx="100" cy="130" rx="34" ry="24" fill="#fff4e6"/>
+          <circle cx="72" cy="102" r="9" fill="#2b1810"/>
+          <circle cx="75" cy="99" r="3" fill="#ffffff"/>
+          <circle cx="128" cy="102" r="9" fill="#2b1810"/>
+          <circle cx="131" cy="99" r="3" fill="#ffffff"/>
+          <polygon points="90,120 110,120 100,132" fill="#e8590c"/>
+          <path d="M 100 132 Q 90 144 80 136" fill="none" stroke="#5c2b00" stroke-width="4" stroke-linecap="round"/>
+          <path d="M 100 132 Q 110 144 120 136" fill="none" stroke="#5c2b00" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="56" cy="124" r="8" fill="#ff8787" opacity="0.45"/>
+          <circle cx="144" cy="124" r="8" fill="#ff8787" opacity="0.45"/>
+        </svg>`;
+    }
+
+    function getFlashlightSceneFallbackSVG(item) {
+      const scenes = {
+        1: `
+          <svg viewBox="0 0 400 260" class="w-full h-full max-w-xl" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="260" rx="24" fill="#fff3bf"/>
+            <ellipse cx="200" cy="215" rx="135" ry="20" fill="#ffe066"/>
+            <circle cx="130" cy="110" r="34" fill="#ced4da" stroke="#495057" stroke-width="5"/>
+            <circle cx="130" cy="110" r="18" fill="#ffc9c9"/>
+            <circle cx="270" cy="110" r="34" fill="#ced4da" stroke="#495057" stroke-width="5"/>
+            <circle cx="270" cy="110" r="18" fill="#ffc9c9"/>
+            <ellipse cx="200" cy="150" rx="74" ry="58" fill="#ff922b" stroke="#495057" stroke-width="5"/>
+            <path d="M 185 95 L 200 116 L 215 95 Z" fill="#2b1810"/>
+            <path d="M 132 145 L 160 150 L 135 162 Z" fill="#2b1810"/>
+            <path d="M 268 145 L 240 150 L 265 162 Z" fill="#2b1810"/>
+            <circle cx="176" cy="142" r="8" fill="#212529"/>
+            <circle cx="224" cy="142" r="8" fill="#212529"/>
+            <circle cx="200" cy="166" r="10" fill="#ff8787" stroke="#495057" stroke-width="3"/>
+            <path d="M 115 160 L 155 165 M 115 175 L 155 173 M 285 160 L 245 165 M 285 175 L 245 173" stroke="#495057" stroke-width="4" stroke-linecap="round"/>
+          </svg>`,
+        2: `
+          <svg viewBox="0 0 400 260" class="w-full h-full max-w-xl" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="260" rx="24" fill="#e7f5ff"/>
+            <circle cx="155" cy="92" r="24" fill="#adb5bd" stroke="#495057" stroke-width="4"/>
+            <circle cx="245" cy="92" r="24" fill="#adb5bd" stroke="#495057" stroke-width="4"/>
+            <ellipse cx="200" cy="122" rx="46" ry="38" fill="#ced4da" stroke="#495057" stroke-width="4"/>
+            <circle cx="185" cy="116" r="6" fill="#212529"/>
+            <circle cx="215" cy="116" r="6" fill="#212529"/>
+            <circle cx="200" cy="132" r="7" fill="#ff8787"/>
+            <!-- Giant Tiger Paws -->
+            <ellipse cx="110" cy="175" rx="48" ry="42" fill="#ff922b" stroke="#5c2b00" stroke-width="5"/>
+            <circle cx="85" cy="155" r="10" fill="#ffd8a8"/><circle cx="110" cy="148" r="10" fill="#ffd8a8"/><circle cx="135" cy="155" r="10" fill="#ffd8a8"/>
+            <ellipse cx="290" cy="175" rx="48" ry="42" fill="#ff922b" stroke="#5c2b00" stroke-width="5"/>
+            <circle cx="265" cy="155" r="10" fill="#ffd8a8"/><circle cx="290" cy="148" r="10" fill="#ffd8a8"/><circle cx="315" cy="155" r="10" fill="#ffd8a8"/>
+          </svg>`,
+        3: `
+          <svg viewBox="0 0 400 260" class="w-full h-full max-w-xl" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="260" rx="24" fill="#fff9db"/>
+            <circle cx="115" cy="74" r="22" fill="#ff922b" stroke="#5c2b00" stroke-width="4"/>
+            <circle cx="215" cy="74" r="22" fill="#ff922b" stroke="#5c2b00" stroke-width="4"/>
+            <ellipse cx="165" cy="125" rx="62" ry="52" fill="#ff922b" stroke="#5c2b00" stroke-width="5"/>
+            <path d="M 152 74 L 165 92 L 178 74 Z" fill="#5c2b00"/>
+            <circle cx="144" cy="116" r="8" fill="#2b1810"/>
+            <circle cx="186" cy="116" r="8" fill="#2b1810"/>
+            <polygon points="156,132 174,132 165,142" fill="#e8590c"/>
+            <!-- Big Cheese Wedge -->
+            <polygon points="225,185 335,185 315,115" fill="#ffd43b" stroke="#c97a00" stroke-width="5" stroke-linejoin="round"/>
+            <circle cx="275" cy="162" r="9" fill="#fab005"/>
+            <circle cx="305" cy="168" r="7" fill="#fab005"/>
+            <circle cx="295" cy="142" r="6" fill="#fab005"/>
+          </svg>`,
+        4: `
+          <svg viewBox="0 0 400 260" class="w-full h-full max-w-xl" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="260" rx="24" fill="#d3f9d8"/>
+            <!-- Jungle Branch -->
+            <path d="M 20 55 Q 200 75 380 45" stroke="#795548" stroke-width="18" stroke-linecap="round" fill="none"/>
+            <circle cx="70" cy="42" r="22" fill="#40c057"/><circle cx="330" cy="38" r="24" fill="#40c057"/>
+            <!-- Hanging Tiger -->
+            <ellipse cx="200" cy="135" rx="48" ry="58" fill="#ff922b" stroke="#5c2b00" stroke-width="5"/>
+            <path d="M 156 120 L 180 125 L 158 134 Z" fill="#5c2b00"/>
+            <path d="M 244 120 L 220 125 L 242 134 Z" fill="#5c2b00"/>
+            <circle cx="184" cy="158" r="7" fill="#2b1810"/>
+            <circle cx="216" cy="158" r="7" fill="#2b1810"/>
+            <path d="M 188 142 Q 200 132 212 142" stroke="#5c2b00" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path d="M 200 192 Q 230 225 215 242" stroke="#ff922b" stroke-width="12" stroke-linecap="round" fill="none"/>
+          </svg>`,
+        5: `
+          <svg viewBox="0 0 400 260" class="w-full h-full max-w-xl" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="260" rx="24" fill="#ebfbee"/>
+            <!-- Tree Trunk & Canopy -->
+            <rect x="235" y="45" width="68" height="215" fill="#8d6e63" stroke="#5d4037" stroke-width="4"/>
+            <circle cx="268" cy="45" r="72" fill="#40c057"/>
+            <circle cx="215" cy="58" r="46" fill="#51cf66"/>
+            <circle cx="322" cy="58" r="46" fill="#51cf66"/>
+            <!-- Climbing Tiger -->
+            <ellipse cx="195" cy="145" rx="46" ry="54" fill="#ff922b" stroke="#5c2b00" stroke-width="5"/>
+            <circle cx="165" cy="105" r="16" fill="#ff922b" stroke="#5c2b00" stroke-width="4"/>
+            <circle cx="215" cy="105" r="16" fill="#ff922b" stroke="#5c2b00" stroke-width="4"/>
+            <circle cx="182" cy="132" r="7" fill="#2b1810"/>
+            <circle cx="208" cy="132" r="7" fill="#2b1810"/>
+            <ellipse cx="242" cy="128" rx="18" ry="14" fill="#ff922b" stroke="#5c2b00" stroke-width="4"/>
+            <ellipse cx="242" cy="175" rx="18" ry="14" fill="#ff922b" stroke="#5c2b00" stroke-width="4"/>
+          </svg>`,
+        6: `
+          <svg viewBox="0 0 400 260" class="w-full h-full max-w-xl" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="260" rx="24" fill="#fff0f6"/>
+            <circle cx="110" cy="95" r="28" fill="#ced4da" stroke="#495057" stroke-width="4"/>
+            <circle cx="205" cy="95" r="28" fill="#ced4da" stroke="#495057" stroke-width="4"/>
+            <ellipse cx="158" cy="140" rx="54" ry="46" fill="#dee2e6" stroke="#495057" stroke-width="5"/>
+            <circle cx="140" cy="128" r="7" fill="#212529"/>
+            <circle cx="176" cy="128" r="7" fill="#212529"/>
+            <ellipse cx="158" cy="154" rx="22" ry="18" fill="#ff6b6b" stroke="#495057" stroke-width="4"/>
+            <!-- Loud ROAR Sound Waves -->
+            <path d="M 235 120 Q 260 140 235 160" stroke="#f76707" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <path d="M 255 105 Q 290 140 255 175" stroke="#f76707" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <text x="278" y="148" font-family="Fredoka, Comic Sans MS, sans-serif" font-weight="900" font-size="34" fill="#e8590c">ROAR!</text>
+          </svg>`
+      };
+      return scenes[item.id] || '';
+    }
+
+    function renderCoverImages() {
+      const src = getAssetSrc('tiger.gif');
+      ['cover-hero-container', 'mini-cover-container'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.innerHTML = '';
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = 'I Am A Tiger Cover';
+        img.className = 'w-full h-full object-cover';
+        img.onerror = () => {
+          el.innerHTML = getCharmingTigerSVG();
+        };
+        el.appendChild(img);
+      });
+    }
+
+    function enterGame(tabName) {
+      playSound('click');
+      document.getElementById('cover-screen').classList.add('hidden');
+      document.getElementById('game-app').classList.remove('hidden');
+      switchTab(tabName || 'flashlight');
+    }
+
+    function showCoverScreen() {
+      playSound('click');
+      document.getElementById('game-app').classList.add('hidden');
+      document.getElementById('cover-screen').classList.remove('hidden');
+    }
+
+    function switchTab(tabName) {
+      playSound('click');
+      const flSection = document.getElementById('tab-flashlight');
+      const pbSection = document.getElementById('tab-pokeball');
+      const flBtn = document.getElementById('tab-btn-flashlight');
+      const pbBtn = document.getElementById('tab-btn-pokeball');
+
+      if (tabName === 'flashlight') {
+        flSection.classList.remove('hidden');
+        pbSection.classList.add('hidden');
+        flBtn.className = 'px-2.5 sm:px-4 py-1.5 rounded-xl font-display font-bold text-xs sm:text-sm transition-all bg-orange-500 text-white shadow-sm';
+        pbBtn.className = 'px-2.5 sm:px-4 py-1.5 rounded-xl font-display font-bold text-xs sm:text-sm transition-all text-stone-700 hover:bg-amber-200/70';
+      } else {
+        flSection.classList.add('hidden');
+        pbSection.classList.remove('hidden');
+        pbBtn.className = 'px-2.5 sm:px-4 py-1.5 rounded-xl font-display font-bold text-xs sm:text-sm transition-all bg-orange-500 text-white shadow-sm';
+        flBtn.className = 'px-2.5 sm:px-4 py-1.5 rounded-xl font-display font-bold text-xs sm:text-sm transition-all text-stone-700 hover:bg-amber-200/70';
+      }
+    }
+
+    /* =========================================================================
+       6. TAB 1: AUTOMATIC FAST-PACED FLASHLIGHT GAME
+       ========================================================================= */
+    let flIndex = 0;
+    let flScore = 0;
+    let flSolvedSet = new Set();
+    let flShowClue = true;
+
+    let flAutoMode = true;
+    let flSpeedKey = 'fast';
+    const FL_SPEEDS = { normal: 1.05, fast: 2.0, turbo: 3.2 };
+    let flAnimId = null;
+    let flLastTs = 0;
+    let flTime = 0;
+    let flPosX = 0.5;
+    let flPosY = 0.5;
+    let flVelX = 0.44;
+    let flVelY = 0.35;
+
+    const flStage = document.getElementById('flashlight-stage');
+
+    function updateFlashlightPos(clientX, clientY) {
+      const rect = flStage.getBoundingClientRect();
+      const x = Math.max(0, Math.min(rect.width, clientX - rect.left));
+      const y = Math.max(0, Math.min(rect.height, clientY - rect.top));
+      flStage.style.setProperty('--fx', `${x}px`);
+      flStage.style.setProperty('--fy', `${y}px`);
+    }
+
+    flStage.addEventListener('pointermove', (e) => {
+      if (!flAutoMode && !flSolvedSet.has(flIndex)) updateFlashlightPos(e.clientX, e.clientY);
+    });
+    flStage.addEventListener('pointerdown', (e) => {
+      if (!flAutoMode && !flSolvedSet.has(flIndex)) updateFlashlightPos(e.clientX, e.clientY);
+    });
+    flStage.addEventListener('touchmove', (e) => {
+      if (!flAutoMode && !flSolvedSet.has(flIndex) && e.touches.length > 0) {
+        updateFlashlightPos(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+
+    function startFlashlightAuto() {
+      if (flAnimId) cancelAnimationFrame(flAnimId);
+      flLastTs = performance.now();
+
+      function tick(now) {
+        const dt = Math.min(0.05, (now - flLastTs) / 1000);
+        flLastTs = now;
+
+        const isAppVisible = !document.getElementById('game-app').classList.contains('hidden');
+        const isTabVisible = !document.getElementById('tab-flashlight').classList.contains('hidden');
+        if (flAutoMode && !flSolvedSet.has(flIndex) && isAppVisible && isTabVisible) {
+          const mult = FL_SPEEDS[flSpeedKey] || 2.0;
+          flTime += dt * mult;
+
+          flPosX += flVelX * dt * mult;
+          flPosY += flVelY * dt * mult;
+
+          if (flPosX < 0.12) { flPosX = 0.12; flVelX = Math.abs(flVelX) * (0.92 + Math.random() * 0.18); }
+          if (flPosX > 0.88) { flPosX = 0.88; flVelX = -Math.abs(flVelX) * (0.92 + Math.random() * 0.18); }
+          if (flPosY < 0.16) { flPosY = 0.16; flVelY = Math.abs(flVelY) * (0.92 + Math.random() * 0.18); }
+          if (flPosY > 0.86) { flPosY = 0.86; flVelY = -Math.abs(flVelY) * (0.92 + Math.random() * 0.18); }
+
+          flVelX = Math.sign(flVelX) * Math.max(0.30, Math.min(0.60, Math.abs(flVelX)));
+          flVelY = Math.sign(flVelY) * Math.max(0.25, Math.min(0.54, Math.abs(flVelY)));
+
+          const wobbleX = Math.sin(flTime * 2.2) * 0.065;
+          const wobbleY = Math.cos(flTime * 1.8) * 0.065;
+
+          const rect = flStage.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            const px = Math.max(0.06, Math.min(0.94, flPosX + wobbleX)) * rect.width;
+            const py = Math.max(0.10, Math.min(0.92, flPosY + wobbleY)) * rect.height;
+            flStage.style.setProperty('--fx', `${px}px`);
+            flStage.style.setProperty('--fy', `${py}px`);
+          }
+        }
+        flAnimId = requestAnimationFrame(tick);
+      }
+      flAnimId = requestAnimationFrame(tick);
+    }
+
+    function setFlashlightSpeed(speed) {
+      playSound('click');
+      flSpeedKey = speed;
+      if (!flAutoMode) {
+        flAutoMode = true;
+        flStage.classList.remove('manual-mode');
+        const modeBtn = document.getElementById('fl-mode-btn');
+        modeBtn.innerHTML = 'Manual <span class="zh-text">手動模式</span>';
+        modeBtn.className = 'px-2 py-1 rounded-lg text-xs font-bold bg-purple-600 text-white hover:bg-purple-500 transition';
+      }
+      ['normal', 'fast', 'turbo'].forEach((s) => {
+        const btn = document.getElementById(`speed-${s}`);
+        btn.className = s === speed
+          ? 'px-2 py-1 rounded-lg text-xs font-bold bg-orange-500 text-white'
+          : 'px-2 py-1 rounded-lg text-xs font-bold bg-stone-800 text-stone-200 hover:bg-stone-700';
+      });
+    }
+
+    function toggleFlashlightMode() {
+      playSound('click');
+      flAutoMode = !flAutoMode;
+      const btn = document.getElementById('fl-mode-btn');
+      if (flAutoMode) {
+        flStage.classList.remove('manual-mode');
+        btn.innerHTML = 'Manual <span class="zh-text">手動模式</span>';
+        btn.className = 'px-2 py-1 rounded-lg text-xs font-bold bg-purple-600 text-white hover:bg-purple-500 transition';
+      } else {
+        flStage.classList.add('manual-mode');
+        btn.innerHTML = '▶️ Auto <span class="zh-text">自動移動</span>';
+        btn.className = 'px-2 py-1 rounded-lg text-xs font-bold bg-emerald-500 text-white hover:bg-emerald-600 transition';
+      }
+    }
+
+    function setBeamSize(size) {
+      playSound('click');
+      const map = { small: '72px', medium: '115px', large: '165px' };
+      flStage.style.setProperty('--fr', map[size] || '115px');
+      ['small', 'medium', 'large'].forEach((s) => {
+        const btn = document.getElementById(`beam-${s}`);
+        btn.className = s === size
+          ? 'px-2 py-1 rounded-lg text-xs font-bold bg-orange-500 text-white'
+          : 'px-2 py-1 rounded-lg text-xs font-bold bg-stone-800 text-stone-200 hover:bg-stone-700';
+      });
+    }
+
+    function toggleClueVisibility() {
+      playSound('click');
+      flShowClue = !flShowClue;
+      const clueWrap = document.getElementById('fl-clue-wrap');
+      const hiddenMsg = document.getElementById('fl-clue-hidden-msg');
+      const btn = document.getElementById('clue-toggle-btn');
+      if (flShowClue) {
+        clueWrap.classList.remove('hidden');
+        hiddenMsg.classList.add('hidden');
+        btn.innerHTML = '👁️ Hide <span class="zh-text">隱藏句子</span>';
+      } else {
+        clueWrap.classList.add('hidden');
+        hiddenMsg.classList.remove('hidden');
+        btn.innerHTML = '👁️ Show <span class="zh-text">顯示句子</span>';
+      }
+    }
+
+    function loadFlashlightQuestion() {
+      const item = FLASHLIGHT_ITEMS[flIndex];
+      const alreadySolved = flSolvedSet.has(flIndex);
+
+      document.getElementById('fl-q-num').textContent = flIndex + 1;
+      document.getElementById('fl-q-num-zh').textContent = flIndex + 1;
+      document.getElementById('fl-score').textContent = flScore;
+      document.getElementById('fl-clue-text').textContent = `"${item.clue}"`;
+      document.getElementById('fl-clue-zh').textContent = item.clueZh;
+      document.getElementById('fl-prev-btn').disabled = flIndex === 0;
+      document.getElementById('fl-next-btn').innerHTML = flIndex === FLASHLIGHT_ITEMS.length - 1
+        ? 'See Results 🏆 <span class="zh-text">看成績</span>'
+        : 'Next Question ➡️ <span class="zh-text">下一題</span>';
+
+      const btnTiger = document.getElementById('btn-ans-tiger');
+      const btnNotTiger = document.getElementById('btn-ans-not-tiger');
+      const fbArea = document.getElementById('fl-feedback-area');
+      const badge = document.getElementById('fl-lights-badge');
+
+      if (alreadySolved) {
+        btnTiger.disabled = true;
+        btnNotTiger.disabled = true;
+        flStage.classList.add('lights-on');
+        badge.innerHTML = '💡 Lights On! <span class="zh-text">開燈！</span>';
+        badge.className = 'ml-1 text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-amber-300 text-stone-900';
+        fbArea.classList.remove('hidden', 'bg-rose-100', 'border-rose-400', 'text-rose-900');
+        fbArea.classList.add('bg-green-100', 'border-green-400', 'text-green-900');
+        document.getElementById('fl-feedback-title').innerHTML = '🎉 Awesome! You got it! <span class="zh-text">太棒了！答對了！</span>';
+        document.getElementById('fl-feedback-sub').innerHTML = item.feedbackSub;
+      } else {
+        btnTiger.disabled = false;
+        btnNotTiger.disabled = false;
+        flStage.classList.remove('lights-on');
+        badge.innerHTML = '🔦 Dark <span class="zh-text">關燈中</span>';
+        badge.className = 'ml-1 text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-stone-800 text-amber-300';
+        fbArea.classList.add('hidden');
+      }
+
+      const mediaLayer = document.getElementById('fl-media-layer');
+      mediaLayer.innerHTML = '';
+      const img = document.createElement('img');
+      img.src = getAssetSrc(item.file);
+      img.alt = item.clue;
+      img.className = 'w-full h-full object-contain bg-stone-100';
+      img.onerror = () => {
+        mediaLayer.innerHTML = `
+          <div class="w-full h-full flex flex-col items-center justify-center bg-amber-50 p-4 pt-12 text-center">
+            <div class="w-full flex-1 flex items-center justify-center overflow-hidden">
+              ${getFlashlightSceneFallbackSVG(item)}
+            </div>
+            <div class="bg-white/95 px-4 py-1 rounded-full border-2 border-amber-300 shadow-xs mt-1">
+              <p class="font-display font-bold text-stone-800 text-sm sm:text-base">${item.caption}</p>
+            </div>
+          </div>`;
+      };
+      mediaLayer.appendChild(img);
+    }
+
+    function submitFlashlightAnswer(choseTiger) {
+      if (flSolvedSet.has(flIndex)) return;
+
+      const item = FLASHLIGHT_ITEMS[flIndex];
+      const isCorrect = choseTiger === item.isTiger;
+      const fbArea = document.getElementById('fl-feedback-area');
+      const fbTitle = document.getElementById('fl-feedback-title');
+      const fbSub = document.getElementById('fl-feedback-sub');
+
+      fbArea.classList.remove('hidden', 'bg-green-100', 'border-green-400', 'text-green-900', 'bg-rose-100', 'border-rose-400', 'text-rose-900');
+
+      if (isCorrect) {
+        flSolvedSet.add(flIndex);
+        flScore++;
+        document.getElementById('fl-score').textContent = flScore;
+        document.getElementById('btn-ans-tiger').disabled = true;
+        document.getElementById('btn-ans-not-tiger').disabled = true;
+
+        flStage.classList.add('lights-on');
+        const badge = document.getElementById('fl-lights-badge');
+        badge.innerHTML = '💡 Lights On! <span class="zh-text">開燈！</span>';
+        badge.className = 'ml-1 text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-amber-300 text-stone-900';
+
+        playSound('correct');
+        launchConfetti(70);
+
+        fbArea.classList.add('bg-green-100', 'border-green-400', 'text-green-900');
+        fbTitle.innerHTML = '🎉 Awesome! You got it! <span class="zh-text">太棒了！答對了！</span>';
+        fbSub.innerHTML = item.feedbackSub;
+      } else {
+        playSound('wrong');
+        const clickedBtn = document.getElementById(choseTiger ? 'btn-ans-tiger' : 'btn-ans-not-tiger');
+        clickedBtn.classList.remove('animate-shake');
+        void clickedBtn.offsetWidth;
+        clickedBtn.classList.add('animate-shake');
+
+        fbArea.classList.add('bg-rose-100', 'border-rose-400', 'text-rose-900');
+        fbTitle.innerHTML = '😮 Oops! Look closely! <span class="zh-text">哎呀！再仔細看看！</span>';
+        fbSub.innerHTML = 'Try the other answer! <span class="zh-text">試試看另一個答案喔！</span>';
+      }
+    }
+
+    function prevFlashlightQuestion() {
+      if (flIndex > 0) {
+        playSound('click');
+        flIndex--;
+        loadFlashlightQuestion();
+      }
+    }
+
+    function nextFlashlightQuestion() {
+      playSound('click');
+      if (flIndex < FLASHLIGHT_ITEMS.length - 1) {
+        flIndex++;
+        loadFlashlightQuestion();
+      } else {
+        document.getElementById('fl-game-view').classList.add('hidden');
+        document.getElementById('fl-end-view').classList.remove('hidden');
+        document.getElementById('fl-final-score').textContent = flScore;
+        playSound('fanfare');
+        launchConfetti(110);
+      }
+    }
+
+    function resetFlashlightGame() {
+      playSound('click');
+      flIndex = 0;
+      flScore = 0;
+      flSolvedSet.clear();
+      document.getElementById('fl-end-view').classList.add('hidden');
+      document.getElementById('fl-game-view').classList.remove('hidden');
+      loadFlashlightQuestion();
+    }
+
+    /* =========================================================================
+       7. TAB 2: FIND THE MOUSE! (10-ROUND, 4-ANIMAL, OPEN/CLOSE POKÉBALL GAME)
+       ========================================================================= */
+    const TOTAL_PB_ROUNDS = 10;
+    const SLOT_POSITIONS = [2, 26, 50, 74]; // 4 evenly spaced slots across 100% arena width
+
+    const PB_DIFFICULTY = [
+      { swaps: 6,  duration: 480, label: 'Level 1',  labelZh: '慢速' },
+      { swaps: 7,  duration: 430, label: 'Level 2',  labelZh: '慢速' },
+      { swaps: 9,  duration: 380, label: 'Level 3',  labelZh: '普通' },
+      { swaps: 10, duration: 330, label: 'Level 4',  labelZh: '普通' },
+      { swaps: 12, duration: 290, label: 'Level 5',  labelZh: '快速' },
+      { swaps: 14, duration: 250, label: 'Level 6',  labelZh: '快速' },
+      { swaps: 16, duration: 220, label: 'Level 7',  labelZh: '超快' },
+      { swaps: 18, duration: 190, label: 'Level 8',  labelZh: '超快' },
+      { swaps: 20, duration: 165, label: 'Level 9',  labelZh: '極速' },
+      { swaps: 22, duration: 145, label: '🔥 MAX SPEED!', labelZh: '極速挑戰！' }
+    ];
+
+    let pbRound = 1;
+    let pbScore = 0;
+    let pbState = 'ready'; // ready | shuffling | guessing | revealed
+    let pbRoundPlan = [];
+    let pbUnits = [];
+
+    function buildPokeballRoundPlan() {
+      const mouse = ANIMALS.find((a) => a.key === 'mouse');
+      const decoys = ANIMALS.filter((a) => a.key !== 'mouse');
+      const plan = [];
+
+      for (let r = 0; r < TOTAL_PB_ROUNDS; r++) {
+        const shuffledDecoys = [...decoys];
+        for (let i = shuffledDecoys.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffledDecoys[i], shuffledDecoys[j]] = [shuffledDecoys[j], shuffledDecoys[i]];
+        }
+        const quartet = [mouse, shuffledDecoys[0], shuffledDecoys[1], shuffledDecoys[2]];
+        for (let i = quartet.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [quartet[i], quartet[j]] = [quartet[j], quartet[i]];
+        }
+        plan.push(quartet);
+      }
+      return plan;
+    }
+
+    function renderSpeedMeter(roundNum) {
+      const diff = PB_DIFFICULTY[roundNum - 1];
+      document.getElementById('pb-speed-label').innerHTML = `${diff.label} <span class="zh-text">${diff.labelZh}</span>`;
+      const barsEl = document.getElementById('pb-speed-bars');
+      barsEl.innerHTML = '';
+      for (let i = 1; i <= 10; i++) {
+        const bar = document.createElement('div');
+        const heightPct = 35 + i * 6.5;
+        let colorClass = 'bg-stone-200';
+        if (i <= roundNum) {
+          if (i <= 4) colorClass = 'bg-emerald-500';
+          else if (i <= 7) colorClass = 'bg-amber-500';
+          else colorClass = 'bg-rose-500';
+        }
+        bar.className = `w-1.5 rounded-full transition-all ${colorClass}`;
+        bar.style.height = `${heightPct}%`;
+        barsEl.appendChild(bar);
+      }
+    }
+
+    // Crisp SVG Fallbacks for Closed and Open Pokéballs
+    function getPokeballCloseSVG() {
+      return `
+        <svg viewBox="0 0 120 120" class="w-28 h-28 sm:w-36 sm:h-36 drop-shadow-xl" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="60" cy="60" r="54" fill="#ffffff" stroke="#1f2937" stroke-width="6"/>
+          <path d="M 6 60 A 54 54 0 0 1 114 60 Z" fill="#ef4444" stroke="#1f2937" stroke-width="6"/>
+          <path d="M 22 36 A 42 42 0 0 1 50 18" fill="none" stroke="rgba(255,255,255,0.48)" stroke-width="6" stroke-linecap="round"/>
+          <rect x="6" y="54" width="108" height="12" fill="#1f2937"/>
+          <circle cx="60" cy="60" r="18" fill="#ffffff" stroke="#1f2937" stroke-width="6"/>
+          <circle cx="60" cy="60" r="8" fill="#e5e7eb" stroke="#1f2937" stroke-width="3"/>
+        </svg>`;
+    }
+
+    function getPokeballOpenSVG() {
+      return `
+        <svg viewBox="0 0 140 130" class="w-28 h-28 sm:w-36 sm:h-36 drop-shadow-xl" xmlns="http://www.w3.org/2000/svg">
+          <!-- Bottom White Bowl -->
+          <path d="M 18 72 A 52 46 0 0 0 122 72 Z" fill="#ffffff" stroke="#1f2937" stroke-width="6"/>
+          <ellipse cx="70" cy="72" rx="52" ry="11" fill="#374151" stroke="#1f2937" stroke-width="5"/>
+          <!-- Hinged Open Top Red Lid -->
+          <g transform="rotate(-32 22 66)">
+            <path d="M 18 66 A 52 46 0 0 1 122 66 Z" fill="#ef4444" stroke="#1f2937" stroke-width="6"/>
+            <path d="M 32 42 A 40 34 0 0 1 58 26" fill="none" stroke="rgba(255,255,255,0.48)" stroke-width="5" stroke-linecap="round"/>
+            <rect x="18" y="60" width="104" height="10" fill="#1f2937"/>
+            <circle cx="70" cy="65" r="14" fill="#ffffff" stroke="#1f2937" stroke-width="5"/>
+            <circle cx="70" cy="65" r="6" fill="#fde047" stroke="#1f2937" stroke-width="2.5"/>
+          </g>
+        </svg>`;
+    }
+
+    // Swaps between pokeball_open.jpg and pokeball_close.png seamlessly
+    function setPokeballSprite(lidWrap, isOpen) {
+      const filename = isOpen ? 'pokeball_open.jpg' : 'pokeball_close.png';
+      lidWrap.innerHTML = '';
+      const box = document.createElement('div');
+      box.className = 'w-28 h-28 sm:w-36 sm:h-36 flex items-center justify-center pointer-events-none';
+      const img = document.createElement('img');
+      img.src = getAssetSrc(filename);
+      img.alt = isOpen ? 'Open Pokéball' : 'Closed Pokéball';
+      // Style pokeball_open.jpg cleanly with a rounded frame so JPG backgrounds blend nicely
+      img.className = isOpen
+        ? 'w-full h-full object-contain rounded-3xl bg-white/90 p-1.5 border-3 border-amber-300 shadow-xl'
+        : 'w-full h-full object-contain drop-shadow-xl';
+      img.onerror = () => {
+        box.innerHTML = isOpen ? getPokeballOpenSVG() : getPokeballCloseSVG();
+      };
+      box.appendChild(img);
+      lidWrap.appendChild(box);
+    }
+
+    function createAnimalVisual(animal, highlightMouse = false) {
+      const wrap = document.createElement('div');
+      const isMouse = animal.key === 'mouse';
+      const mouseHighlight = highlightMouse && isMouse
+        ? 'ring-4 ring-amber-400 shadow-xl animate-mouse-peek'
+        : '';
+      wrap.className = `flex flex-col items-center justify-center p-2 sm:p-2.5 rounded-2xl border-3 shadow-md transition-transform ${animal.color} ${mouseHighlight}`;
+      const imgBox = document.createElement('div');
+      imgBox.className = 'w-20 h-20 sm:w-28 sm:h-28 rounded-xl overflow-hidden flex items-center justify-center bg-white/90';
+
+      const img = document.createElement('img');
+      img.src = getAssetSrc(animal.file);
+      img.alt = animal.name;
+      img.className = 'w-full h-full object-contain p-1';
+      img.onerror = () => {
+        imgBox.innerHTML = `<span class="text-5xl sm:text-6xl leading-none">${animal.emoji}</span>`;
+      };
+      imgBox.appendChild(img);
+
+      const label = document.createElement('span');
+      label.className = 'font-display font-bold text-xs sm:text-sm text-stone-800 mt-1 px-2.5 py-0.5 bg-white/95 rounded-full shadow-2xs text-center leading-tight';
+      label.innerHTML = `${animal.name} <span class="zh-text text-orange-700">${animal.nameZh}</span>`;
+
+      wrap.appendChild(imgBox);
+      wrap.appendChild(label);
+      return wrap;
+    }
+
+    function setupPokeballRound() {
+      pbState = 'ready';
+      const quartet = pbRoundPlan[pbRound - 1];
+
+      document.getElementById('pb-round').textContent = pbRound;
+      document.getElementById('pb-round-zh').textContent = pbRound;
+      document.getElementById('pb-score').textContent = pbScore;
+      renderSpeedMeter(pbRound);
+
+      document.getElementById('pb-prompt').textContent = 'Remember where the mouse is! 🐭';
+      document.getElementById('pb-prompt-zh').textContent = '記住小老鼠躲在哪裡喔！';
+      document.getElementById('pb-subprompt').innerHTML = 'Tap "Start Shuffling!" to cover the 4 animals! <span class="zh-text text-emerald-700">點擊「開始洗牌！」蓋住 4 隻動物！</span>';
+
+      const startBtn = document.getElementById('pb-start-btn');
+      const nextBtn = document.getElementById('pb-next-btn');
+      startBtn.classList.remove('hidden');
+      startBtn.disabled = false;
+      nextBtn.classList.add('hidden');
+
+      const stage = document.getElementById('pb-stage');
+      stage.querySelectorAll('.cup-unit').forEach((el) => el.remove());
+      pbUnits = [];
+
+      quartet.forEach((animal, idx) => {
+        const unitEl = document.createElement('div');
+        unitEl.className = 'cup-unit';
+        unitEl.style.left = `${SLOT_POSITIONS[idx]}%`;
+
+        // Starts lifted & OPEN (pokeball_open.png) so students can spot the Mouse
+        const lidWrap = document.createElement('div');
+        lidWrap.className = 'cup-lid-wrap lifted';
+        setPokeballSprite(lidWrap, true);
+        lidWrap.addEventListener('click', () => handlePokeballPick(idx));
+
+        const animalEl = document.createElement('div');
+        animalEl.className = 'animal-under';
+        animalEl.appendChild(createAnimalVisual(animal, true));
+
+        const shadowEl = document.createElement('div');
+        shadowEl.className = 'ground-shadow';
+
+        unitEl.appendChild(lidWrap);
+        unitEl.appendChild(animalEl);
+        unitEl.appendChild(shadowEl);
+        stage.appendChild(unitEl);
+
+        pbUnits.push({
+          id: idx,
+          animal,
+          slot: idx,
+          el: unitEl,
+          lidEl: lidWrap,
+          animalEl
+        });
+      });
+    }
+
+    function sleep(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    function animateSwap(unitA, unitB, durationMs) {
+      return new Promise((resolve) => {
+        const startA = SLOT_POSITIONS[unitA.slot];
+        const endA = SLOT_POSITIONS[unitB.slot];
+        const startB = SLOT_POSITIONS[unitB.slot];
+        const endB = SLOT_POSITIONS[unitA.slot];
+
+        const tempSlot = unitA.slot;
+        unitA.slot = unitB.slot;
+        unitB.slot = tempSlot;
+
+        const startTime = performance.now();
+        playSound('whoosh');
+
+        function frame(now) {
+          const elapsed = now - startTime;
+          const t = Math.min(1, elapsed / durationMs);
+          const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+          const curA = startA + (endA - startA) * ease;
+          const curB = startB + (endB - startB) * ease;
+
+          const arc = Math.sin(t * Math.PI);
+          unitA.el.style.left = `${curA}%`;
+          unitA.el.style.transform = `translateY(${-30 * arc}px)`;
+          unitA.el.style.zIndex = 25;
+
+          unitB.el.style.left = `${curB}%`;
+          unitB.el.style.transform = `translateY(${24 * arc}px)`;
+          unitB.el.style.zIndex = 15;
+
+          if (t < 1) {
+            requestAnimationFrame(frame);
+          } else {
+            unitA.el.style.left = `${endA}%`;
+            unitA.el.style.transform = 'translateY(0px)';
+            unitA.el.style.zIndex = 20;
+
+            unitB.el.style.left = `${endB}%`;
+            unitB.el.style.transform = 'translateY(0px)';
+            unitB.el.style.zIndex = 20;
+            resolve();
+          }
+        }
+        requestAnimationFrame(frame);
+      });
+    }
+
+    async function startPokeballShuffle() {
+      if (pbState !== 'ready') return;
+      pbState = 'shuffling';
+      playSound('click');
+
+      document.getElementById('pb-start-btn').classList.add('hidden');
+      document.getElementById('pb-prompt').textContent = 'Watch closely! 👀';
+      document.getElementById('pb-prompt-zh').textContent = '眼睛睜大看仔細！';
+      document.getElementById('pb-subprompt').innerHTML = 'Follow the Pokéball carefully! <span class="zh-text text-emerald-700">緊緊跟著寶貝球喔！</span>';
+
+      // Lower cups and close to pokeball_close.png
+      pbUnits.forEach((u) => {
+        setPokeballSprite(u.lidEl, false);
+        u.lidEl.classList.remove('lifted');
+      });
+      await sleep(430);
+
+      pbUnits.forEach((u) => {
+        u.animalEl.style.opacity = '0';
+      });
+      await sleep(80);
+
+      const diff = PB_DIFFICULTY[pbRound - 1];
+      const pauseBetween = Math.max(15, Math.round(diff.duration * 0.12));
+
+      let lastPairKey = '';
+      for (let s = 0; s < diff.swaps; s++) {
+        let i = Math.floor(Math.random() * 4);
+        let j = (i + 1 + Math.floor(Math.random() * 3)) % 4;
+        const pairKey = [Math.min(i, j), Math.max(i, j)].join('-');
+        if (pairKey === lastPairKey) {
+          j = (j + 1) % 4;
+          if (j === i) j = (j + 1) % 4;
+        }
+        lastPairKey = [Math.min(i, j), Math.max(i, j)].join('-');
+
+        await animateSwap(pbUnits[i], pbUnits[j], diff.duration);
+        await sleep(pauseBetween);
+      }
+
+      pbState = 'guessing';
+      document.getElementById('pb-prompt').textContent = 'Where is the mouse? Tap a Pokéball! 🔴';
+      document.getElementById('pb-prompt-zh').textContent = '小老鼠躲在哪裡？點點看寶貝球！';
+      document.getElementById('pb-subprompt').innerHTML = 'Which Pokéball has the mouse inside? <span class="zh-text text-emerald-700">小老鼠躲在哪一顆寶貝球裡面呢？</span>';
+      pbUnits.forEach((u) => u.lidEl.classList.add('clickable'));
+    }
+
+    function handlePokeballPick(unitIdx) {
+      if (pbState !== 'guessing') return;
+      pbState = 'revealed';
+
+      const pickedUnit = pbUnits[unitIdx];
+
+      pbUnits.forEach((u) => u.lidEl.classList.remove('clickable'));
+
+      // Open & lift picked Pokéball immediately (pokeball_open.jpg)
+      pickedUnit.animalEl.style.opacity = '1';
+      setPokeballSprite(pickedUnit.lidEl, true);
+      pickedUnit.lidEl.classList.add('lifted');
+
+      const promptEl = document.getElementById('pb-prompt');
+      const promptZhEl = document.getElementById('pb-prompt-zh');
+      const subEl = document.getElementById('pb-subprompt');
+
+      if (pickedUnit.animal.key === 'mouse') {
+        pbScore++;
+        document.getElementById('pb-score').textContent = pbScore;
+        playSound('correct');
+        launchConfetti(75);
+        promptEl.textContent = '🎉 Yay! You found the mouse! (+1)';
+        promptZhEl.textContent = '太棒了！你找到小老鼠了！';
+        subEl.innerHTML = 'Awesome eyes! Ready for the next round? <span class="zh-text text-emerald-700">眼力超棒！準備好下一回合了嗎？</span>';
+
+        // Reveal the other 3 animals after a short beat
+        setTimeout(() => {
+          pbUnits.forEach((u) => {
+            u.animalEl.style.opacity = '1';
+            setPokeballSprite(u.lidEl, true);
+            u.lidEl.classList.add('lifted');
+          });
+        }, 480);
+      } else {
+        playSound('wrong');
+        const stage = document.getElementById('pb-stage');
+        stage.classList.remove('animate-shake');
+        void stage.offsetWidth;
+        stage.classList.add('animate-shake');
+        promptEl.textContent = `😮 Oops! That's a ${pickedUnit.animal.name}!`;
+        promptZhEl.textContent = `哎呀！那是${pickedUnit.animal.nameZh}！`;
+        subEl.innerHTML = 'Look! The mouse was hiding in the glowing ball! 🐭 <span class="zh-text text-emerald-700">你看！小老鼠躲在發光的寶貝球裡！</span>';
+
+        // Lift the Pokéball hiding mouse.png right away so students see where it was
+        setTimeout(() => {
+          pbUnits.forEach((u) => {
+            u.animalEl.style.opacity = '1';
+            setPokeballSprite(u.lidEl, true);
+            u.lidEl.classList.add('lifted');
+          });
+        }, 320);
+      }
+
+      const nextBtn = document.getElementById('pb-next-btn');
+      nextBtn.innerHTML = pbRound === TOTAL_PB_ROUNDS
+        ? 'Final Score 🏆 <span class="zh-text text-emerald-100 text-base sm:text-xl">看總成績</span>'
+        : 'Next Round ➡️ <span class="zh-text text-emerald-100 text-base sm:text-xl">下一回合</span>';
+      nextBtn.classList.remove('hidden');
+    }
+
+    function nextPokeballRound() {
+      playSound('click');
+      if (pbRound < TOTAL_PB_ROUNDS) {
+        pbRound++;
+        setupPokeballRound();
+      } else {
+        document.getElementById('pb-game-view').classList.add('hidden');
+        document.getElementById('pb-end-view').classList.remove('hidden');
+        document.getElementById('pb-final-score').textContent = pbScore;
+        const stars = Math.max(1, Math.min(5, Math.ceil(pbScore / 2)));
+        document.getElementById('pb-star-rating').textContent = '⭐'.repeat(stars) + '☆'.repeat(5 - stars);
+        playSound('fanfare');
+        launchConfetti(125);
+      }
+    }
+
+    function resetPokeballGame() {
+      playSound('click');
+      pbRound = 1;
+      pbScore = 0;
+      pbRoundPlan = buildPokeballRoundPlan();
+      document.getElementById('pb-end-view').classList.add('hidden');
+      document.getElementById('pb-game-view').classList.remove('hidden');
+      setupPokeballRound();
+    }
+
+    /* =========================================================================
+       8. TEACHER ASSET MANAGER MODAL (18 FILES + BULK UPLOAD)
+       ========================================================================= */
+    function openUploadModal() {
+      playSound('click');
+      document.getElementById('bulk-feedback-bar').classList.add('hidden');
+      renderUploadList();
+      const modal = document.getElementById('upload-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeUploadModal() {
+      const modal = document.getElementById('upload-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      renderCoverImages();
+      loadFlashlightQuestion();
+      if (pbState === 'ready') setupPokeballRound();
+    }
+
+    function getStatusBadge(filename) {
+      const st = assetStatus[filename];
+      if (st === 'uploaded' || st === 'loaded') {
+        return '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300">✅ Loaded <span class="zh-text">已載入</span></span>';
+      }
+      return '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300">🎨 Fallback <span class="zh-text">預設圖</span></span>';
+    }
+
+    function renderUploadList() {
+      const container = document.getElementById('upload-list');
+      const groups = [
+        {
+          title: '🐯 Cover & Two Pokéball States / 封面與寶貝球 (3)',
+          accept: 'image/*',
+          items: [
+            { label: 'Storybook Cover / 故事封面', file: 'tiger.gif' },
+            { label: 'Closed Pokéball / 關閉的寶貝球', file: 'pokeball_close.png' },
+            { label: 'Open Pokéball (.jpg) / 打開的寶貝球', file: 'pokeball_open.jpg' }
+          ]
+        },
+        {
+          title: '🔊 Sound Effects / 音效檔案 (2)',
+          accept: 'audio/*',
+          isAudio: true,
+          items: [
+            { label: '✅ Correct Sound / 答對音效', file: 'correct.mp3', soundType: 'correct' },
+            { label: '❌ Wrong Sound / 答錯音效', file: 'wrong.mp3', soundType: 'wrong' }
+          ]
+        },
+        {
+          title: '🔦 Tab 1: Flashlight Photos (.jpg) / 手電筒圖片 (6)',
+          accept: 'image/jpeg,image/*',
+          items: FLASHLIGHT_ITEMS.map((item, idx) => ({
+            label: `${idx + 1}. ${item.clue} ${item.clueZh}`,
+            file: item.file
+          }))
+        },
+        {
+          title: '🐾 Tab 2: 7 Animal Photos (.png) / 7 種動物圖片 (7)',
+          accept: 'image/png,image/*',
+          items: ANIMALS.map((a) => ({
+            label: `${a.emoji} ${a.name} / ${a.nameZh}`,
+            file: a.file
+          }))
+        }
+      ];
+
+      container.innerHTML = groups.map((group) => `
+        <div class="bg-amber-50/60 border-2 border-amber-200 rounded-2xl p-3.5">
+          <h4 class="font-display font-bold text-base sm:text-lg text-stone-800 mb-2.5">${group.title}</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${group.items.map((item) => {
+              const isLoaded = assetStatus[item.file] === 'uploaded' || assetStatus[item.file] === 'loaded';
+              return `
+                <div class="flex items-center justify-between gap-2 bg-white p-2.5 rounded-xl border-2 ${isLoaded ? 'border-emerald-400 bg-emerald-50/35' : 'border-stone-200'} hover:border-orange-300 transition">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <p class="text-xs font-extrabold text-stone-800 truncate">${item.label}</p>
+                      ${getStatusBadge(item.file)}
+                    </div>
+                    <p class="text-[11px] font-bold text-stone-500 truncate mt-0.5">${item.file}</p>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    ${group.isAudio ? `
+                      <button type="button" onclick="playSound('${item.soundType}')"
+                        class="px-2 py-1 rounded-lg text-xs font-bold bg-sky-100 text-sky-800 hover:bg-sky-200">
+                        ▶ Test
+                      </button>` : ''}
+                    <label class="cursor-pointer px-2.5 py-1 rounded-lg text-xs font-bold ${customAssets[item.file] ? 'bg-emerald-500 text-white' : 'bg-amber-100 text-amber-900 hover:bg-amber-200'}">
+                      ${customAssets[item.file] ? 'Change' : 'Upload'}
+                      <input type="file" accept="${group.accept}" class="hidden" onchange="handleLocalFileSelect(event, '${item.file}')" />
+                    </label>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function handleLocalFileSelect(event, filename) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (customAssets[filename]) {
+        URL.revokeObjectURL(customAssets[filename]);
+      }
+      customAssets[filename] = URL.createObjectURL(file);
+      assetStatus[filename] = 'uploaded';
+      playSound('click');
+      renderUploadList();
+    }
+
+    function handleBulkFileSelect(event) {
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) return;
+
+      let matchedCount = 0;
+      const matchedNames = [];
+
+      files.forEach((file) => {
+        const exactMatch = ALL_18_FILENAMES.find(
+          (target) => target.toLowerCase() === file.name.toLowerCase()
+        );
+        if (exactMatch) {
+          if (customAssets[exactMatch]) {
+            URL.revokeObjectURL(customAssets[exactMatch]);
+          }
+          customAssets[exactMatch] = URL.createObjectURL(file);
+          assetStatus[exactMatch] = 'uploaded';
+          matchedCount++;
+          matchedNames.push(exactMatch);
+        }
+      });
+
+      const fb = document.getElementById('bulk-feedback-bar');
+      fb.classList.remove('hidden');
+      if (matchedCount > 0) {
+        playSound('correct');
+        fb.className = 'px-5 py-2 bg-emerald-100 border-b border-emerald-300 text-emerald-900 font-bold text-xs sm:text-sm';
+        fb.textContent = `✅ Auto-matched ${matchedCount} file(s): ${matchedNames.join(', ')}`;
+      } else {
+        playSound('wrong');
+        fb.className = 'px-5 py-2 bg-amber-100 border-b border-amber-300 text-amber-900 font-bold text-xs sm:text-sm';
+        fb.textContent = '⚠️ No filenames matched the 18 exact names below. Please check filenames or upload individually.';
+      }
+
+      renderUploadList();
+      event.target.value = '';
+    }
+
+    function clearCustomUploads() {
+      Object.keys(customAssets).forEach((key) => {
+        URL.revokeObjectURL(customAssets[key]);
+        delete customAssets[key];
+      });
+      document.getElementById('bulk-feedback-bar').classList.add('hidden');
+      playSound('click');
+      probeAllAssets();
+      renderUploadList();
+    }
+
+    /* =========================================================================
+       9. INITIALIZE ON LOAD
+       ========================================================================= */
+    window.onload = function () {
+      probeAllAssets();
+      renderCoverImages();
+      loadFlashlightQuestion();
+      startFlashlightAuto();
+      pbRoundPlan = buildPokeballRoundPlan();
+      setupPokeballRound();
+    };
+  </script>
+</body>
+</html>
