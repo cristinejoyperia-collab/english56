@@ -292,6 +292,11 @@
           <span>🇹🇼</span>
           <span>中文 ON</span>
         </button>
+        <button onclick="toggleBgm()" id="cover-bgm-btn"
+          class="btn-3d btn-orange px-3 sm:px-4 py-2 rounded-2xl text-white font-display font-bold text-xs sm:text-sm flex items-center gap-1.5">
+          <span id="cover-bgm-icon">🎵</span>
+          <span id="cover-bgm-label">Music ON</span>
+        </button>
         <button onclick="toggleMute()" id="cover-mute-btn"
           class="btn-3d btn-purple px-3 sm:px-4 py-2 rounded-2xl text-white font-display font-bold text-xs sm:text-sm flex items-center gap-1.5">
           <span id="cover-mute-icon">🔊</span>
@@ -300,7 +305,7 @@
         <button onclick="openUploadModal()"
           class="btn-3d btn-green px-3.5 sm:px-4 py-2 rounded-2xl text-white font-display font-bold text-xs sm:text-sm flex items-center gap-1.5">
           <span>⚙️</span>
-          <span>Upload Files <span class="zh-text">/ 上傳檔案</span> (18)</span>
+          <span>Upload Files <span class="zh-text">/ 上傳檔案</span> (19)</span>
         </button>
         <button onclick="toggleFullscreen()" id="cover-fs-btn"
           class="btn-3d btn-amber px-3.5 sm:px-4 py-2 rounded-2xl text-stone-900 font-display font-bold text-xs sm:text-sm flex items-center gap-1.5">
@@ -371,17 +376,17 @@
           🔦 Flashlight Game <span class="zh-text hidden md:inline">(手電筒遊戲)</span>
         </button>
         <button id="tab-btn-pokeball" onclick="switchTab('pokeball')"
-          class="px-2.5 sm:px-4 py-1.5 rounded-xl font-display font-bold text-xs sm:text-sm transition-all text-stone-700 hover:bg-amber-200/70">
-          🔴 Find the Mouse! <span class="zh-text hidden md:inline">(找找小老鼠)</span>
-        </button>
-      </nav>
-
-      <!-- Right: 中文 Toggle, Fullscreen, Sound Toggle, Upload Files -->
+      <!-- Right: 中文 Toggle, Music Toggle, Fullscreen, Sound Toggle, Upload Files -->
       <div class="flex items-center gap-1.5 shrink-0">
         <button onclick="toggleChinese()" id="header-zh-btn" title="Toggle Traditional Chinese / 切換繁體中文"
           class="px-2.5 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 text-sky-900 font-bold text-xs sm:text-sm transition flex items-center gap-1">
           <span>🇹🇼</span>
           <span id="header-zh-label">中文 ON</span>
+        </button>
+        <button onclick="toggleBgm()" id="header-bgm-btn" title="Toggle Background Music / 背景音樂開關"
+          class="px-2.5 py-1.5 rounded-xl bg-orange-100 hover:bg-orange-200 border-2 border-orange-300 text-orange-900 font-bold text-xs sm:text-sm transition flex items-center gap-1">
+          <span id="header-bgm-icon">🎵</span>
+          <span id="header-bgm-label" class="hidden xl:inline">Music</span>
         </button>
         <button onclick="toggleFullscreen()" id="header-fs-btn" title="Toggle Fullscreen / 全螢幕"
           class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 border-2 border-amber-300 text-stone-800 font-bold text-xs sm:text-sm transition flex items-center gap-1">
@@ -396,7 +401,7 @@
         <button onclick="openUploadModal()" title="Upload Custom Photos & Sounds / 上傳檔案"
           class="px-2.5 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 border-2 border-emerald-300 text-emerald-900 font-bold text-xs sm:text-sm transition flex items-center gap-1">
           <span>⚙️</span>
-          <span class="hidden md:inline">Upload <span class="zh-text">上傳</span> (18)</span>
+          <span class="hidden md:inline">Upload <span class="zh-text">上傳</span> (19)</span>
         </button>
       </div>
     </header>
@@ -669,14 +674,14 @@
   </div>
 
   <!-- =================================================================== -->
-  <!-- 3. TEACHER ASSET MANAGER MODAL (18 EXACT FILES + BULK UPLOAD)       -->
+  <!-- 3. TEACHER ASSET MANAGER MODAL (19 EXACT FILES + BULK UPLOAD)       -->
   <!-- =================================================================== -->
   <div id="upload-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-5">
     <div class="bg-white rounded-3xl border-4 border-amber-300 shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-pop">
       <div class="p-4 sm:p-5 bg-amber-50 border-b-2 border-amber-200 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 class="font-display text-xl sm:text-2xl font-bold text-orange-600">
-            ⚙️ Teacher Asset Manager <span class="zh-text text-amber-700">/ 老師檔案管理</span> (18)
+            ⚙️ Teacher Asset Manager <span class="zh-text text-amber-700">/ 老師檔案管理</span> (19)
           </h3>
           <p class="text-xs sm:text-sm font-bold text-stone-600">
             Place files in the same folder OR bulk-upload to auto-match by filename!
@@ -788,11 +793,11 @@
       { key: 'tiger',     name: 'tiger',     nameZh: '大老虎', file: 'tiger.png',     emoji: '🐯', color: 'bg-yellow-100 border-yellow-400' },
       { key: 'crocodile', name: 'crocodile', nameZh: '大鱷魚', file: 'crocodile.png', emoji: '🐊', color: 'bg-emerald-100 border-emerald-400' }
     ];
-
-    const ALL_18_FILENAMES = [
+    const ALL_19_FILENAMES = [
       'tiger.gif',
       'pokeball_close.png',
       'pokeball_open.jpg',
+      'tiger.mp3',
       'correct.mp3',
       'wrong.mp3',
       ...FLASHLIGHT_ITEMS.map((i) => i.file),
@@ -831,7 +836,7 @@
         img.src = file;
       });
 
-      ['correct.mp3', 'wrong.mp3'].forEach((file) => {
+      ['tiger.mp3', 'correct.mp3', 'wrong.mp3'].forEach((file) => {
         if (customAssets[file]) {
           assetStatus[file] = 'uploaded';
           return;
@@ -894,10 +899,62 @@
     });
 
     /* =========================================================================
-       3. SOUND EFFECTS (Custom MP3 + Web Audio API Fallback)
+       3. SOUND EFFECTS & BACKGROUND MUSIC (tiger.mp3 + Custom MP3 + Fallback)
        ========================================================================= */
     let audioCtx = null;
     let isMuted = false;
+    let isBgmEnabled = true;
+    let bgmAudio = null;
+
+    function initBgm() {
+      bgmAudio = new Audio(getAssetSrc('tiger.mp3'));
+      bgmAudio.loop = true;
+      bgmAudio.volume = 0.35; // Balanced volume so correct/wrong SFX stay clear
+
+      // Try to start immediately; if browser blocks autoplay, start on first user click/tap
+      const tryStartBgm = () => {
+        if (isBgmEnabled && !isMuted && bgmAudio && bgmAudio.paused) {
+          bgmAudio.play().catch(() => {});
+        }
+      };
+
+      tryStartBgm();
+      document.addEventListener('pointerdown', tryStartBgm, { once: true });
+      document.addEventListener('keydown', tryStartBgm, { once: true });
+    }
+
+    function syncBgmPlayback() {
+      if (!bgmAudio) return;
+      if (isBgmEnabled && !isMuted) {
+        bgmAudio.play().catch(() => {});
+      } else {
+        bgmAudio.pause();
+      }
+    }
+
+    function reloadBgmSource() {
+      if (!bgmAudio) return;
+      bgmAudio.pause();
+      bgmAudio.src = getAssetSrc('tiger.mp3');
+      bgmAudio.load();
+      syncBgmPlayback();
+    }
+
+    function toggleBgm() {
+      isBgmEnabled = !isBgmEnabled;
+      const coverIcon = document.getElementById('cover-bgm-icon');
+      const coverLabel = document.getElementById('cover-bgm-label');
+      const headerIcon = document.getElementById('header-bgm-icon');
+      const headerLabel = document.getElementById('header-bgm-label');
+
+      if (coverIcon) coverIcon.textContent = isBgmEnabled ? '🎵' : '🔇';
+      if (coverLabel) coverLabel.textContent = isBgmEnabled ? 'Music ON' : 'Music OFF';
+      if (headerIcon) headerIcon.textContent = isBgmEnabled ? '🎵' : '🔇';
+      if (headerLabel) headerLabel.textContent = isBgmEnabled ? 'Music' : 'No Music';
+
+      playSound('click');
+      syncBgmPlayback();
+    }
 
     function ensureAudio() {
       if (isMuted) return null;
@@ -1015,6 +1072,7 @@
       const coverLabel = document.getElementById('cover-mute-label');
       if (coverIcon) coverIcon.textContent = isMuted ? '🔇' : '🔊';
       if (coverLabel) coverLabel.textContent = isMuted ? 'Sound OFF' : 'Sound ON';
+      syncBgmPlayback();
       if (!isMuted) playSound('click');
     }
 
@@ -1233,6 +1291,7 @@
 
     function enterGame(tabName) {
       playSound('click');
+      syncBgmPlayback();
       document.getElementById('cover-screen').classList.add('hidden');
       document.getElementById('game-app').classList.remove('hidden');
       switchTab(tabName || 'flashlight');
@@ -1969,10 +2028,11 @@
           ]
         },
         {
-          title: '🔊 Sound Effects / 音效檔案 (2)',
+          title: '🔊 Background Music & Sound Effects / 背景音樂與音效 (3)',
           accept: 'audio/*',
           isAudio: true,
           items: [
+            { label: '🎵 Game Background Music / 遊戲背景音樂', file: 'tiger.mp3', soundType: 'bgm' },
             { label: '✅ Correct Sound / 答對音效', file: 'correct.mp3', soundType: 'correct' },
             { label: '❌ Wrong Sound / 答錯音效', file: 'wrong.mp3', soundType: 'wrong' }
           ]
@@ -2012,7 +2072,7 @@
                   </div>
                   <div class="flex items-center gap-1.5 shrink-0">
                     ${group.isAudio ? `
-                      <button type="button" onclick="playSound('${item.soundType}')"
+                      <button type="button" onclick="${item.soundType === 'bgm' ? 'syncBgmPlayback()' : `playSound('${item.soundType}')`}"
                         class="px-2 py-1 rounded-lg text-xs font-bold bg-sky-100 text-sky-800 hover:bg-sky-200">
                         ▶ Test
                       </button>` : ''}
@@ -2036,6 +2096,9 @@
       }
       customAssets[filename] = URL.createObjectURL(file);
       assetStatus[filename] = 'uploaded';
+      if (filename === 'tiger.mp3') {
+        reloadBgmSource();
+      }
       playSound('click');
       renderUploadList();
     }
@@ -2046,9 +2109,10 @@
 
       let matchedCount = 0;
       const matchedNames = [];
+      let bgmUpdated = false;
 
       files.forEach((file) => {
-        const exactMatch = ALL_18_FILENAMES.find(
+        const exactMatch = ALL_19_FILENAMES.find(
           (target) => target.toLowerCase() === file.name.toLowerCase()
         );
         if (exactMatch) {
@@ -2057,10 +2121,13 @@
           }
           customAssets[exactMatch] = URL.createObjectURL(file);
           assetStatus[exactMatch] = 'uploaded';
+          if (exactMatch === 'tiger.mp3') bgmUpdated = true;
           matchedCount++;
           matchedNames.push(exactMatch);
         }
       });
+
+      if (bgmUpdated) reloadBgmSource();
 
       const fb = document.getElementById('bulk-feedback-bar');
       fb.classList.remove('hidden');
@@ -2071,7 +2138,7 @@
       } else {
         playSound('wrong');
         fb.className = 'px-5 py-2 bg-amber-100 border-b border-amber-300 text-amber-900 font-bold text-xs sm:text-sm';
-        fb.textContent = '⚠️ No filenames matched the 18 exact names below. Please check filenames or upload individually.';
+        fb.textContent = '⚠️ No filenames matched the 19 exact names below. Please check filenames or upload individually.';
       }
 
       renderUploadList();
@@ -2084,6 +2151,7 @@
         delete customAssets[key];
       });
       document.getElementById('bulk-feedback-bar').classList.add('hidden');
+      reloadBgmSource();
       playSound('click');
       probeAllAssets();
       renderUploadList();
@@ -2094,6 +2162,7 @@
        ========================================================================= */
     window.onload = function () {
       probeAllAssets();
+      initBgm();
       renderCoverImages();
       loadFlashlightQuestion();
       startFlashlightAuto();
