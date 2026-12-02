@@ -1,0 +1,2260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Phonics Adventure — Long U (u_e, ue, ui)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* ============================================================
+       GLOBAL & LAYOUT STYLES
+       ============================================================ */
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: #0f172a;
+      color: #ffffff;
+    }
+
+    /* MANDATORY: All phonics words use Comic Sans MS & lowercase */
+    .phonics-word {
+      font-family: 'Comic Sans MS', 'Comic Sans', cursive, sans-serif !important;
+      text-transform: lowercase !important;
+      letter-spacing: 0.03em;
+    }
+
+    /* Fullscreen Game Background with graceful fallback */
+    #app-bg {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: radial-gradient(circle at 20% 20%, #1e3a8a 0%, #0f172a 55%, #1e1b4b 100%);
+      z-index: 0;
+      overflow: hidden;
+    }
+    #app-bg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.92;
+    }
+    #app-bg-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 15, 35, 0.38);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* ============================================================
+       COVER PAGE (100vw x 100vh)
+       ============================================================ */
+    #cover-page {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 100;
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #0f172a 100%);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 6vh;
+    }
+    #cover-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+    }
+    .start-btn-glow {
+      position: relative;
+      z-index: 10;
+      padding: 18px 64px;
+      font-size: clamp(1.6rem, 3vw, 2.5rem);
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      color: #ffffff;
+      background: linear-gradient(180deg, #facc15 0%, #f59e0b 55%, #d97706 100%);
+      border: 4px solid #fef08a;
+      border-radius: 9999px;
+      box-shadow: 0 10px 30px rgba(245, 158, 11, 0.65), 0 0 40px rgba(250, 204, 21, 0.55), inset 0 4px 8px rgba(255,255,255,0.6);
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      animation: pulseGlow 2s infinite ease-in-out;
+      text-shadow: 0 2px 4px rgba(120, 53, 15, 0.6);
+    }
+    .start-btn-glow:hover {
+      transform: scale(1.07) translateY(-3px);
+      box-shadow: 0 14px 40px rgba(245, 158, 11, 0.85), 0 0 55px rgba(250, 204, 21, 0.8);
+    }
+    .start-btn-glow:active {
+      transform: scale(0.97);
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 10px 30px rgba(245, 158, 11, 0.6), 0 0 35px rgba(250, 204, 21, 0.45); }
+      50% { box-shadow: 0 14px 42px rgba(245, 158, 11, 0.9), 0 0 60px rgba(250, 204, 21, 0.85); }
+    }
+
+    /* ============================================================
+       MAIN SHELL & TOP NAV BAR (height: 54px)
+       ============================================================ */
+    #main-shell {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 10;
+      display: none;
+      flex-direction: column;
+    }
+    #top-nav {
+      height: 54px;
+      min-height: 54px;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 2px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      gap: 8px;
+      z-index: 50;
+    }
+    .nav-tab-btn {
+      padding: 7px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+    .nav-tab-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+    }
+    .nav-tab-btn.active {
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      color: #ffffff;
+      border-color: #93c5fd;
+      box-shadow: 0 0 16px rgba(99, 102, 241, 0.6);
+    }
+    .nav-icon-btn {
+      padding: 6px 11px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .nav-icon-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+      transform: translateY(-1px);
+    }
+
+    #tab-stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: calc(100vh - 54px);
+      overflow: hidden;
+    }
+    .tab-pane {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: none;
+      flex-direction: column;
+    }
+    .tab-pane.active {
+      display: flex;
+    }
+
+    /* ============================================================
+       BILINGUAL TITLE & INSTRUCTIONS OVERLAY
+       ============================================================ */
+    #instructions-overlay {
+      position: fixed;
+      top: 54px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 80;
+      background: rgba(10, 16, 36, 0.92);
+      backdrop-filter: blur(14px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .inst-card {
+      width: min(1100px, 96vw);
+      max-height: calc(100vh - 90px);
+      background: linear-gradient(160deg, rgba(30, 41, 59, 0.98), rgba(15, 23, 42, 0.98));
+      border: 3px solid rgba(250, 204, 21, 0.55);
+      border-radius: 26px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .inst-body {
+      overflow-y: auto;
+      padding: 20px 28px;
+      flex: 1;
+    }
+    .inst-body::-webkit-scrollbar {
+      width: 8px;
+    }
+    .inst-body::-webkit-scrollbar-thumb {
+      background: rgba(250, 204, 21, 0.45);
+      border-radius: 99px;
+    }
+
+    /* ============================================================
+       TAB 1: DRAGGABLE DIGRAPH BUBBLES & POKEBALLS
+       ============================================================ */
+    .digraph-bubble {
+      position: fixed;
+      width: clamp(120px, 14vw, 175px);
+      height: clamp(68px, 8.5vh, 88px);
+      border-radius: 9999px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      touch-action: none;
+      z-index: 35;
+      border: 4px solid rgba(255, 255, 255, 0.78);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4), inset 0 8px 16px rgba(255, 255, 255, 0.45);
+      transition: box-shadow 0.2s ease, transform 0.15s ease;
+    }
+    .digraph-bubble:active {
+      cursor: grabbing;
+    }
+    .digraph-bubble.selected {
+      border-color: #fef08a;
+      box-shadow: 0 0 0 5px rgba(250, 204, 21, 0.65), 0 14px 32px rgba(0, 0, 0, 0.5), inset 0 8px 16px rgba(255, 255, 255, 0.55);
+      transform: scale(1.07);
+    }
+    .bubble-coral { background: radial-gradient(circle at 30% 25%, #fda4af, #f43f5e 65%, #be123c 100%); }
+    .bubble-sky   { background: radial-gradient(circle at 30% 25%, #7dd3fc, #0ea5e9 65%, #0369a1 100%); }
+    .bubble-amber { background: radial-gradient(circle at 30% 25%, #fde047, #f59e0b 65%, #b45309 100%); }
+    .bubble-green { background: radial-gradient(circle at 30% 25%, #6ee7b7, #10b981 65%, #047857 100%); }
+
+    .pokeball-slot {
+      position: relative;
+      width: clamp(92px, 11vw, 140px);
+      height: clamp(92px, 11vw, 140px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    .pokeball-slot:hover {
+      transform: scale(1.08);
+    }
+    .pokeball-img-wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .pokeball-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 14px rgba(0,0,0,0.45));
+      border-radius: 50%;
+    }
+    .pokeball-letter-pop {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .letter-badge {
+      background: rgba(255, 255, 255, 0.95);
+      color: #0f172a;
+      border: 4px solid #f59e0b;
+      border-radius: 20px;
+      padding: 4px 16px;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 900;
+      line-height: 1.1;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+    .silent-badge {
+      background: rgba(30, 41, 59, 0.95);
+      color: #fde047;
+      border: 3px dashed #fde047;
+      border-radius: 20px;
+      padding: 4px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.2) translateY(20px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-12deg) scale(1.1); }
+      40% { transform: rotate(12deg) scale(1.1); }
+      60% { transform: rotate(-8deg) scale(1.05); }
+      80% { transform: rotate(8deg) scale(1.05); }
+    }
+    .animate-wiggle {
+      animation: wiggle 0.55s ease;
+    }
+
+    /* ============================================================
+       TAB 2: HONEYBEE SPELLING & HEXAGON HONEYCOMB
+       ============================================================ */
+    .spell-slot {
+      width: clamp(64px, 8vw, 96px);
+      height: clamp(72px, 9.5vw, 108px);
+      background: rgba(15, 23, 42, 0.88);
+      border: 4px dashed #facc15;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(2.2rem, 4.5vw, 3.6rem);
+      font-weight: 900;
+      color: #fef08a;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), inset 0 0 15px rgba(250, 204, 21, 0.12);
+      transition: all 0.18s ease;
+    }
+    .spell-slot.filled {
+      background: linear-gradient(180deg, #fef08a 0%, #f59e0b 100%);
+      color: #451a03;
+      border-style: solid;
+      border-color: #ffffff;
+      transform: translateY(-2px);
+    }
+    .spell-slot.correct-slot {
+      background: linear-gradient(180deg, #86efac 0%, #22c55e 100%);
+      color: #052e16;
+      border-color: #dcfce7;
+    }
+
+    /* Honeycomb staggered 5-4-5 grid */
+    .honeycomb-board {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .hex-row {
+      display: flex;
+      justify-content: center;
+      gap: clamp(6px, 1vw, 12px);
+      margin-top: clamp(-20px, -2.2vw, -12px);
+    }
+    .hex-row:first-child {
+      margin-top: 0;
+    }
+    .hex-btn {
+      position: relative;
+      width: clamp(72px, 8.6vw, 106px);
+      height: clamp(82px, 9.8vw, 120px);
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      background: linear-gradient(180deg, #fef08a 0%, #facc15 45%, #d97706 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: none;
+      padding: 0;
+      transition: transform 0.16s ease, filter 0.16s ease, opacity 0.2s ease;
+      filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.45));
+    }
+    .hex-btn-inner {
+      width: 88%;
+      height: 88%;
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      background: linear-gradient(180deg, #fef9c3 0%, #fde047 50%, #f59e0b 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(2rem, 3.8vw, 3rem);
+      font-weight: 900;
+      color: #451a03;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.7);
+    }
+    .hex-btn:hover:not(.used) {
+      transform: scale(1.09);
+      filter: drop-shadow(0 10px 14px rgba(250, 204, 21, 0.55));
+    }
+    .hex-btn:active:not(.used) {
+      transform: scale(0.95);
+    }
+    .hex-btn.used {
+      opacity: 0.28;
+      pointer-events: none;
+      transform: scale(0.9);
+    }
+
+    @keyframes beeFloat {
+      0%, 100% { transform: translateY(0) rotate(-4deg); }
+      50% { transform: translateY(-10px) rotate(4deg); }
+    }
+    .bee-float {
+      display: inline-block;
+      animation: beeFloat 1.8s infinite ease-in-out;
+    }
+
+    /* ============================================================
+       TAB 3: POKEBALL SHUFFLE ARENA
+       ============================================================ */
+    #shuffle-arena {
+      position: relative;
+      width: min(960px, 94vw);
+      height: clamp(240px, 44vh, 380px);
+      margin: 0 auto;
+    }
+    .shuffle-ball {
+      position: absolute;
+      top: 50%;
+      width: clamp(140px, 20vw, 220px);
+      height: clamp(140px, 20vw, 220px);
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: left 0.45s cubic-bezier(0.45, 0.05, 0.55, 0.95), top 0.45s ease;
+    }
+    .shuffle-ball.arc-up {
+      top: 32%;
+    }
+    .shuffle-ball.arc-down {
+      top: 68%;
+    }
+    .shuffle-word-pill {
+      position: absolute;
+      bottom: -18px;
+      background: rgba(255, 255, 255, 0.96);
+      color: #0f172a;
+      border: 4px solid #3b82f6;
+      border-radius: 18px;
+      padding: 4px 22px;
+      font-size: clamp(1.7rem, 3.2vw, 2.6rem);
+      font-weight: 900;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      white-space: nowrap;
+      z-index: 5;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .shuffle-word-pill.correct-pill {
+      background: linear-gradient(135deg, #fef08a, #facc15);
+      border-color: #16a34a;
+      color: #052e16;
+      box-shadow: 0 0 28px rgba(250, 204, 21, 0.9);
+      transform: scale(1.1);
+    }
+    .shuffle-word-pill.speaking-pill {
+      border-color: #f43f5e;
+      box-shadow: 0 0 25px rgba(244, 63, 94, 0.95);
+      transform: scale(1.15);
+    }
+
+    /* ============================================================
+       TAB 4: HORIZONTAL RACETRACK & SPLIT-SCREEN BLOCK RACE
+       ============================================================ */
+    .crowd-banner {
+      height: 30px;
+      background-color: #1e293b;
+      background-image:
+        radial-gradient(#f43f5e 3px, transparent 3.5px),
+        radial-gradient(#38bdf8 3px, transparent 3.5px),
+        radial-gradient(#facc15 3px, transparent 3.5px),
+        radial-gradient(#4ade80 3px, transparent 3.5px);
+      background-size: 32px 16px;
+      background-position: 0 0, 8px 8px, 16px 0, 24px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+    }
+    .race-curb {
+      height: 10px;
+      background: repeating-linear-gradient(90deg, #dc2626 0 24px, #ffffff 24px 48px);
+    }
+    .race-asphalt {
+      position: relative;
+      background: #334155;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .race-lane {
+      position: relative;
+      height: clamp(58px, 9.5vh, 84px);
+      display: flex;
+      align-items: center;
+      padding-left: 112px;
+      padding-right: 36px;
+      gap: 6px;
+    }
+    .race-divider {
+      height: 4px;
+      background: repeating-linear-gradient(90deg, #facc15 0 26px, transparent 26px 46px);
+    }
+    .finish-line {
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: 24px;
+      background-image: conic-gradient(#ffffff 90deg, #0f172a 90deg 180deg, #ffffff 180deg 270deg, #0f172a 270deg);
+      background-size: 12px 12px;
+      z-index: 5;
+    }
+    .race-grass {
+      height: 22px;
+      background: repeating-linear-gradient(90deg, #16a34a 0 40px, #15803d 40px 80px);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      font-size: 14px;
+    }
+    .track-block {
+      width: clamp(44px, 5.2vw, 68px);
+      height: clamp(44px, 5.2vw, 68px);
+      border-radius: 10px;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
+      animation: dropBlock 0.52s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      z-index: 3;
+    }
+    .track-block img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .block-fallback-1 {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(145deg, #60a5fa, #2563eb 55%, #1d4ed8);
+      border: 3px solid #bfdbfe;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.2rem;
+      color: #ffffff;
+      box-shadow: inset 0 4px 8px rgba(255,255,255,0.45);
+    }
+    .block-fallback-2 {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(145deg, #f87171, #dc2626 55%, #991b1b);
+      border: 3px solid #fecaca;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.2rem;
+      color: #ffffff;
+      box-shadow: inset 0 4px 8px rgba(255,255,255,0.45);
+    }
+    @keyframes dropBlock {
+      0%   { transform: translateY(-130px) scale(0.75); opacity: 0; }
+      65%  { transform: translateY(6px) scale(1.06); opacity: 1; }
+      85%  { transform: translateY(-4px) scale(0.98); }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .race-choice-btn {
+      width: 100%;
+      padding: clamp(18px, 3.2vh, 34px) 16px;
+      border-radius: 24px;
+      font-size: clamp(2rem, 4.2vw, 3.6rem);
+      font-weight: 900;
+      border: 5px solid rgba(255, 255, 255, 0.85);
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.2s ease;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4), inset 0 4px 10px rgba(255,255,255,0.4);
+    }
+    .race-choice-btn:hover:not(:disabled) {
+      transform: translateY(-4px) scale(1.02);
+    }
+    .race-choice-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+    .race-choice-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Shake animation for wrong answers */
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-12px); }
+      40% { transform: translateX(12px); }
+      60% { transform: translateX(-8px); }
+      80% { transform: translateX(8px); }
+    }
+    .animate-shake {
+      animation: shakeX 0.42s ease;
+    }
+
+    /* Confetti particles for Winner Modal */
+    .confetti-piece {
+      position: fixed;
+      width: 12px;
+      height: 18px;
+      top: -20px;
+      z-index: 200;
+      animation: confettiFall linear forwards;
+    }
+    @keyframes confettiFall {
+      to {
+        transform: translateY(110vh) rotate(720deg);
+        opacity: 0.85;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ============================================================
+       GLOBAL BACKGROUND & AUDIO ELEMENTS
+       ============================================================ -->
+  <div id="app-bg">
+    <img src="phonics4bg.jpg" alt="" onerror="this.style.display='none'" />
+  </div>
+  <div id="app-bg-overlay"></div>
+
+  <!-- Background Music & SFX (with Web Audio API fallbacks in JS) -->
+  <audio id="bgm-audio" src="tiger.mp3" loop preload="auto"></audio>
+  <audio id="sfx-correct" src="correct.mp3" preload="auto"></audio>
+  <audio id="sfx-wrong" src="wrong.mp3" preload="auto"></audio>
+
+  <!-- ============================================================
+       COVER PAGE (BLANK EXCEPT FULLSCREEN GIF + START BUTTON)
+       ============================================================ -->
+  <div id="cover-page">
+    <img id="cover-img" src="phonics4cover.gif" alt="Phonics Cover" onerror="this.style.display='none'" />
+    <button id="cover-start-btn" class="start-btn-glow" onclick="startGameFromCover()">
+      ▶ START
+    </button>
+  </div>
+
+  <!-- ============================================================
+       MAIN GAME SHELL (TOP NAV + 4 FULLSCREEN TABS)
+       ============================================================ -->
+  <div id="main-shell">
+    <!-- TOP NAVIGATION BAR -->
+    <header id="top-nav">
+      <div class="flex items-center gap-2 overflow-x-auto">
+        <button class="nav-icon-btn" onclick="goHomeCover()" title="Cover Page">🏠 Home</button>
+        <button id="nav-btn-1" class="nav-tab-btn active" onclick="switchTab(1)">Tab 1: Phonics Lesson</button>
+        <button id="nav-btn-2" class="nav-tab-btn" onclick="switchTab(2)">Tab 2: Honeybee</button>
+        <button id="nav-btn-3" class="nav-tab-btn" onclick="switchTab(3)">Tab 3: Pokeball Shuffle</button>
+        <button id="nav-btn-4" class="nav-tab-btn" onclick="switchTab(4)">Tab 4: Block Race</button>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button class="nav-icon-btn bg-amber-500/25 border-amber-400/50 text-amber-200" onclick="openInstructions(currentTab)">
+          📖 Instructions / 說明
+        </button>
+        <select id="voice-select" onchange="PhonicsAudio.setVoiceByName(this.value)" class="hidden md:block bg-slate-800/90 text-slate-100 text-xs font-bold rounded-lg px-2 py-1.5 border border-white/20 max-w-[150px] cursor-pointer" title="AI Voice Selector">
+          <option value="">🎙️ Auto Bubbly Voice</option>
+        </select>
+        <button id="music-toggle-btn" class="nav-icon-btn" onclick="toggleMusic()">🔊 Music</button>
+        <input id="music-vol" type="range" min="0" max="1" step="0.05" value="0.35" class="w-16 accent-amber-400 cursor-pointer hidden sm:block" oninput="setMusicVolume(this.value)" title="Music Volume" />
+        <button class="nav-icon-btn" onclick="toggleFullscreen()" title="Toggle Fullscreen">⛶ Fullscreen</button>
+      </div>
+    </header>
+
+    <!-- TAB STAGE -->
+    <main id="tab-stage">
+      <!-- ========================================================
+           TAB 1: PHONICS LESSON
+           ======================================================== -->
+      <section id="tab-1" class="tab-pane active">
+        <!-- Top Reserved Zone for Draggable Bubbles (NO words shown at top!) -->
+        <div class="w-full h-[112px] shrink-0 flex items-center justify-end px-4 relative z-20 pointer-events-none">
+          <div class="pointer-events-auto flex items-center gap-2">
+            <button onclick="resetTab1Bubbles()" class="px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-white/25 text-xs sm:text-sm font-bold text-white shadow-lg">
+              🔄 Reset Bubbles
+            </button>
+            <button onclick="resetTab1Pokeballs()" class="px-3 py-2 rounded-xl bg-amber-500/90 hover:bg-amber-400 border border-amber-200 text-xs sm:text-sm font-bold text-slate-950 shadow-lg">
+              🔴 Close Pokeballs
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Draggable & Clickable Digraph Bubbles -->
+        <div id="bubble-yoo" class="digraph-bubble bubble-coral" data-group="yoo">
+          <span class="phonics-word text-2xl sm:text-3xl font-black text-white drop-shadow">u_e</span>
+          <span class="text-xs font-extrabold text-white/95 bg-black/25 px-2 py-0.5 rounded-full">(yoo)</span>
+        </div>
+        <div id="bubble-u" class="digraph-bubble bubble-sky" data-group="u">
+          <span class="phonics-word text-2xl sm:text-3xl font-black text-white drop-shadow">u_e</span>
+          <span class="text-xs font-extrabold text-white/95 bg-black/25 px-2 py-0.5 rounded-full">(u sound)</span>
+        </div>
+        <div id="bubble-ue" class="digraph-bubble bubble-amber" data-group="ue">
+          <span class="phonics-word text-3xl sm:text-4xl font-black text-white drop-shadow">ue</span>
+        </div>
+        <div id="bubble-ui" class="digraph-bubble bubble-green" data-group="ui">
+          <span class="phonics-word text-3xl sm:text-4xl font-black text-white drop-shadow">ui</span>
+        </div>
+
+        <!-- Main Word Display Area (Shows ONLY the 2 words for clicked bubble) -->
+        <div id="tab1-content" class="flex-1 w-full px-4 sm:px-8 pb-5 flex flex-col justify-center items-center gap-5 overflow-y-auto">
+          <div class="bg-slate-900/75 backdrop-blur-md border-2 border-white/25 rounded-3xl px-8 py-10 text-center max-w-xl shadow-2xl">
+            <div class="text-5xl mb-3">👆</div>
+            <h2 class="text-2xl sm:text-3xl font-black text-amber-300 mb-2">Click a Digraph Bubble at the Top!</h2>
+            <p class="text-lg text-slate-200">請點擊上方任一發音泡泡，顯示對應的兩個單字與精靈球！</p>
+            <p class="text-sm text-slate-400 mt-2">(Tip: You can also drag the bubbles anywhere on screen!)</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           TAB 2: HONEYBEE SPELLING
+           ======================================================== -->
+      <section id="tab-2" class="tab-pane p-3 sm:p-5 items-center justify-between">
+        <!-- Top Bar: Progress & Controls -->
+        <div class="w-full max-w-5xl flex flex-wrap items-center justify-between gap-3 bg-slate-900/75 backdrop-blur-md border-2 border-amber-400/40 rounded-2xl px-4 py-2.5 shadow-xl">
+          <div class="flex items-center gap-3">
+            <span class="text-3xl bee-float">🐝</span>
+            <div>
+              <div class="text-xs uppercase tracking-wider text-amber-300 font-bold">Honeybee Spelling</div>
+              <div id="t2-progress" class="text-lg sm:text-xl font-black text-white">Word 1 / 8</div>
+            </div>
+          </div>
+
+          <button onclick="playTab2CurrentWord()" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 font-black text-base sm:text-lg shadow-lg border-2 border-yellow-100 active:scale-95 transition">
+            🔊 Listen (Sound Out)
+          </button>
+
+          <div class="flex items-center gap-2">
+            <button onclick="tab2Backspace()" class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 font-bold text-sm border border-white/20">⌫ Back</button>
+            <button onclick="tab2Clear()" class="px-3.5 py-2 rounded-xl bg-rose-600/85 hover:bg-rose-500 font-bold text-sm border border-rose-300/40">🗑 Clear</button>
+          </div>
+        </div>
+
+        <!-- Dashed Yellow Letter Slots -->
+        <div id="t2-slots" class="flex items-center justify-center gap-3 sm:gap-4 my-2"></div>
+
+        <!-- Feedback / Long U Check Panel OR Honeycomb Grid -->
+        <div id="t2-center-area" class="flex-1 w-full flex flex-col items-center justify-center relative">
+          <!-- Honeycomb 5-4-5 Grid -->
+          <div id="t2-honeycomb" class="honeycomb-board"></div>
+
+          <!-- Long U Check Panel (Shown after spelling correctly) -->
+          <div id="t2-longu-panel" class="hidden w-full max-w-2xl bg-slate-900/92 backdrop-blur-md border-4 border-amber-400 rounded-3xl p-6 text-center shadow-2xl">
+            <div class="text-lg text-emerald-300 font-bold mb-1">🎉 Awesome Spelling! 拼字正確！</div>
+            <div id="t2-spelled-word" class="phonics-word text-5xl sm:text-6xl font-black text-amber-300 mb-3"></div>
+            <p class="text-xl sm:text-2xl font-extrabold text-white mb-1">Is this a <span class="text-amber-300">Long U</span> word?</p>
+            <p class="text-base sm:text-lg text-slate-300 mb-5">這是「長母音 U」的單字嗎？</p>
+            <div class="flex flex-wrap items-center justify-center gap-4">
+              <button onclick="answerTab2LongU(true)" class="px-8 py-4 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-600 hover:from-emerald-300 hover:to-emerald-500 text-slate-950 font-black text-xl sm:text-2xl border-4 border-emerald-200 shadow-xl active:scale-95 transition">
+                ✅ YES — Long U (是)
+              </button>
+              <button onclick="answerTab2LongU(false)" class="px-8 py-4 rounded-2xl bg-gradient-to-b from-rose-400 to-rose-600 hover:from-rose-300 hover:to-rose-500 text-white font-black text-xl sm:text-2xl border-4 border-rose-200 shadow-xl active:scale-95 transition">
+                ❌ NO — Not Long U (不是)
+              </button>
+            </div>
+            <div id="t2-longu-feedback" class="mt-4 text-xl font-black min-h-[32px]"></div>
+            <button id="t2-next-btn" onclick="nextTab2Word()" class="hidden mt-3 px-8 py-3 rounded-full bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-400 hover:to-indigo-500 text-white font-black text-xl border-2 border-blue-200 shadow-xl">
+              Next Word ➡️ (下一題)
+            </button>
+          </div>
+
+          <!-- Completion Card -->
+          <div id="t2-complete-panel" class="hidden w-full max-w-xl bg-slate-900/92 border-4 border-amber-400 rounded-3xl p-8 text-center shadow-2xl">
+            <div class="text-6xl mb-3">🏆🐝</div>
+            <h2 class="text-3xl font-black text-amber-300 mb-2">All 8 Words Complete!</h2>
+            <p class="text-lg text-slate-200 mb-6">太棒了！你完成了全部 8 個蜜蜂拼字挑戰！</p>
+            <button onclick="initTab2()" class="px-8 py-3.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xl shadow-lg">
+              🔄 Play Again (再玩一次)
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           TAB 3: POKEBALL SHUFFLE
+           ======================================================== -->
+      <section id="tab-3" class="tab-pane p-3 sm:p-5 items-center justify-between">
+        <!-- Top Status Bar -->
+        <div class="w-full max-w-5xl flex flex-wrap items-center justify-between gap-3 bg-slate-900/80 backdrop-blur-md border-2 border-sky-400/40 rounded-2xl px-5 py-2.5 shadow-xl">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">⚡</span>
+            <div>
+              <div id="t3-level-label" class="text-lg sm:text-xl font-black text-white">Level 1 / 10</div>
+              <div id="t3-speed-label" class="text-xs sm:text-sm font-bold text-amber-300">Speed: Gentle (3 swaps)</div>
+            </div>
+          </div>
+
+          <div id="t3-status-banner" class="text-base sm:text-xl font-black text-sky-200 text-center">
+            Watch the words closely! 注意看單字！
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="t3-listen-btn" onclick="speakTab3Target()" class="px-4 py-2 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm sm:text-base shadow-lg border-2 border-amber-100">
+              🔊 Listen Again
+            </button>
+            <button onclick="startTab3Level(tab3Index)" class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-sm border border-white/20">
+              🔄 Reshuffle
+            </button>
+          </div>
+        </div>
+
+        <!-- Center Shuffle Arena -->
+        <div class="flex-1 w-full flex flex-col items-center justify-center">
+          <div id="shuffle-arena"></div>
+        </div>
+
+        <!-- Bottom Teacher Discussion & Controls Bar -->
+        <div id="t3-discussion-bar" class="w-full max-w-4xl min-h-[76px] flex flex-wrap items-center justify-center gap-3 bg-slate-900/80 backdrop-blur-md border-2 border-white/20 rounded-2xl px-5 py-3 shadow-xl">
+          <span id="t3-hint-text" class="text-slate-200 font-bold text-base sm:text-lg">
+            Shuffling Pokeballs... 精靈球洗牌中...
+          </span>
+          <button id="t3-listen-all-btn" onclick="listenAllTab3Words()" class="hidden px-5 py-2.5 rounded-full bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 font-black text-base sm:text-lg shadow-lg border-2 border-emerald-100">
+            🔊 Listen to All Words (唸出全部單字)
+          </button>
+          <button id="t3-start-shuffle-btn" onclick="beginTab3TargetAndShuffle()" class="hidden px-6 py-2.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-base sm:text-lg shadow-lg border-2 border-amber-100">
+            🎯 Say Target &amp; Shuffle! (唸出題目並洗牌)
+          </button>
+          <button id="t3-next-btn" onclick="nextTab3Level()" class="hidden px-6 py-2.5 rounded-full bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-400 hover:to-indigo-500 text-white font-black text-base sm:text-lg shadow-lg border-2 border-blue-200">
+            Next Question ➡️ (下一題)
+          </button>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           TAB 4: SPLIT SCREEN BLOCK RACE
+           ======================================================== -->
+      <section id="tab-4" class="tab-pane flex-col justify-between p-2 sm:p-3 gap-2">
+        <!-- Top Scoreboard -->
+        <div class="w-full flex items-center justify-between gap-2 bg-slate-900/85 backdrop-blur-md border-2 border-white/20 rounded-2xl px-4 py-2 shadow-xl">
+          <div class="flex items-center gap-3">
+            <span class="px-3 py-1 rounded-xl bg-blue-600 font-black text-sm sm:text-base border-2 border-blue-300">GROUP 1</span>
+            <span id="t4-score-1" class="text-2xl sm:text-4xl font-black text-blue-300">0</span>
+          </div>
+
+          <div class="flex flex-col items-center">
+            <div class="flex items-center gap-2">
+              <span id="t4-q-counter" class="text-xs sm:text-sm font-black text-amber-300 uppercase tracking-wider">Question 1 / 15</span>
+              <span id="t4-gap-badge" class="px-2.5 py-0.5 rounded-full bg-amber-500/25 border border-amber-400 text-amber-200 text-xs sm:text-sm font-black">Gap: 0 / 4 to Win!</span>
+            </div>
+            <div class="flex items-center gap-2 mt-1">
+              <button onclick="speakTab4Target()" class="px-4 py-1 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm shadow border border-amber-100">
+                🔊 Replay Audio
+              </button>
+              <button onclick="initTab4()" class="px-3 py-1 rounded-full bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs border border-white/20">
+                🔄 Reset Race
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <span id="t4-score-2" class="text-2xl sm:text-4xl font-black text-rose-300">0</span>
+            <span class="px-3 py-1 rounded-xl bg-rose-600 font-black text-sm sm:text-base border-2 border-rose-300">GROUP 2</span>
+          </div>
+        </div>
+
+        <!-- Horizontal Racetrack (Classic 2-Lane Format) -->
+        <div class="w-full rounded-2xl overflow-hidden border-4 border-slate-700 shadow-2xl shrink-0">
+          <div class="crowd-banner">
+            <span class="bg-slate-900/90 text-white text-xs font-black px-2.5 py-0.5 rounded-md tracking-wider">STARTING POINT</span>
+            <span class="bg-slate-900/90 text-amber-300 text-xs font-black px-2.5 py-0.5 rounded-md tracking-wider">TARGET 🏁</span>
+          </div>
+          <div class="race-curb"></div>
+          <div class="race-asphalt">
+            <div class="finish-line"></div>
+            <!-- Lane 1: Group 1 -->
+            <div id="t4-lane-1" class="race-lane">
+              <div class="absolute left-2 bg-blue-600/95 border-2 border-blue-200 text-white font-black text-xs sm:text-sm px-2.5 py-1 rounded-lg shadow z-10">
+                Team Blue
+              </div>
+            </div>
+            <div class="race-divider"></div>
+            <!-- Lane 2: Group 2 -->
+            <div id="t4-lane-2" class="race-lane">
+              <div class="absolute left-2 bg-rose-600/95 border-2 border-rose-200 text-white font-black text-xs sm:text-sm px-2.5 py-1 rounded-lg shadow z-10">
+                Red Team
+              </div>
+            </div>
+          </div>
+          <div class="race-curb"></div>
+          <div class="race-grass">
+            <span>🏁</span><span>🏁</span><span>🏁</span><span>🏁</span><span>🏁</span><span>🏁</span>
+          </div>
+        </div>
+
+        <!-- Split-Screen Bottom Arena -->
+        <div class="flex-1 w-full grid grid-cols-2 gap-3 min-h-0">
+          <!-- Group 1 Panel -->
+          <div id="t4-panel-1" class="bg-blue-950/75 backdrop-blur-md border-4 border-blue-400/70 rounded-3xl p-3 sm:p-5 flex flex-col justify-center items-center gap-3 shadow-2xl">
+            <div class="text-sm sm:text-base font-black text-blue-200 uppercase tracking-wider">
+              🔵 Group 1 — Keys [A] / [S]
+            </div>
+            <div id="t4-choices-1" class="w-full max-w-md flex flex-col gap-3"></div>
+          </div>
+
+          <!-- Group 2 Panel -->
+          <div id="t4-panel-2" class="bg-rose-950/75 backdrop-blur-md border-4 border-rose-400/70 rounded-3xl p-3 sm:p-5 flex flex-col justify-center items-center gap-3 shadow-2xl">
+            <div class="text-sm sm:text-base font-black text-rose-200 uppercase tracking-wider">
+              🔴 Group 2 — Keys [K] / [L]
+            </div>
+            <div id="t4-choices-2" class="w-full max-w-md flex flex-col gap-3"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ============================================================
+       BILINGUAL TITLE & INSTRUCTIONS OVERLAY (PER TAB)
+       ============================================================ -->
+  <div id="instructions-overlay">
+    <div class="inst-card">
+      <div class="bg-gradient-to-r from-indigo-700 via-purple-700 to-blue-700 px-6 py-4 flex items-center justify-between border-b-2 border-amber-400/40">
+        <div>
+          <h1 id="inst-title-en" class="text-2xl sm:text-3xl font-black text-white"></h1>
+          <h2 id="inst-title-zh" class="text-lg sm:text-xl font-bold text-amber-300"></h2>
+        </div>
+        <button onclick="closeInstructions()" class="px-6 py-3 rounded-full bg-gradient-to-b from-amber-300 to-amber-500 hover:from-amber-200 hover:to-amber-400 text-slate-950 font-black text-lg sm:text-xl shadow-xl border-2 border-yellow-100 active:scale-95 transition">
+          ▶ Start / 開始
+        </button>
+      </div>
+      <div class="inst-body">
+        <div class="mb-5">
+          <h3 class="text-lg font-black text-sky-300 mb-2">📋 How to Play / 遊戲說明</h3>
+          <ol id="inst-steps" class="space-y-2 text-sm sm:text-base"></ol>
+        </div>
+        <div>
+          <h3 class="text-lg font-black text-emerald-300 mb-2">📚 Vocabulary Glossary / 本關單字表 (繁體中文翻譯)</h3>
+          <div id="inst-vocab" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       TAB 4 WINNER CELEBRATION MODAL
+       ============================================================ -->
+  <div id="winner-modal" class="fixed inset-0 z-[150] bg-slate-950/85 backdrop-blur-md hidden items-center justify-center p-4">
+    <div class="bg-gradient-to-b from-slate-800 to-slate-900 border-4 border-amber-400 rounded-3xl p-8 max-w-lg w-full text-center shadow-2xl">
+      <div class="text-7xl mb-3">🏆🎉</div>
+      <h2 id="winner-title" class="text-4xl font-black text-amber-300 mb-2">Group 1 Wins!</h2>
+      <p id="winner-subtitle" class="text-xl font-bold text-white mb-6">4-Point Gap Achieved!</p>
+      <button onclick="closeWinnerAndRestart()" class="px-8 py-4 rounded-full bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 font-black text-2xl shadow-xl border-2 border-yellow-100">
+        🔄 Play Again (再玩一次)
+      </button>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       JAVASCRIPT ENGINE
+       ============================================================ -->
+  <script>
+    /* ============================================================
+       1. INLINE SVG FALLBACKS FOR POKEBALLS
+       ============================================================ */
+    const POKEBALL_CLOSED_SVG = `
+      <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-lg">
+        <circle cx="60" cy="60" r="54" fill="#ffffff" stroke="#1e293b" stroke-width="6"/>
+        <path d="M6,60 A54,54 0 0,1 114,60 Z" fill="#ef4444" stroke="#1e293b" stroke-width="6"/>
+        <line x1="6" y1="60" x2="114" y2="60" stroke="#1e293b" stroke-width="8"/>
+        <circle cx="60" cy="60" r="16" fill="#ffffff" stroke="#1e293b" stroke-width="6"/>
+        <circle cx="60" cy="60" r="7" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+        <ellipse cx="38" cy="34" rx="12" ry="6" transform="rotate(-30 38 34)" fill="rgba(255,255,255,0.45)"/>
+      </svg>`;
+
+    const POKEBALL_OPEN_SVG = `
+      <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-lg">
+        <defs>
+          <radialGradient id="pokeGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fef08a"/>
+            <stop offset="70%" stop-color="#f59e0b" stop-opacity="0.7"/>
+            <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="60" cy="60" r="56" fill="url(#pokeGlow)"/>
+        <path d="M12,42 A50,40 0 0,1 108,42 Z" fill="#ef4444" stroke="#1e293b" stroke-width="5"/>
+        <path d="M12,78 A50,40 0 0,0 108,78 Z" fill="#ffffff" stroke="#1e293b" stroke-width="5"/>
+        <circle cx="60" cy="78" r="10" fill="#ffffff" stroke="#1e293b" stroke-width="4"/>
+      </svg>`;
+
+    function pokeballImgHTML(isOpen) {
+      const src = isOpen ? 'pokeball_open.jpg' : 'pokeball_close.png';
+      const fallback = isOpen ? POKEBALL_OPEN_SVG : POKEBALL_CLOSED_SVG;
+      return `
+        <img src="${src}" alt="pokeball" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+        <div style="display:none; width:100%; height:100%;">${fallback}</div>
+      `;
+    }
+
+    /* ============================================================
+       2. PHONICS AUDIO ENGINE (Web Speech API + Web Audio API)
+       - Realistic synthesized snake "sssss" sound for 's'
+       - Silent 'e' never speaks
+       - Graceful synthesized SFX fallbacks for correct.mp3 / wrong.mp3
+       ============================================================ */
+    const PhonicsAudio = (() => {
+      let audioCtx = null;
+      let preferredVoice = null;
+
+      function ensureCtx() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      }
+
+      function loadVoices() {
+        if (!('speechSynthesis' in window)) return;
+        const voices = window.speechSynthesis.getVoices();
+        if (!voices.length) return;
+
+        // Prioritize warm, bubbly, kid-friendly US English voices
+        const priorityPatterns = [
+          /Microsoft Ana/i,
+          /Microsoft Aria/i,
+          /Microsoft Jenny/i,
+          /Google US English/i,
+          /Samantha/i,
+          /Nicky/i,
+          /Allison/i,
+          /Ava/i,
+          /Microsoft Zira/i
+        ];
+
+        let chosen = null;
+        for (const pat of priorityPatterns) {
+          chosen = voices.find(v => pat.test(v.name) && v.lang.startsWith('en'));
+          if (chosen) break;
+        }
+        if (!chosen) {
+          chosen = voices.find(v => v.lang === 'en-US') || voices.find(v => v.lang.startsWith('en')) || null;
+        }
+        if (!preferredVoice) preferredVoice = chosen;
+
+        // Populate top-bar voice selector dropdown
+        const sel = document.getElementById('voice-select');
+        if (sel) {
+          const enVoices = voices.filter(v => v.lang.startsWith('en'));
+          sel.innerHTML = enVoices.map(v =>
+            `<option value="${v.name}" ${preferredVoice && v.name === preferredVoice.name ? 'selected' : ''}>🎙️ ${v.name}</option>`
+          ).join('');
+        }
+      }
+
+      function setVoiceByName(name) {
+        if (!('speechSynthesis' in window)) return;
+        const found = window.speechSynthesis.getVoices().find(v => v.name === name);
+        if (found) preferredVoice = found;
+      }
+
+      if ('speechSynthesis' in window) {
+        loadVoices();
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+      }
+
+      // Synthesize realistic snake "sssss" hissing sound via filtered white noise
+      function playSnakeS() {
+        return new Promise(resolve => {
+          try {
+            const ctx = ensureCtx();
+            const duration = 0.65;
+            const buffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * duration), ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < data.length; i++) {
+              data[i] = Math.random() * 2 - 1;
+            }
+            const src = ctx.createBufferSource();
+            src.buffer = buffer;
+
+            const hp = ctx.createBiquadFilter();
+            hp.type = 'highpass';
+            hp.frequency.value = 4500;
+
+            const bp = ctx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.value = 6500;
+            bp.Q.value = 1.4;
+
+            const gain = ctx.createGain();
+            const now = ctx.currentTime;
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.42, now + 0.06);
+            gain.gain.setValueAtTime(0.38, now + duration - 0.12);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+            src.connect(hp);
+            hp.connect(bp);
+            bp.connect(gain);
+            gain.connect(ctx.destination);
+            src.start(now);
+            src.stop(now + duration);
+            setTimeout(resolve, duration * 1000 + 40);
+          } catch (e) {
+            resolve();
+          }
+        });
+      }
+
+      // Synthesize soft 'f' fricative sound
+      function playSoftF() {
+        return new Promise(resolve => {
+          try {
+            const ctx = ensureCtx();
+            const duration = 0.4;
+            const buffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * duration), ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+            const src = ctx.createBufferSource();
+            src.buffer = buffer;
+            const bp = ctx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.value = 3200;
+            bp.Q.value = 0.9;
+            const gain = ctx.createGain();
+            const now = ctx.currentTime;
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.28, now + 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+            src.connect(bp);
+            bp.connect(gain);
+            gain.connect(ctx.destination);
+            src.start(now);
+            src.stop(now + duration);
+            setTimeout(resolve, duration * 1000 + 40);
+          } catch (e) {
+            resolve();
+          }
+        });
+      }
+
+      function speakText(text, rate = 0.9, pitch = 1.35) {
+        return new Promise(resolve => {
+          if (!('speechSynthesis' in window)) {
+            resolve();
+            return;
+          }
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'en-US';
+          u.rate = rate;
+          u.pitch = pitch; // Bright, bubbly, kid-friendly pitch
+          if (preferredVoice) u.voice = preferredVoice;
+          u.onend = () => resolve();
+          u.onerror = () => resolve();
+          window.speechSynthesis.speak(u);
+        });
+      }
+
+      const PHONEME_MAP = {
+        'yoo': 'you',
+        'oo': 'ooh',
+        'ue': 'ooh',
+        'ui': 'ooh',
+        'short_u': 'ah',
+        'long_i': 'eye',
+        'long_e': 'e',
+        'long_o': 'oh',
+        'c': 'kuh',
+        'k': 'kuh',
+        't': 'tuh',
+        'b': 'buh',
+        'd': 'duh',
+        'l': 'lah',
+        'r': 'ruh',
+        'fl': 'fluh',
+        'bl': 'bluh',
+        'gl': 'gluh',
+        'fr': 'fruh'
+      };
+
+      let soundOutSeqId = 0;
+
+      async function playPhoneme(key) {
+        if (key === 'silent_e') return; // Never speak silent e
+        if (key === 's_snake' || key === 's') {
+          await playSnakeS();
+          return;
+        }
+        if (key === 'f') {
+          await playSoftF();
+          return;
+        }
+        const spoken = PHONEME_MAP[key] || key;
+        await speakText(spoken, 0.85, 1.35);
+      }
+
+      async function soundOutAndSpeak(phonemes, fullWord) {
+        const myId = ++soundOutSeqId;
+        for (const p of phonemes) {
+          if (myId !== soundOutSeqId) return;
+          await playPhoneme(p);
+          await new Promise(r => setTimeout(r, 220));
+        }
+        if (myId !== soundOutSeqId) return;
+        await new Promise(r => setTimeout(r, 150));
+        if (myId !== soundOutSeqId) return;
+        await speakText(fullWord, 0.9, 1.35);
+      }
+
+      function playChimeFallback(isCorrect) {
+        try {
+          const ctx = ensureCtx();
+          const now = ctx.currentTime;
+          const notes = isCorrect ? [523.25, 659.25, 783.99, 1046.5] : [300, 220];
+          notes.forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = isCorrect ? 'triangle' : 'sawtooth';
+            osc.frequency.setValueAtTime(freq, now + i * 0.09);
+            g.gain.setValueAtTime(0.001, now + i * 0.09);
+            g.gain.linearRampToValueAtTime(isCorrect ? 0.25 : 0.18, now + i * 0.09 + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + (isCorrect ? 0.28 : 0.25));
+            osc.connect(g);
+            g.connect(ctx.destination);
+            osc.start(now + i * 0.09);
+            osc.stop(now + i * 0.09 + 0.3);
+          });
+        } catch (e) {}
+      }
+
+      function playSFX(type) {
+        const el = document.getElementById(type === 'correct' ? 'sfx-correct' : 'sfx-wrong');
+        if (el) {
+          el.currentTime = 0;
+          el.play().catch(() => playChimeFallback(type === 'correct'));
+        } else {
+          playChimeFallback(type === 'correct');
+        }
+      }
+
+      return { ensureCtx, setVoiceByName, speakText, playPhoneme, soundOutAndSpeak, playSFX };
+    })();
+
+    /* ============================================================
+       3. GLOBAL NAVIGATION, MUSIC & FULLSCREEN CONTROLS
+       ============================================================ */
+    let currentTab = 1;
+    let musicPlaying = false;
+    const seenTabInstructions = { 1: false, 2: false, 3: false, 4: false };
+
+    function startGameFromCover() {
+      PhonicsAudio.ensureCtx();
+      document.getElementById('cover-page').style.display = 'none';
+      document.getElementById('main-shell').style.display = 'flex';
+      const bgm = document.getElementById('bgm-audio');
+      bgm.volume = parseFloat(document.getElementById('music-vol').value || 0.35);
+      bgm.play().then(() => {
+        musicPlaying = true;
+        updateMusicBtn();
+      }).catch(() => {
+        musicPlaying = false;
+        updateMusicBtn();
+      });
+      switchTab(1);
+    }
+
+    function goHomeCover() {
+      document.getElementById('instructions-overlay').style.display = 'none';
+      document.getElementById('main-shell').style.display = 'none';
+      document.getElementById('cover-page').style.display = 'flex';
+    }
+
+    function toggleMusic() {
+      const bgm = document.getElementById('bgm-audio');
+      if (musicPlaying) {
+        bgm.pause();
+        musicPlaying = false;
+      } else {
+        bgm.play().catch(() => {});
+        musicPlaying = true;
+      }
+      updateMusicBtn();
+    }
+
+    function setMusicVolume(val) {
+      document.getElementById('bgm-audio').volume = parseFloat(val);
+    }
+
+    function updateMusicBtn() {
+      document.getElementById('music-toggle-btn').textContent = musicPlaying ? '🔊 Music' : '🔇 Muted';
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function switchTab(tabNum) {
+      currentTab = tabNum;
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById(`tab-${i}`).classList.toggle('active', i === tabNum);
+        document.getElementById(`nav-btn-${i}`).classList.toggle('active', i === tabNum);
+      }
+      if (tabNum === 1) {
+        positionTab1BubblesIfNeeded();
+      }
+      if (!seenTabInstructions[tabNum]) {
+        seenTabInstructions[tabNum] = true;
+        openInstructions(tabNum);
+      } else {
+        closeInstructions(false);
+        if (tabNum === 2 && !tab2Initialized) initTab2();
+        if (tabNum === 3 && !tab3Initialized) startTab3Level(0);
+        if (tabNum === 4 && !tab4Initialized) initTab4();
+      }
+    }
+
+    /* ============================================================
+       4. BILINGUAL TITLE & INSTRUCTIONS DATA (ENGLISH + 繁體中文)
+       ============================================================ */
+    const TAB_INSTRUCTIONS = {
+      1: {
+        titleEn: 'Tab 1: Phonics Lesson — Long U Digraphs',
+        titleZh: '第一關：自然發音課程 — 長母音 U 組合 (u_e, ue, ui)',
+        steps: [
+          ['Click any of the 4 colorful bubbles at the top to reveal its 2 phonics words.', '點擊畫面上方四個彩色發音泡泡，即可顯示對應的兩個單字。'],
+          ['You can also drag the bubbles anywhere on the screen!', '你也可以自由拖曳這些發音泡泡到畫面任何位置！'],
+          ['Click each closed Pokeball to open it and hear the AI sound out each letter.', '點擊關閉的精靈球打開它，聆聽 AI 唸出每個字母的發音。'],
+          ['Watch out for Silent "e" 🤫 (it makes no sound!) and the snake "s" (sss).', '注意不發音的 Silent "e" 🤫（不會發出聲音）以及像蛇一樣的「s」(sss) 音。'],
+          ['Click "🔊 Say Word" to hear the whole word and view its animated GIF.', '點擊「🔊 Say Word」聽完整單字發音並欣賞動畫圖片。']
+        ],
+        vocab: [
+          ['cute', '可愛的'], ['tube', '管子'], ['flute', '長笛'], ['luke', '路克'],
+          ['blue', '藍色'], ['glue', '膠水'], ['fruit', '水果'], ['suit', '西裝']
+        ]
+      },
+      2: {
+        titleEn: 'Tab 2: Honeybee Spelling & Long U Check',
+        titleZh: '第二關：蜜蜂拼字與長母音 U 判斷',
+        steps: [
+          ['Listen carefully as the AI sounds out each phoneme and then says the whole word.', '仔細聆聽 AI 逐音拼讀並唸出完整單字。'],
+          ['Click the golden honeycomb hexagons to spell the word in the dashed yellow slots.', '點擊金色蜂巢六邊形字母，將單字拼進上方的黃色虛線框中。'],
+          ['Click a filled slot to remove a letter, or use Back / Clear.', '點擊已填入的字母框可退回字母，或使用退格／清除按鈕。'],
+          ['After spelling correctly, decide if the word is a Long U word (YES or NO)!', '拼字正確後，判斷這個單字是否為長母音 U（是／不是）！']
+        ],
+        vocab: [
+          ['cub', '幼獸'], ['cube', '立方體'], ['ride', '騎乘'], ['rude', '粗魯的'],
+          ['seat', '座位'], ['suit', '西裝'], ['blow', '吹'], ['blue', '藍色']
+        ]
+      },
+      3: {
+        titleEn: 'Tab 3: Pokeball Shuffle Challenge',
+        titleZh: '第三關：精靈球大洗牌挑戰',
+        steps: [
+          ['First, click any of the 3 open Pokeballs or "Listen to All Words" so students can hear all 3 words.', '首先點擊三個打開的精靈球或「唸出全部單字」，讓學生先聽完三個單字的發音。'],
+          ['Click "Say Target & Shuffle!" — the AI will say the word to find, then close and shuffle the Pokeballs!', '點擊「唸出題目並洗牌」，AI 會先唸出要找的單字，接著關閉精靈球開始洗牌（速度隨關卡變快）！'],
+          ['Track the right Pokeball and click it after shuffling stops!', '洗牌結束後，點擊正確的精靈球作答！'],
+          ['After finding it, all 3 Pokeballs open for class discussion. Click any word or "Listen to All Words" before clicking Next Question!', '答對後三個精靈球會全部打開供老師講解。可點擊任一單字或「唸出全部單字」，討論完再按下一題！']
+        ],
+        vocab: [
+          ['cube', '立方體'], ['cute', '可愛的'], ['cure', '治療'], ['cub', '幼獸'], ['cut', '切'],
+          ['tube', '管子'], ['tub', '浴缸'], ['tune', '曲調'], ['flute', '長笛'], ['flour', '麵粉'],
+          ['floor', '地板'], ['rude', '粗魯的'], ['ride', '騎乘'], ['rode', '騎(過去式)'],
+          ['suit', '西裝'], ['seat', '座位'], ['sut', '拼讀干擾字'], ['blue', '藍色'], ['blow', '吹'],
+          ['blur', '模糊'], ['fruit', '水果'], ['fur', '毛皮'], ['sue', '蘇／控告'], ['sure', '確定的'],
+          ['say', '說'], ['true', '真實的'], ['tree', '樹'], ['truce', '休戰']
+        ]
+      },
+      4: {
+        titleEn: 'Tab 4: Split-Screen Block Race',
+        titleZh: '第四關：雙人分屏方塊競速賽',
+        steps: [
+          ['Two teams compete side-by-side! Group 1 (Left, keys A/S) vs. Group 2 (Right, keys K/L).', '兩組同場分屏對決！第一組（左側，鍵盤 A/S）對戰 第二組（右側，鍵盤 K/L）。'],
+          ['Listen to the audio and tap the correct word faster than the other team!', '聽取發音，搶先點擊正確的單字！'],
+          ['Every correct answer drops a team block onto the horizontal racetrack and moves to the next question automatically.', '每次答對都會在水平賽道上掉落一個隊伍方塊，並自動進入下一題。'],
+          ['The first group to build a 4-point lead (4-point gap) wins the race!', '率先拉開「4 分差距」的隊伍即獲得最終勝利！']
+        ],
+        vocab: [
+          ['cube', '立方體'], ['cute', '可愛的'], ['cure', '治療'], ['mule', '騾子'], ['mile', '英里'],
+          ['mute', '靜音的'], ['mine', '我的／礦坑'], ['dune', '沙丘'], ['dine', '用餐'], ['flute', '長笛'],
+          ['float', '漂浮'], ['rule', '規則'], ['role', '角色'], ['tube', '管子'], ['tune', '曲調'],
+          ['cruise', '郵輪航行'], ['crude', '粗糙的'], ['fruit', '水果'], ['fries', '薯條'], ['juice', '果汁'],
+          ['june', '六月'], ['suit', '西裝'], ['sure', '確定的'], ['jury', '陪審團'], ['true', '真實的'],
+          ['trolls', '巨魔'], ['glue', '膠水'], ['glow', '發光']
+        ]
+      }
+    };
+
+    function openInstructions(tabNum) {
+      const data = TAB_INSTRUCTIONS[tabNum];
+      document.getElementById('inst-title-en').textContent = data.titleEn;
+      document.getElementById('inst-title-zh').textContent = data.titleZh;
+      document.getElementById('inst-steps').innerHTML = data.steps.map((s, idx) => `
+        <li class="bg-slate-800/80 border border-white/10 rounded-xl px-4 py-2.5">
+          <div class="font-bold text-white">${idx + 1}. ${s[0]}</div>
+          <div class="text-amber-200/95 text-sm mt-0.5">${s[1]}</div>
+        </li>
+      `).join('');
+      document.getElementById('inst-vocab').innerHTML = data.vocab.map(([en, zh]) => `
+        <div class="bg-slate-800/90 border border-white/15 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+          <span class="phonics-word text-lg font-bold text-amber-300">${en}</span>
+          <span class="text-xs sm:text-sm text-slate-200 font-semibold">${zh}</span>
+        </div>
+      `).join('');
+      document.getElementById('instructions-overlay').style.display = 'flex';
+    }
+
+    function closeInstructions(triggerInit = true) {
+      document.getElementById('instructions-overlay').style.display = 'none';
+      if (!triggerInit) return;
+      if (currentTab === 2 && !tab2Initialized) initTab2();
+      if (currentTab === 3 && !tab3Initialized) startTab3Level(0);
+      if (currentTab === 4 && !tab4Initialized) initTab4();
+    }
+
+    /* ============================================================
+       5. TAB 1: PHONICS LESSON (DRAGGABLE BUBBLES + POKEBALLS)
+       ============================================================ */
+    const TAB1_DATA = {
+      yoo: {
+        label: 'u_e (yoo)',
+        digraphSound: 'yoo',
+        words: [
+          { word: 'cute', gif: 'cute.gif', emoji: '🐶', parts: [{ txt: 'c', sound: 'c' }, { txt: 'u', sound: 'yoo' }, { txt: 't', sound: 't' }, { txt: 'e', sound: 'silent_e', silent: true }] },
+          { word: 'tube', gif: 'tube.gif', emoji: '🧪', parts: [{ txt: 't', sound: 't' }, { txt: 'u', sound: 'yoo' }, { txt: 'b', sound: 'b' }, { txt: 'e', sound: 'silent_e', silent: true }] }
+        ]
+      },
+      u: {
+        label: 'u_e (u sound)',
+        digraphSound: 'oo',
+        words: [
+          { word: 'flute', gif: 'flute.gif', emoji: '🪈', parts: [{ txt: 'fl', sound: 'fl' }, { txt: 'u', sound: 'oo' }, { txt: 't', sound: 't' }, { txt: 'e', sound: 'silent_e', silent: true }] },
+          { word: 'luke', gif: 'luke.gif', emoji: '👦', parts: [{ txt: 'l', sound: 'l' }, { txt: 'u', sound: 'oo' }, { txt: 'k', sound: 'k' }, { txt: 'e', sound: 'silent_e', silent: true }] }
+        ]
+      },
+      ue: {
+        label: 'ue',
+        digraphSound: 'ue',
+        words: [
+          { word: 'blue', gif: 'blue.gif', emoji: '💙', parts: [{ txt: 'bl', sound: 'bl' }, { txt: 'ue', sound: 'ue' }] },
+          { word: 'glue', gif: 'glue.gif', emoji: '🧴', parts: [{ txt: 'gl', sound: 'gl' }, { txt: 'ue', sound: 'ue' }] }
+        ]
+      },
+      ui: {
+        label: 'ui',
+        digraphSound: 'ui',
+        words: [
+          { word: 'fruit', gif: 'fruit.gif', emoji: '🍓', parts: [{ txt: 'fr', sound: 'fr' }, { txt: 'ui', sound: 'ui' }, { txt: 't', sound: 't' }] },
+          { word: 'suit', gif: 'suit.gif', emoji: '🤵', parts: [{ txt: 's', sound: 's_snake' }, { txt: 'ui', sound: 'ui' }, { txt: 't', sound: 't' }] }
+        ]
+      }
+    };
+
+    let tab1SelectedGroup = null;
+    let tab1BubblesPositioned = false;
+
+    function positionTab1Bubbles() {
+      const ids = ['bubble-yoo', 'bubble-u', 'bubble-ue', 'bubble-ui'];
+      const w = window.innerWidth;
+      const spacing = Math.min(200, (w - 220) / 4);
+      const startX = Math.max(16, (w - spacing * 4) / 2 - 40);
+      ids.forEach((id, i) => {
+        const el = document.getElementById(id);
+        el.style.left = `${startX + i * spacing}px`;
+        el.style.top = `66px`;
+      });
+      tab1BubblesPositioned = true;
+    }
+
+    function positionTab1BubblesIfNeeded() {
+      if (!tab1BubblesPositioned) positionTab1Bubbles();
+    }
+
+    function resetTab1Bubbles() {
+      positionTab1Bubbles();
+    }
+
+    // Make bubbles both draggable and clickable (< 6px movement = click)
+    document.querySelectorAll('.digraph-bubble').forEach(bubble => {
+      let isDown = false, startX = 0, startY = 0, origLeft = 0, origTop = 0, moved = 0;
+
+      bubble.addEventListener('pointerdown', e => {
+        isDown = true;
+        moved = 0;
+        startX = e.clientX;
+        startY = e.clientY;
+        const rect = bubble.getBoundingClientRect();
+        origLeft = rect.left;
+        origTop = rect.top;
+        bubble.setPointerCapture(e.pointerId);
+        bubble.style.zIndex = 45;
+      });
+
+      bubble.addEventListener('pointermove', e => {
+        if (!isDown) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        moved = Math.hypot(dx, dy);
+        if (moved >= 6) {
+          bubble.style.left = `${Math.max(4, Math.min(window.innerWidth - bubble.offsetWidth - 4, origLeft + dx))}px`;
+          bubble.style.top = `${Math.max(58, Math.min(window.innerHeight - bubble.offsetHeight - 4, origTop + dy))}px`;
+        }
+      });
+
+      bubble.addEventListener('pointerup', e => {
+        if (!isDown) return;
+        isDown = false;
+        bubble.style.zIndex = 35;
+        if (moved < 6) {
+          selectTab1Group(bubble.dataset.group);
+        }
+      });
+    });
+
+    function selectTab1Group(groupKey) {
+      tab1SelectedGroup = groupKey;
+      document.querySelectorAll('.digraph-bubble').forEach(b => {
+        b.classList.toggle('selected', b.dataset.group === groupKey);
+      });
+      const group = TAB1_DATA[groupKey];
+      if (group && group.digraphSound) {
+        PhonicsAudio.playPhoneme(group.digraphSound);
+      }
+      renderTab1Words(groupKey);
+    }
+
+    function renderTab1Words(groupKey) {
+      const group = TAB1_DATA[groupKey];
+      const container = document.getElementById('tab1-content');
+      container.innerHTML = group.words.map((item, wIdx) => `
+        <div class="w-full max-w-5xl bg-slate-900/78 backdrop-blur-md border-2 border-white/25 rounded-3xl p-4 sm:p-6 flex flex-col md:flex-row items-center justify-between gap-5 shadow-2xl">
+          <!-- Pokeballs Row -->
+          <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-5 flex-1">
+            ${item.parts.map((part, pIdx) => `
+              <div class="pokeball-slot" id="t1-poke-${wIdx}-${pIdx}" data-open="false" onclick="clickTab1Pokeball('${groupKey}', ${wIdx}, ${pIdx})">
+                <div class="pokeball-img-wrap">
+                  ${pokeballImgHTML(false)}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Right Side: Word GIF + Hear Word & Sound It Out Buttons -->
+          <div class="flex flex-col items-center gap-2 shrink-0">
+            <div id="t1-gif-box-${wIdx}" class="w-36 h-28 sm:w-44 sm:h-32 rounded-2xl overflow-hidden bg-slate-800/90 border-3 border-amber-300/60 flex flex-col items-center justify-center shadow-lg transition-transform duration-200">
+              <img src="${item.gif}" alt="${item.word}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+              <div style="display:none;" class="flex-col items-center justify-center text-center p-2">
+                <span class="text-4xl">${item.emoji}</span>
+                <span class="text-xs text-slate-300 font-mono mt-1">${item.gif}</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="soundOutTab1Word('${groupKey}', ${wIdx})" class="px-3.5 py-2 rounded-full bg-gradient-to-r from-sky-400 to-blue-500 hover:from-sky-300 hover:to-blue-400 text-white font-black text-xs sm:text-sm shadow-lg border-2 border-sky-100 active:scale-95 transition">
+                🔊 Sound Out
+              </button>
+              <button onclick="sayTab1WholeWord('${item.word}', ${wIdx})" class="px-4 py-2 rounded-full bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 font-black text-xs sm:text-sm shadow-lg border-2 border-yellow-100 active:scale-95 transition">
+                🔊 Hear Word
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function soundOutTab1Word(groupKey, wIdx) {
+      const item = TAB1_DATA[groupKey].words[wIdx];
+      for (let pIdx = 0; pIdx < item.parts.length; pIdx++) {
+        clickTab1Pokeball(groupKey, wIdx, pIdx);
+        await new Promise(r => setTimeout(r, 620));
+      }
+      await new Promise(r => setTimeout(r, 180));
+      sayTab1WholeWord(item.word, wIdx);
+    }
+
+    function clickTab1Pokeball(groupKey, wIdx, pIdx) {
+      const part = TAB1_DATA[groupKey].words[wIdx].parts[pIdx];
+      const slot = document.getElementById(`t1-poke-${wIdx}-${pIdx}`);
+      const isOpen = slot.dataset.open === 'true';
+
+      if (!isOpen) {
+        slot.dataset.open = 'true';
+        if (part.silent) {
+          slot.innerHTML = `
+            <div class="pokeball-img-wrap">${pokeballImgHTML(true)}</div>
+            <div class="pokeball-letter-pop">
+              <div class="silent-badge">
+                <span class="text-3xl leading-none">🤫</span>
+                <span class="phonics-word text-2xl font-black text-white leading-tight">${part.txt}</span>
+                <span class="text-[10px] font-bold text-amber-300 whitespace-nowrap">Silent e (不發音)</span>
+              </div>
+            </div>
+          `;
+        } else {
+          slot.innerHTML = `
+            <div class="pokeball-img-wrap">${pokeballImgHTML(true)}</div>
+            <div class="pokeball-letter-pop">
+              <div class="letter-badge phonics-word">${part.txt}</div>
+            </div>
+          `;
+        }
+      } else {
+        slot.classList.remove('animate-wiggle');
+        void slot.offsetWidth;
+        slot.classList.add('animate-wiggle');
+      }
+
+      // Play phoneme sound (silent e makes NO sound!)
+      if (!part.silent) {
+        PhonicsAudio.playPhoneme(part.sound);
+      }
+    }
+
+    function sayTab1WholeWord(word, wIdx) {
+      const box = document.getElementById(`t1-gif-box-${wIdx}`);
+      if (box) {
+        box.style.transform = 'scale(1.1)';
+        setTimeout(() => (box.style.transform = 'scale(1)'), 600);
+      }
+      PhonicsAudio.speakText(word, 0.85);
+    }
+
+    function resetTab1Pokeballs() {
+      if (tab1SelectedGroup) renderTab1Words(tab1SelectedGroup);
+    }
+
+    /* ============================================================
+       6. TAB 2: HONEYBEE SPELLING
+       ============================================================ */
+    const TAB2_WORDS = [
+      { word: 'cub',  phonemes: ['c', 'short_u', 'b'], isLongU: false },       // k - ah - buh
+      { word: 'cube', phonemes: ['c', 'yoo', 'b'],     isLongU: true  },       // k - u(yuu) - buh
+      { word: 'ride', phonemes: ['r', 'long_i', 'd'],  isLongU: false },       // ruh - i - duh
+      { word: 'rude', phonemes: ['r', 'oo', 'd'],      isLongU: true  },       // ruh - u - duh
+      { word: 'seat', phonemes: ['s_snake', 'long_e', 't'], isLongU: false },  // s - ea - tuh
+      { word: 'suit', phonemes: ['s_snake', 'oo', 't'],     isLongU: true  },  // s - u - tuh
+      { word: 'blow', phonemes: ['bl', 'long_o'],      isLongU: false },       // bl - ow
+      { word: 'blue', phonemes: ['bl', 'oo'],          isLongU: true  }        // bl - u
+    ];
+    const DISTRACTOR_POOL = 'abcdefghiklmnopqrstuvwxy'.split('');
+
+    let tab2Initialized = false;
+    let tab2Index = 0;
+    let tab2HexLetters = [];
+    let tab2Typed = []; // array of { char, hexIdx }
+    let tab2Locked = false;
+
+    function initTab2() {
+      tab2Initialized = true;
+      tab2Index = 0;
+      document.getElementById('t2-complete-panel').classList.add('hidden');
+      loadTab2Word(0);
+    }
+
+    function loadTab2Word(idx) {
+      tab2Index = idx;
+      tab2Typed = [];
+      tab2Locked = false;
+      const item = TAB2_WORDS[idx];
+      document.getElementById('t2-progress').textContent = `Word ${idx + 1} / ${TAB2_WORDS.length}`;
+      document.getElementById('t2-longu-panel').classList.add('hidden');
+      document.getElementById('t2-honeycomb').classList.remove('hidden');
+      document.getElementById('t2-next-btn').classList.add('hidden');
+      document.getElementById('t2-longu-feedback').textContent = '';
+
+      // Build 14 letters (exact word letters + distractors)
+      const chars = item.word.split('');
+      while (chars.length < 14) {
+        const rand = DISTRACTOR_POOL[Math.floor(Math.random() * DISTRACTOR_POOL.length)];
+        chars.push(rand);
+      }
+      // Shuffle
+      for (let i = chars.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [chars[i], chars[j]] = [chars[j], chars[i]];
+      }
+      tab2HexLetters = chars;
+
+      renderTab2Slots();
+      renderTab2Honeycomb();
+      setTimeout(() => playTab2CurrentWord(), 350);
+    }
+
+    function playTab2CurrentWord() {
+      const item = TAB2_WORDS[tab2Index];
+      if (!item) return;
+      PhonicsAudio.soundOutAndSpeak(item.phonemes, item.word);
+    }
+
+    function renderTab2Slots() {
+      const wordLen = TAB2_WORDS[tab2Index].word.length;
+      const slotsEl = document.getElementById('t2-slots');
+      slotsEl.innerHTML = Array.from({ length: wordLen }, (_, i) => {
+        const entry = tab2Typed[i];
+        return `
+          <div class="spell-slot phonics-word ${entry ? 'filled' : ''}" onclick="removeTab2Slot(${i})">
+            ${entry ? entry.char : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTab2Honeycomb() {
+      const usedSet = new Set(tab2Typed.map(t => t.hexIdx));
+      const rows = [
+        [0, 1, 2, 3, 4],
+        [5, 6, 7, 8],
+        [9, 10, 11, 12, 13]
+      ];
+      document.getElementById('t2-honeycomb').innerHTML = rows.map(row => `
+        <div class="hex-row">
+          ${row.map(idx => `
+            <button class="hex-btn ${usedSet.has(idx) ? 'used' : ''}" onclick="clickTab2Hex(${idx})">
+              <div class="hex-btn-inner phonics-word">${tab2HexLetters[idx]}</div>
+            </button>
+          `).join('')}
+        </div>
+      `).join('');
+    }
+
+    function clickTab2Hex(hexIdx) {
+      if (tab2Locked) return;
+      const targetWord = TAB2_WORDS[tab2Index].word;
+      if (tab2Typed.length >= targetWord.length) return;
+      const ch = tab2HexLetters[hexIdx];
+      tab2Typed.push({ char: ch, hexIdx });
+      // Speak the clicked letter's phonics sound
+      const letterSoundMap = { b: 'b', l: 'l', s: 's_snake', u: 'oo', c: 'c', k: 'k', t: 't', d: 'd', r: 'r', f: 'f' };
+      if (letterSoundMap[ch]) {
+        PhonicsAudio.playPhoneme(letterSoundMap[ch]);
+      }
+      renderTab2Slots();
+      renderTab2Honeycomb();
+
+      if (tab2Typed.length === targetWord.length) {
+        checkTab2Spelling();
+      }
+    }
+
+    function removeTab2Slot(slotIdx) {
+      if (tab2Locked || !tab2Typed[slotIdx]) return;
+      tab2Typed.splice(slotIdx, 1);
+      renderTab2Slots();
+      renderTab2Honeycomb();
+    }
+
+    function tab2Backspace() {
+      if (tab2Locked || tab2Typed.length === 0) return;
+      tab2Typed.pop();
+      renderTab2Slots();
+      renderTab2Honeycomb();
+    }
+
+    function tab2Clear() {
+      if (tab2Locked) return;
+      tab2Typed = [];
+      renderTab2Slots();
+      renderTab2Honeycomb();
+    }
+
+    function checkTab2Spelling() {
+      const targetWord = TAB2_WORDS[tab2Index].word;
+      const attempt = tab2Typed.map(t => t.char).join('');
+      const slotsEl = document.getElementById('t2-slots');
+
+      if (attempt === targetWord) {
+        tab2Locked = true;
+        PhonicsAudio.playSFX('correct');
+        slotsEl.querySelectorAll('.spell-slot').forEach(s => s.classList.add('correct-slot'));
+        setTimeout(() => {
+          document.getElementById('t2-honeycomb').classList.add('hidden');
+          document.getElementById('t2-spelled-word').textContent = targetWord;
+          document.getElementById('t2-longu-panel').classList.remove('hidden');
+        }, 650);
+      } else {
+        PhonicsAudio.playSFX('wrong');
+        slotsEl.classList.remove('animate-shake');
+        void slotsEl.offsetWidth;
+        slotsEl.classList.add('animate-shake');
+      }
+    }
+
+    function answerTab2LongU(choiceIsLongU) {
+      const item = TAB2_WORDS[tab2Index];
+      const fb = document.getElementById('t2-longu-feedback');
+      if (choiceIsLongU === item.isLongU) {
+        PhonicsAudio.playSFX('correct');
+        fb.className = 'mt-4 text-xl font-black text-emerald-300';
+        fb.textContent = item.isLongU
+          ? `✅ Correct! "${item.word}" IS a Long U word! (答對了！這是長母音 U 單字)`
+          : `✅ Correct! "${item.word}" is NOT a Long U word! (答對了！這不是長母音 U 單字)`;
+        document.getElementById('t2-next-btn').classList.remove('hidden');
+      } else {
+        PhonicsAudio.playSFX('wrong');
+        fb.className = 'mt-4 text-xl font-black text-rose-400';
+        fb.textContent = '❌ Try again! Listen to the vowel sound carefully! (再試一次！)';
+      }
+    }
+
+    function nextTab2Word() {
+      if (tab2Index + 1 < TAB2_WORDS.length) {
+        loadTab2Word(tab2Index + 1);
+      } else {
+        document.getElementById('t2-longu-panel').classList.add('hidden');
+        document.getElementById('t2-slots').innerHTML = '';
+        document.getElementById('t2-complete-panel').classList.remove('hidden');
+      }
+    }
+
+    /* ============================================================
+       7. TAB 3: POKEBALL SHUFFLE (10 LEVELS + TEACHER DISCUSSION)
+       ============================================================ */
+    const TAB3_LEVELS = [
+      { target: 'cube',  choices: ['cube', 'cute', 'cure'] },
+      { target: 'cute',  choices: ['cute', 'cub', 'cut'] },
+      { target: 'tube',  choices: ['tub', 'tube', 'tune'] },
+      { target: 'flute', choices: ['flute', 'flour', 'floor'] },
+      { target: 'rude',  choices: ['ride', 'rude', 'rode'] },
+      { target: 'suit',  choices: ['seat', 'suit', 'sut'] },
+      { target: 'blue',  choices: ['blow', 'blue', 'blur'] },
+      { target: 'fruit', choices: ['fruit', 'flute', 'fur'] },
+      { target: 'sue',   choices: ['sure', 'sue', 'say'] },
+      { target: 'true',  choices: ['tree', 'true', 'truce'] }
+    ];
+
+    let tab3Initialized = false;
+    let tab3Index = 0;
+    let tab3Phase = 'preview'; // 'preview' | 'announcing' | 'shuffling' | 'guessing' | 'discussion'
+    let tab3Positions = [0, 1, 2]; // maps ballIdx -> slotIdx (0=18%, 1=50%, 2=82%)
+    let tab3RunId = 0;
+    const SLOT_LEFTS = ['18%', '50%', '82%'];
+
+    function getLevelSpeedConfig(idx) {
+      const swaps = 3 + Math.round((idx / 9) * 7); // 3 swaps at Lv1 -> 10 swaps at Lv10
+      const ms = Math.round(700 - (idx / 9) * 480); // 700ms at Lv1 -> 220ms at Lv10
+      const label = idx === 9 ? 'MAX!' : `${idx + 1}x`;
+      return { swaps, ms, label };
+    }
+
+    function startTab3Level(idx) {
+      tab3Initialized = true;
+      tab3Index = idx;
+      tab3Phase = 'preview';
+      tab3Positions = [0, 1, 2];
+      tab3RunId++;
+
+      const cfg = getLevelSpeedConfig(idx);
+      document.getElementById('t3-level-label').textContent = `Level ${idx + 1} / ${TAB3_LEVELS.length}`;
+      document.getElementById('t3-speed-label').textContent = `Speed: ${cfg.label} (${cfg.swaps} swaps, ${cfg.ms}ms)`;
+      document.getElementById('t3-status-banner').textContent = '👂 Step 1: Listen to the 3 words first! 先聽三個單字發音！';
+      document.getElementById('t3-hint-text').classList.add('hidden');
+      document.getElementById('t3-listen-all-btn').classList.remove('hidden');
+      document.getElementById('t3-start-shuffle-btn').classList.remove('hidden');
+      document.getElementById('t3-next-btn').classList.add('hidden');
+
+      renderTab3Balls(true);
+    }
+
+    async function beginTab3TargetAndShuffle() {
+      if (tab3Phase !== 'preview') return;
+      const myRunId = ++tab3RunId;
+      const idx = tab3Index;
+      const lvl = TAB3_LEVELS[idx];
+      const cfg = getLevelSpeedConfig(idx);
+
+      tab3Phase = 'announcing';
+      document.getElementById('t3-listen-all-btn').classList.add('hidden');
+      document.getElementById('t3-start-shuffle-btn').classList.add('hidden');
+      document.getElementById('t3-hint-text').classList.remove('hidden');
+      document.getElementById('t3-hint-text').textContent = '👂 Listen closely to the word to find... 仔細聽要找的單字...';
+      document.getElementById('t3-status-banner').textContent = '🎯 Find this word! Watch where it goes! 注意聽要找哪個單字！';
+
+      // Say the target word while the 3 words are still visible so students can spot it before shuffling
+      await PhonicsAudio.speakText(lvl.target, 0.85);
+      if (myRunId !== tab3RunId) return;
+      await new Promise(r => setTimeout(r, 900));
+      if (myRunId !== tab3RunId) return;
+
+      runTab3Shuffle(idx, cfg, myRunId);
+    }
+
+    function renderTab3Balls(isOpen, highlightTarget = false) {
+      const lvl = TAB3_LEVELS[tab3Index];
+      const arena = document.getElementById('shuffle-arena');
+      arena.innerHTML = lvl.choices.map((word, ballIdx) => {
+        const isCorrect = word === lvl.target;
+        return `
+          <div id="t3-ball-${ballIdx}" class="shuffle-ball" style="left: ${SLOT_LEFTS[tab3Positions[ballIdx]]};" onclick="clickTab3Ball(${ballIdx})">
+            <div class="w-full h-full flex items-center justify-center">
+              ${pokeballImgHTML(isOpen)}
+            </div>
+            ${isOpen ? `
+              <div id="t3-pill-${ballIdx}" class="shuffle-word-pill phonics-word ${highlightTarget && isCorrect ? 'correct-pill' : ''}">
+                ${highlightTarget && isCorrect ? '✅ ' : ''}${word}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function runTab3Shuffle(idx, cfg, myRunId) {
+      tab3Phase = 'shuffling';
+      document.getElementById('t3-status-banner').textContent = '🌀 Shuffling... 洗牌中！';
+      document.getElementById('t3-hint-text').textContent = 'Keep your eyes on the Pokeball! 盯緊精靈球！';
+      renderTab3Balls(false);
+
+      // Set transition speed to match level
+      for (let i = 0; i < 3; i++) {
+        const el = document.getElementById(`t3-ball-${i}`);
+        if (el) el.style.transition = `left ${cfg.ms}ms cubic-bezier(0.45, 0.05, 0.55, 0.95), top ${cfg.ms}ms ease`;
+      }
+
+      await new Promise(r => setTimeout(r, 250));
+
+      for (let s = 0; s < cfg.swaps; s++) {
+        if (myRunId !== tab3RunId || tab3Index !== idx) return;
+        // Pick 2 distinct balls to swap
+        const a = Math.floor(Math.random() * 3);
+        let b = Math.floor(Math.random() * 3);
+        while (b === a) b = Math.floor(Math.random() * 3);
+
+        const temp = tab3Positions[a];
+        tab3Positions[a] = tab3Positions[b];
+        tab3Positions[b] = temp;
+
+        const elA = document.getElementById(`t3-ball-${a}`);
+        const elB = document.getElementById(`t3-ball-${b}`);
+        if (elA && elB) {
+          elA.classList.add('arc-up');
+          elB.classList.add('arc-down');
+          elA.style.left = SLOT_LEFTS[tab3Positions[a]];
+          elB.style.left = SLOT_LEFTS[tab3Positions[b]];
+        }
+        await new Promise(r => setTimeout(r, cfg.ms * 0.6));
+        if (elA && elB) {
+          elA.classList.remove('arc-up');
+          elB.classList.remove('arc-down');
+        }
+        await new Promise(r => setTimeout(r, cfg.ms * 0.45));
+      }
+
+      if (myRunId !== tab3RunId) return;
+      tab3Phase = 'guessing';
+      document.getElementById('t3-status-banner').textContent = '🎯 Choose the correct Pokeball! 選出正確的精靈球！';
+      document.getElementById('t3-hint-text').textContent = 'Click a Pokeball to guess! 點擊精靈球作答！';
+    }
+
+    function speakTab3Target() {
+      const lvl = TAB3_LEVELS[tab3Index];
+      if (lvl) PhonicsAudio.speakText(lvl.target, 0.85);
+    }
+
+    function clickTab3Ball(ballIdx) {
+      const lvl = TAB3_LEVELS[tab3Index];
+      const word = lvl.choices[ballIdx];
+
+      // Preview OR Teacher Discussion Phase: clicking any open ball speaks its word!
+      if (tab3Phase === 'preview' || tab3Phase === 'discussion') {
+        const pill = document.getElementById(`t3-pill-${ballIdx}`);
+        if (pill) {
+          pill.classList.add('speaking-pill');
+          setTimeout(() => pill.classList.remove('speaking-pill'), 650);
+        }
+        PhonicsAudio.speakText(word, 0.84);
+        return;
+      }
+
+      if (tab3Phase !== 'guessing') return;
+
+      if (word === lvl.target) {
+        PhonicsAudio.playSFX('correct');
+        tab3Phase = 'discussion';
+        renderTab3Balls(true, true);
+        document.getElementById('t3-status-banner').textContent = '🎉 Correct! Discuss the 3 words below (點擊任一單字聽發音)';
+        document.getElementById('t3-hint-text').classList.add('hidden');
+        document.getElementById('t3-start-shuffle-btn').classList.add('hidden');
+        document.getElementById('t3-listen-all-btn').classList.remove('hidden');
+        document.getElementById('t3-next-btn').classList.remove('hidden');
+        document.getElementById('t3-next-btn').textContent =
+          tab3Index + 1 < TAB3_LEVELS.length ? 'Next Question ➡️ (下一題)' : '🔄 Play Again (重新開始)';
+      } else {
+        PhonicsAudio.playSFX('wrong');
+        const ballEl = document.getElementById(`t3-ball-${ballIdx}`);
+        if (ballEl) {
+          ballEl.classList.remove('animate-wiggle');
+          void ballEl.offsetWidth;
+          ballEl.classList.add('animate-wiggle');
+        }
+        document.getElementById('t3-status-banner').textContent = '❌ Try Again! 再試一次！';
+      }
+    }
+
+    async function listenAllTab3Words() {
+      const myRunId = tab3RunId;
+      const lvl = TAB3_LEVELS[tab3Index];
+      for (let i = 0; i < lvl.choices.length; i++) {
+        if (myRunId !== tab3RunId) return;
+        const pill = document.getElementById(`t3-pill-${i}`);
+        if (pill) pill.classList.add('speaking-pill');
+        await PhonicsAudio.speakText(lvl.choices[i], 0.82);
+        if (pill) pill.classList.remove('speaking-pill');
+        await new Promise(r => setTimeout(r, 320));
+      }
+    }
+
+    function nextTab3Level() {
+      if (tab3Index + 1 < TAB3_LEVELS.length) {
+        startTab3Level(tab3Index + 1);
+      } else {
+        startTab3Level(0);
+      }
+    }
+
+    /* ============================================================
+       8. TAB 4: SPLIT-SCREEN BLOCK RACE (4-POINT GAP WINS)
+       ============================================================ */
+    const TAB4_BASE_QUESTIONS = [
+      { target: 'cube',   choices: ['cube', 'cute'] },
+      { target: 'cute',   choices: ['cute', 'cure'] },
+      { target: 'mule',   choices: ['mule', 'mile'] },
+      { target: 'mute',   choices: ['mute', 'mine'] },
+      { target: 'dune',   choices: ['dune', 'dine'] },
+      { target: 'flute',  choices: ['flute', 'float'] },
+      { target: 'rule',   choices: ['rule', 'role'] },
+      { target: 'tube',   choices: ['tube', 'tune'] },
+      { target: 'cruise', choices: ['cruise', 'crude'] },
+      { target: 'fruit',  choices: ['fruit', 'fries'] },
+      { target: 'juice',  choices: ['juice', 'june'] },
+      { target: 'suit',   choices: ['suit', 'sure'] },
+      { target: 'june',   choices: ['june', 'jury'] },
+      { target: 'true',   choices: ['true', 'trolls'] },
+      { target: 'glue',   choices: ['glow', 'glue'] }
+    ];
+
+    let tab4Initialized = false;
+    let tab4Questions = [];
+    let tab4Index = 0;
+    let tab4Scores = { 1: 0, 2: 0 };
+    let tab4RoundSolved = false;
+    let tab4Lockout = { 1: false, 2: false };
+    let tab4SuddenDeath = false;
+    let tab4CurrentOrder = { 1: [], 2: [] };
+
+    function initTab4() {
+      tab4Initialized = true;
+      tab4Questions = [...TAB4_BASE_QUESTIONS];
+      tab4Index = 0;
+      tab4Scores = { 1: 0, 2: 0 };
+      tab4SuddenDeath = false;
+      tab4RoundSolved = false;
+      tab4Lockout = { 1: false, 2: false };
+
+      document.getElementById('t4-lane-1').innerHTML = `
+        <div class="absolute left-2 bg-blue-600/95 border-2 border-blue-200 text-white font-black text-xs sm:text-sm px-2.5 py-1 rounded-lg shadow z-10">Team Blue</div>
+      `;
+      document.getElementById('t4-lane-2').innerHTML = `
+        <div class="absolute left-2 bg-rose-600/95 border-2 border-rose-200 text-white font-black text-xs sm:text-sm px-2.5 py-1 rounded-lg shadow z-10">Red Team</div>
+      `;
+      updateTab4Scoreboard();
+      loadTab4Question();
+    }
+
+    function updateTab4Scoreboard() {
+      document.getElementById('t4-score-1').textContent = tab4Scores[1];
+      document.getElementById('t4-score-2').textContent = tab4Scores[2];
+      const gap = Math.abs(tab4Scores[1] - tab4Scores[2]);
+      const leader = tab4Scores[1] > tab4Scores[2] ? 'G1 +' : tab4Scores[2] > tab4Scores[1] ? 'G2 +' : '';
+      document.getElementById('t4-gap-badge').textContent = tab4SuddenDeath
+        ? `⚡ Sudden Death — Gap: ${leader}${gap} / 4`
+        : `Gap: ${leader}${gap} / 4 to Win!`;
+      document.getElementById('t4-q-counter').textContent = tab4SuddenDeath
+        ? `Bonus Q${tab4Index + 1}`
+        : `Question ${tab4Index + 1} / ${tab4Questions.length}`;
+    }
+
+    function loadTab4Question() {
+      tab4RoundSolved = false;
+      tab4Lockout = { 1: false, 2: false };
+      updateTab4Scoreboard();
+
+      const q = tab4Questions[tab4Index];
+      // Randomize left/right button order independently or together
+      const shuffled = Math.random() < 0.5 ? [q.choices[0], q.choices[1]] : [q.choices[1], q.choices[0]];
+      tab4CurrentOrder[1] = [...shuffled];
+      tab4CurrentOrder[2] = [...shuffled];
+
+      document.getElementById('t4-choices-1').innerHTML = shuffled.map((w, i) => `
+        <button id="t4-btn-1-${i}" onclick="answerTab4(1, '${w}', this)" class="race-choice-btn phonics-word bg-gradient-to-b from-blue-400 to-blue-600 hover:from-blue-300 hover:to-blue-500 text-white">
+          ${w}
+        </button>
+      `).join('');
+
+      document.getElementById('t4-choices-2').innerHTML = shuffled.map((w, i) => `
+        <button id="t4-btn-2-${i}" onclick="answerTab4(2, '${w}', this)" class="race-choice-btn phonics-word bg-gradient-to-b from-rose-400 to-rose-600 hover:from-rose-300 hover:to-rose-500 text-white">
+          ${w}
+        </button>
+      `).join('');
+
+      setTimeout(() => speakTab4Target(), 250);
+    }
+
+    function speakTab4Target() {
+      const q = tab4Questions[tab4Index];
+      if (q) PhonicsAudio.speakText(q.target, 0.85);
+    }
+
+    function answerTab4(team, chosenWord, btnEl) {
+      if (tab4RoundSolved || tab4Lockout[team]) return;
+      const q = tab4Questions[tab4Index];
+
+      if (chosenWord === q.target) {
+        tab4RoundSolved = true;
+        tab4Scores[team]++;
+        PhonicsAudio.playSFX('correct');
+        if (btnEl) {
+          btnEl.style.background = 'linear-gradient(180deg, #4ade80, #16a34a)';
+          btnEl.style.borderColor = '#fef08a';
+        }
+        dropTab4Block(team);
+        updateTab4Scoreboard();
+
+        // Check 4-point gap victory condition
+        if (Math.abs(tab4Scores[1] - tab4Scores[2]) >= 4) {
+          setTimeout(() => showTab4Winner(team), 700);
+          return;
+        }
+
+        // Automatically advance to next question after ~950ms
+        setTimeout(() => {
+          tab4Index++;
+          if (tab4Index >= tab4Questions.length) {
+            tab4SuddenDeath = true;
+            tab4Index = 0;
+            // Reshuffle for sudden death bonus rounds
+            for (let i = tab4Questions.length - 1; i > 0; i--) {
+              const j = Math.floor(Math.random() * (i + 1));
+              [tab4Questions[i], tab4Questions[j]] = [tab4Questions[j], tab4Questions[i]];
+            }
+          }
+          loadTab4Question();
+        }, 950);
+      } else {
+        // Wrong answer: shake + 1.2s lockout for this team
+        PhonicsAudio.playSFX('wrong');
+        tab4Lockout[team] = true;
+        const panel = document.getElementById(`t4-panel-${team}`);
+        panel.classList.remove('animate-shake');
+        void panel.offsetWidth;
+        panel.classList.add('animate-shake');
+        panel.querySelectorAll('button').forEach(b => (b.disabled = true));
+        setTimeout(() => {
+          tab4Lockout[team] = false;
+          if (!tab4RoundSolved) {
+            panel.querySelectorAll('button').forEach(b => (b.disabled = false));
+          }
+        }, 1200);
+      }
+    }
+
+    function dropTab4Block(team) {
+      const lane = document.getElementById(`t4-lane-${team}`);
+      const block = document.createElement('div');
+      block.className = 'track-block';
+      const primaryImg = team === 1 ? 'block1.jpg' : 'block2.png';
+      const secondaryImg = team === 1 ? 'block1.png' : 'block2.jpg';
+      const fallbackClass = team === 1 ? 'block-fallback-1' : 'block-fallback-2';
+      block.innerHTML = `
+        <img src="${primaryImg}" alt="Team ${team} Block"
+          onerror="if(!this.dataset.triedAlt){this.dataset.triedAlt='1';this.src='${secondaryImg}';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}" />
+        <div style="display:none;" class="${fallbackClass}">G${team}</div>
+      `;
+      lane.appendChild(block);
+    }
+
+    function showTab4Winner(team) {
+      document.getElementById('winner-title').textContent = team === 1 ? '🔵 Group 1 Wins! 第一組獲勝！' : '🔴 Group 2 Wins! 第二組獲勝！';
+      document.getElementById('winner-subtitle').textContent = `Final Score: Group 1 (${tab4Scores[1]}) — Group 2 (${tab4Scores[2]}) | 4-Point Gap Achieved!`;
+      document.getElementById('winner-modal').style.display = 'flex';
+      launchConfetti();
+    }
+
+    function closeWinnerAndRestart() {
+      document.getElementById('winner-modal').style.display = 'none';
+      initTab4();
+    }
+
+    function launchConfetti() {
+      const colors = ['#facc15', '#3b82f6', '#f43f5e', '#4ade80', '#a855f7', '#fb923c'];
+      for (let i = 0; i < 65; i++) {
+        const c = document.createElement('div');
+        c.className = 'confetti-piece';
+        c.style.left = `${Math.random() * 100}vw`;
+        c.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        c.style.animationDuration = `${1.8 + Math.random() * 2}s`;
+        c.style.animationDelay = `${Math.random() * 0.4}s`;
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 4200);
+      }
+    }
+
+    // Keyboard shortcuts for Tab 4 (Group 1: A/S, Group 2: K/L)
+    window.addEventListener('keydown', e => {
+      if (currentTab !== 4 || document.getElementById('instructions-overlay').style.display === 'flex') return;
+      const k = e.key.toLowerCase();
+      if (k === 'a' && tab4CurrentOrder[1][0]) answerTab4(1, tab4CurrentOrder[1][0], document.getElementById('t4-btn-1-0'));
+      if (k === 's' && tab4CurrentOrder[1][1]) answerTab4(1, tab4CurrentOrder[1][1], document.getElementById('t4-btn-1-1'));
+      if (k === 'k' && tab4CurrentOrder[2][0]) answerTab4(2, tab4CurrentOrder[2][0], document.getElementById('t4-btn-2-0'));
+      if (k === 'l' && tab4CurrentOrder[2][1]) answerTab4(2, tab4CurrentOrder[2][1], document.getElementById('t4-btn-2-1'));
+    });
+
+    window.addEventListener('resize', () => {
+      if (currentTab === 1) positionTab1Bubbles();
+    });
+  </script>
+</body>
+</html>
