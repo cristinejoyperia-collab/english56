@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Santa Duck 聖誕鴨 — Interactive Story & Game</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --red: #d62828;
+      --green: #1b7a43;
+      --gold: #f4b942;
+      --ink: #111827;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+      background: radial-gradient(circle at center, #1d3557 0%, #0b1629 100%);
+      color: var(--ink);
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Snow & FX Layers */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 2;
+    }
+    #fx-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 120;
+      overflow: hidden;
+    }
+
+    /* Compact Floating Top Bar */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 52px;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      gap: 8px;
+    }
+
+    .btn-comic {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+      border: 2.5px solid #111;
+      box-shadow: 3px 3px 0 #111;
+    }
+    .btn-comic:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #111; filter: brightness(1.05); }
+    .btn-comic:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #111; }
+
+    /* Main 100vw x 100vh Stage */
+    #story-stage, #game-stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      padding-top: 52px;
+      z-index: 10;
+    }
+
+    /* Fullscreen Media Sizing */
+    .media-fit { object-fit: contain; }
+    .media-fill { object-fit: cover; }
+
+    /* Floating Side Navigation Arrows */
+    .nav-arrow {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 55;
+      width: 52px;
+      height: 76px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 3.5px solid #111;
+      box-shadow: 4px 4px 0 #111;
+      font-size: 1.7rem;
+      font-weight: 900;
+      color: #111;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .nav-arrow:hover { background: #fde047; transform: translateY(-50%) scale(1.06); }
+    .nav-arrow:disabled { opacity: 0.25; cursor: not-allowed; }
+    #nav-prev { left: 10px; }
+    #nav-next { right: 10px; }
+
+    /* Page Pill Counter */
+    .page-pill {
+      position: fixed;
+      bottom: 8px;
+      right: 12px;
+      z-index: 55;
+      background: rgba(17, 24, 39, 0.82);
+      color: #fde047;
+      border: 2px solid #fde047;
+      border-radius: 999px;
+      padding: 3px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    /* =========================================
+       COMIC-BOOK SPEECH BUBBLES & NARRATION
+       ========================================= */
+    .comic-bubble {
+      position: relative;
+      background-color: #ffffff;
+      background-image: radial-gradient(rgba(0, 0, 0, 0.06) 1.2px, transparent 1.2px);
+      background-size: 10px 10px;
+      border: 4.5px solid #111111;
+      border-radius: 30px;
+      box-shadow: 7px 7px 0 #111111;
+      padding: 16px 24px;
+      color: #111111;
+      font-family: 'Comic Neue', 'Fredoka', 'Noto Sans TC', sans-serif;
+    }
+    .comic-bubble .en-text {
+      font-size: clamp(1.3rem, 2.3vw, 2.15rem);
+      font-weight: 700;
+      line-height: 1.22;
+      color: #111111;
+    }
+    .comic-bubble .zh-text {
+      font-size: clamp(1.05rem, 1.75vw, 1.55rem);
+      font-weight: 700;
+      line-height: 1.3;
+      color: #b91c1c;
+      margin-top: 6px;
+    }
+
+    /* Bubble Tails */
+    .tail-bottom::after {
+      content: '';
+      position: absolute;
+      bottom: -24px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 24px 18px 0 18px;
+      border-style: solid;
+      border-color: #111111 transparent transparent transparent;
+    }
+    .tail-bottom::before {
+      content: '';
+      position: absolute;
+      bottom: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 18px 13px 0 13px;
+      border-style: solid;
+      border-color: #ffffff transparent transparent transparent;
+      z-index: 1;
+    }
+    .tail-left::after {
+      content: '';
+      position: absolute;
+      left: -24px;
+      top: 42%;
+      border-width: 14px 24px 14px 0;
+      border-style: solid;
+      border-color: transparent #111111 transparent transparent;
+    }
+    .tail-left::before {
+      content: '';
+      position: absolute;
+      left: -16px;
+      top: 42%;
+      margin-top: 3px;
+      border-width: 11px 18px 11px 0;
+      border-style: solid;
+      border-color: transparent #ffffff transparent transparent;
+      z-index: 1;
+    }
+    .tail-right::after {
+      content: '';
+      position: absolute;
+      right: -24px;
+      top: 42%;
+      border-width: 14px 0 14px 24px;
+      border-style: solid;
+      border-color: transparent transparent transparent #111111;
+    }
+    .tail-right::before {
+      content: '';
+      position: absolute;
+      right: -16px;
+      top: 42%;
+      margin-top: 3px;
+      border-width: 11px 0 11px 18px;
+      border-style: solid;
+      border-color: transparent transparent transparent #ffffff;
+      z-index: 1;
+    }
+
+    /* Comic Narration Box (Yellow Banner) */
+    .comic-narration {
+      background: #fef08a;
+      background-image: radial-gradient(rgba(180, 83, 9, 0.1) 1.2px, transparent 1.2px);
+      background-size: 9px 9px;
+      border: 4px solid #111111;
+      box-shadow: 6px 6px 0 #111111;
+      border-radius: 14px;
+      padding: 12px 22px;
+      color: #111111;
+    }
+    .comic-narration .en-text {
+      font-size: clamp(1.2rem, 2.1vw, 1.9rem);
+      font-weight: 800;
+      line-height: 1.25;
+    }
+    .comic-narration .zh-text {
+      font-size: clamp(1rem, 1.6vw, 1.45rem);
+      font-weight: 700;
+      color: #991b1b;
+      margin-top: 4px;
+    }
+
+    /* Spiky Starburst for Ho! Ho! Ho! */
+    .comic-starburst {
+      background: #fde047;
+      border: 5px solid #111;
+      box-shadow: 8px 8px 0 #111;
+      border-radius: 28px;
+      transform: rotate(-2deg);
+      padding: 16px 34px;
+    }
+    .font-bangers {
+      font-family: 'Bangers', 'Fredoka', cursive;
+      letter-spacing: 2px;
+    }
+
+    /* =========================================
+       CHARACTER & SCENE ANIMATIONS
+       ========================================= */
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0) rotate(-1deg); }
+      50% { transform: translateY(-10px) rotate(1deg); }
+    }
+    .anim-gentle { animation: gentleFloat 3s ease-in-out infinite; }
+
+    @keyframes bellyLaugh {
+      0%, 100% { transform: scale(1, 1) translateY(0); }
+      25% { transform: scale(1.06, 0.94) translateY(4px) rotate(-2deg); }
+      50% { transform: scale(0.95, 1.06) translateY(-10px) rotate(2deg); }
+      75% { transform: scale(1.04, 0.96) translateY(2px) rotate(-1deg); }
+    }
+    .anim-laugh { animation: bellyLaugh 1.5s ease-in-out infinite; }
+
+    @keyframes happyJump {
+      0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+      20% { transform: translateY(6px) scale(1.07, 0.93); }
+      45% { transform: translateY(-28px) rotate(-5deg) scale(0.96, 1.06); }
+      65% { transform: translateY(-16px) rotate(5deg) scale(1.02, 1.02); }
+    }
+    .anim-jump { animation: happyJump 1.1s ease-in-out infinite; }
+
+    @keyframes singSway {
+      0%, 100% { transform: rotate(-5deg) translateY(0); }
+      25% { transform: rotate(0deg) translateY(-12px) scale(1.03); }
+      50% { transform: rotate(5deg) translateY(0); }
+      75% { transform: rotate(0deg) translateY(-12px) scale(1.03); }
+    }
+    .anim-sing { animation: singSway 1.4s ease-in-out infinite; }
+
+    @keyframes giftWobble {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      15% { transform: rotate(-7deg) scale(1.04); }
+      30% { transform: rotate(7deg) scale(1.04); }
+      45% { transform: rotate(-4deg) scale(1.02); }
+      60% { transform: rotate(4deg) scale(1.02); }
+    }
+    .anim-wobble { animation: giftWobble 1.8s ease-in-out infinite; }
+
+    /* Off-Screen Entrances */
+    @keyframes enterFromRight {
+      0% { transform: translateX(115vw); opacity: 0; }
+      20% { opacity: 1; }
+      100% { transform: translateX(0); opacity: 1; }
+    }
+    .anim-enter-right { animation: enterFromRight 1.3s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes enterSlowRight {
+      0% { transform: translateX(110vw) translateY(0); opacity: 0; }
+      10% { opacity: 1; }
+      25% { transform: translateX(80vw) translateY(-6px); }
+      40% { transform: translateX(60vw) translateY(0); }
+      55% { transform: translateX(40vw) translateY(-6px); }
+      70% { transform: translateX(22vw) translateY(0); }
+      85% { transform: translateX(10vw) translateY(-5px); }
+      100% { transform: translateX(0) translateY(0); opacity: 1; }
+    }
+    .anim-turtle-walk { animation: enterSlowRight 4.2s linear forwards; }
+
+    @keyframes hopFromRight {
+      0% { transform: translateX(105vw) translateY(0); opacity: 0; }
+      10% { opacity: 1; }
+      25% { transform: translateX(75vw) translateY(-75px) rotate(-6deg); }
+      40% { transform: translateX(52vw) translateY(0) rotate(0deg); }
+      58% { transform: translateX(30vw) translateY(-65px) rotate(-5deg); }
+      76% { transform: translateX(12vw) translateY(0) rotate(0deg); }
+      88% { transform: translateX(4vw) translateY(-35px); }
+      100% { transform: translateX(0) translateY(0); opacity: 1; }
+    }
+    .anim-rabbit-hop { animation: hopFromRight 2.1s ease-out forwards; }
+
+    @keyframes walkFromLeft {
+      0% { transform: translateX(-105vw) translateY(0); opacity: 0; }
+      15% { opacity: 1; }
+      35% { transform: translateX(-65vw) translateY(-10px); }
+      55% { transform: translateX(-35vw) translateY(0); }
+      78% { transform: translateX(-14vw) translateY(-10px); }
+      100% { transform: translateX(0) translateY(0); opacity: 1; }
+    }
+    .anim-walk-in { animation: walkFromLeft 1.9s ease-out forwards; }
+
+    /* Page 24: Cow walking onto & across screen */
+    @keyframes cowWalk {
+      0% { transform: translateX(-105vw) translateY(0) rotate(0deg); opacity: 0; }
+      12% { opacity: 1; }
+      28% { transform: translateX(-55vw) translateY(-14px) rotate(-3deg); }
+      45% { transform: translateX(-25vw) translateY(0) rotate(3deg); }
+      65% { transform: translateX(-8vw) translateY(-14px) rotate(-3deg); }
+      82% { transform: translateX(4vw) translateY(0) rotate(2deg); }
+      100% { transform: translateX(0) translateY(0) rotate(0deg); opacity: 1; }
+    }
+    .anim-cow-walk { animation: cowWalk 2.6s ease-out forwards; }
+
+    /* Page 25 (Slide 19): Walk onto screen and out */
+    @keyframes walkAcrossAndOut {
+      0% { transform: translateX(-95vw) translateY(0); opacity: 0; }
+      12% { opacity: 1; }
+      25% { transform: translateX(-45vw) translateY(-12px); }
+      45% { transform: translateX(0vw) translateY(0); }
+      65% { transform: translateX(35vw) translateY(-12px); }
+      85% { transform: translateX(75vw) translateY(0); opacity: 1; }
+      100% { transform: translateX(115vw) translateY(-10px); opacity: 0; }
+    }
+    .anim-walk-out { animation: walkAcrossAndOut 4.8s ease-in-out forwards; }
+
+    /* Floating Music Notes */
+    @keyframes floatNote {
+      0% { transform: translateY(20px) scale(0.7) rotate(-10deg); opacity: 0; }
+      20% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { transform: translateY(-160px) translateX(25px) scale(1.3) rotate(18deg); opacity: 0; }
+    }
+    .music-note {
+      position: absolute;
+      font-size: 2.8rem;
+      pointer-events: none;
+      animation: floatNote 2.6s ease-in-out infinite;
+      z-index: 25;
+    }
+
+    /* Confetti & Dislike FX */
+    @keyframes confettiFall {
+      0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)); opacity: 0; }
+    }
+    .confetti-piece {
+      position: fixed;
+      pointer-events: none;
+      animation: confettiFall var(--dur) cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+    }
+
+    @keyframes floatDislike {
+      0% { transform: translate(-50%, 0) scale(0.5); opacity: 0; }
+      18% { opacity: 1; transform: translate(-50%, -35px) scale(1.35) rotate(-10deg); }
+      100% { transform: translate(calc(-50% + var(--drift)), -420px) scale(0.95) rotate(var(--rot)); opacity: 0; }
+    }
+    .floating-dislike {
+      position: fixed;
+      font-size: 3rem;
+      pointer-events: none;
+      animation: floatDislike 1.9s ease-out forwards;
+    }
+
+    /* Wish Cards Bar at Bottom (ENLARGED) */
+    .wish-bar {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 45;
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      max-width: 92vw;
+      overflow-x: auto;
+      padding: 10px 16px;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(8px);
+      border: 3.5px solid #fde047;
+      border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    }
+
+    .wish-card-btn {
+      min-width: 126px;
+      max-width: 155px;
+      height: 122px;
+      border-radius: 18px;
+      border: 3.5px solid #111;
+      box-shadow: 4px 4px 0 #111;
+      background: linear-gradient(180deg, #fffbeb 0%, #fef08a 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 8px;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      flex-shrink: 0;
+    }
+    .wish-card-btn:hover {
+      transform: translateY(-4px) scale(1.04);
+      box-shadow: 6px 6px 0 #111;
+    }
+    .wish-card-btn.revealed {
+      background: linear-gradient(180deg, #ecfdf5 0%, #a7f3d0 100%);
+      border-color: #065f46;
+    }
+
+    /* Full-Screen Wish Lightbox Overlay */
+    #wish-fullscreen-overlay {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 100;
+      background: rgba(9, 15, 30, 0.94);
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      cursor: pointer;
+      animation: popIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.82); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* Game Canvas */
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Snow -->
+  <canvas id="snow-canvas"></canvas>
+
+  <!-- Confetti & Emoji FX Layer -->
+  <div id="fx-layer"></div>
+
+  <!-- =========================================
+       COMPACT FLOATING TOP BAR
+       ========================================= -->
+  <header class="top-bar">
+    <div class="flex items-center gap-2">
+      <span class="text-2xl">🦆🎅</span>
+      <span class="text-white font-bold text-base sm:text-lg tracking-wide hidden md:inline">Santa Duck 聖誕鴨</span>
+    </div>
+
+    <!-- 2 Tabs -->
+    <nav class="flex items-center gap-1.5">
+      <button id="tab-story-btn" onclick="switchTab('story')"
+        class="btn-comic px-3 sm:px-4 py-1 rounded-xl bg-red-600 text-white font-bold text-xs sm:text-sm">
+        📖 Story 故事
+      </button>
+      <button id="tab-game-btn" onclick="switchTab('game')"
+        class="btn-comic px-3 sm:px-4 py-1 rounded-xl bg-slate-700 text-white font-bold text-xs sm:text-sm">
+        🎮 Game 遊戲
+      </button>
+    </nav>
+
+    <!-- Utility Controls -->
+    <div class="flex items-center gap-1.5">
+      <button onclick="replaySlide()" title="Replay Animation"
+        class="btn-comic px-2.5 py-1 rounded-xl bg-sky-400 text-slate-900 font-bold text-xs">
+        🔄 <span class="hidden sm:inline">Replay 重播</span>
+      </button>
+      <button id="btn-fit-mode" onclick="toggleFitMode()" title="Toggle Fit/Fill"
+        class="btn-comic px-2.5 py-1 rounded-xl bg-emerald-400 text-slate-900 font-bold text-xs">
+        🖼️ <span class="hidden sm:inline">Fit 完整</span>
+      </button>
+      <button onclick="toggleFullscreen()" title="Fullscreen"
+        class="btn-comic px-2.5 py-1 rounded-xl bg-purple-400 text-slate-900 font-bold text-xs">
+        ⛶ <span class="hidden lg:inline">Fullscreen 全螢幕</span>
+      </button>
+      <button onclick="openUploadModal()"
+        class="btn-comic px-2.5 py-1 rounded-xl bg-amber-400 text-slate-900 font-bold text-xs">
+        📁 <span class="hidden sm:inline">Upload Media 上傳媒體</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================================
+       TAB 1: FULL-SCREEN STORY PRESENTATION
+       ========================================= -->
+  <section id="story-stage">
+    <!-- Left / Right Floating Arrows -->
+    <button id="nav-prev" class="nav-arrow" onclick="prevSlide()" title="Previous Page">◀</button>
+    <button id="nav-next" class="nav-arrow" onclick="nextSlide()" title="Next Page">▶</button>
+
+    <!-- Dynamic Full-Screen Slide Mount -->
+    <div id="slide-mount" class="w-full h-full relative overflow-hidden"></div>
+
+    <!-- Page Indicator -->
+    <div id="page-pill" class="page-pill">Page 1 / 26</div>
+  </section>
+
+  <!-- =========================================
+       TAB 2: FULL-SCREEN GAME (GIFT DASH)
+       ========================================= -->
+  <section id="game-stage" class="hidden flex flex-col">
+    <!-- Compact Game HUD -->
+    <div class="w-full bg-slate-900/95 border-b-2 border-amber-400 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-white z-20">
+      <div class="font-bold text-amber-300 text-sm sm:text-lg">🦆🎅 Santa Duck's Gift Dash 聖誕鴨接禮物</div>
+      <div class="flex items-center gap-3 text-xs sm:text-base font-bold">
+        <span class="bg-white/10 px-3 py-1 rounded-lg">Score 分數: <b id="hud-score" class="text-amber-300">0</b>/150</span>
+        <span class="bg-white/10 px-3 py-1 rounded-lg">Best 最高: <b id="hud-best" class="text-emerald-300">0</b></span>
+        <span id="hud-lives" class="bg-white/10 px-2.5 py-1 rounded-lg">❤️❤️❤️</span>
+        <button id="btn-sound" onclick="toggleSound()" class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-900 text-xs sm:text-sm font-bold">🔊 ON</button>
+      </div>
+    </div>
+
+    <!-- Full-Height Canvas Wrapper -->
+    <div id="game-wrapper" class="relative flex-1 w-full bg-slate-950 overflow-hidden">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Start Overlay -->
+      <div id="overlay-start" class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center text-center p-6 text-white">
+        <div class="text-7xl mb-2 anim-gentle">🦆🎅</div>
+        <h2 class="text-3xl sm:text-5xl font-bold text-amber-300 mb-2">Santa Duck's Gift Dash!</h2>
+        <p class="text-lg sm:text-xl text-amber-100 font-bold mb-2">聖誕鴨禮物大衝刺！</p>
+        <p class="text-sm sm:text-base text-slate-200 max-w-lg mb-5">
+          Catch 🎁(+10), 🍬(+15), 🔔(+25) & dodge 🧦 Socks and 🩲 Underwear! Reach 150 points to win!<br/>
+          接住聖誕禮物，躲開襪子與內褲！達到 150 分就獲勝！
+        </p>
+        <button onclick="startGame()" class="btn-comic px-8 py-3.5 rounded-2xl bg-red-600 text-white font-bold text-xl">
+          ▶ Start Game 開始遊戲
+        </button>
+      </div>
+
+      <!-- Win Overlay -->
+      <div id="overlay-win" class="hidden absolute inset-0 bg-emerald-950/85 backdrop-blur-sm flex flex-col items-center justify-center text-center p-6 text-white">
+        <div class="text-7xl mb-2 anim-jump">🏆🦆🎅</div>
+        <h2 class="text-3xl sm:text-5xl font-bold text-amber-300 mb-2">HO! HO! HO! YOU WIN!</h2>
+        <p class="text-xl text-emerald-200 font-bold mb-4">吼！吼！吼！你贏了！ (<span id="win-score">150</span> 分)</p>
+        <div class="flex gap-3">
+          <button onclick="continueEndless()" class="btn-comic px-6 py-3 rounded-2xl bg-amber-400 text-slate-900 font-bold text-lg">✨ Keep Playing 繼續玩</button>
+          <button onclick="startGame()" class="btn-comic px-6 py-3 rounded-2xl bg-red-600 text-white font-bold text-lg">🔄 Play Again 再玩一次</button>
+        </div>
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div id="overlay-gameover" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center text-center p-6 text-white">
+        <div class="text-7xl mb-2">🧦🩲🦆</div>
+        <h2 class="text-3xl sm:text-4xl font-bold text-red-400 mb-1">Oh no! Socks & Underwear!</h2>
+        <p class="text-lg text-red-200 mb-3">哎呀！接到襪子和內褲了！</p>
+        <p class="text-lg mb-4">Score 分數: <b id="go-score" class="text-amber-300">0</b> | Best 最高: <b id="go-best" class="text-emerald-300">0</b></p>
+        <button onclick="startGame()" class="btn-comic px-8 py-3 rounded-2xl bg-emerald-600 text-white font-bold text-xl">🔄 Play Again 再玩一次</button>
+      </div>
+    </div>
+
+    <!-- Bottom Touch Controls -->
+    <div class="w-full bg-slate-900/95 border-t-2 border-slate-700 py-2.5 flex items-center justify-center gap-6 z-20">
+      <button id="ctrl-left" class="btn-comic w-32 sm:w-40 py-2.5 rounded-2xl bg-emerald-600 text-white font-bold text-lg">⬅️ Left 左</button>
+      <span class="hidden sm:inline text-slate-400 text-xs font-bold">⬅️ ➡️ / A D / Mouse / Touch</span>
+      <button id="ctrl-right" class="btn-comic w-32 sm:w-40 py-2.5 rounded-2xl bg-emerald-600 text-white font-bold text-lg">Right 右 ➡️</button>
+    </div>
+  </section>
+
+  <!-- =========================================
+       FULL-SCREEN WISH VIEWER OVERLAY
+       ========================================= -->
+  <div id="wish-fullscreen-overlay" class="hidden" onclick="closeFullScreenWish()">
+    <div id="wish-fullscreen-content" class="w-full h-full flex flex-col items-center justify-center gap-4"></div>
+  </div>
+
+  <!-- =========================================
+       BATCH-CAPABLE UPLOAD MEDIA MODAL
+       ========================================= -->
+  <div id="upload-modal" class="hidden fixed inset-0 z-[110] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col border-4 border-amber-400 shadow-2xl overflow-hidden">
+      <div class="bg-red-600 text-white px-5 py-3.5 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg sm:text-xl font-bold">📁 Upload Story Media 上傳故事媒體</h3>
+          <p class="text-xs text-red-100">Batch select all GIFs/PNGs/MP3 at once to auto-match by filename! 一次選取所有檔案自動配對！</p>
+        </div>
+        <button onclick="closeUploadModal()" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 font-bold text-lg">✕</button>
+      </div>
+
+      <!-- Batch Upload Bar -->
+      <div class="px-5 py-3 bg-amber-100 border-b-2 border-amber-300 flex flex-wrap items-center justify-between gap-2">
+        <label class="btn-comic cursor-pointer px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-sm">
+          ⚡ Batch Upload All Files 批次上傳全部檔案
+          <input type="file" multiple accept="image/*,audio/*" class="hidden" onchange="handleBatchUpload(this)" />
+        </label>
+        <span id="batch-status" class="text-xs sm:text-sm font-bold text-amber-900">Select multiple files to auto-match!</span>
+      </div>
+
+      <div id="upload-list" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 bg-slate-50"></div>
+
+      <div class="px-5 py-3 bg-slate-100 border-t flex justify-end">
+        <button onclick="closeUploadModal()" class="btn-comic px-6 py-2 rounded-xl bg-red-600 text-white font-bold text-sm">Done 完成</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="santa-audio" preload="auto"></audio>
+
+  <script>
+    /* =========================================
+       1. COMPLETE MEDIA REGISTRY (ALL 26 PAGES)
+       ========================================= */
+    const MEDIA_CONFIG = [
+      // Pages 1–5
+      { key: 'cover',          filename: 'santaduck_cover.gif', label: 'P1 Cover 封面', accept: 'image/*' },
+      { key: 'greeting',       filename: 'greeting.gif',        label: 'P2 Greeting 打招呼', accept: 'image/*' },
+      { key: 'greeting_ans',   filename: 'greeting_answer.gif', label: 'P3 Answer 回應', accept: 'image/*' },
+      { key: 'happy',          filename: 'happy.gif',           label: 'P4 Happy 開心', accept: 'image/*' },
+      { key: 'sad',            filename: 'sad.gif',             label: 'P4 Sad 難過', accept: 'image/*' },
+      { key: 'sleepy',         filename: 'sleepy.gif',          label: 'P4 Sleepy 想睡', accept: 'image/*' },
+      { key: 'excited',        filename: 'excited.gif',         label: 'P4 Excited 興奮', accept: 'image/*' },
+      { key: 'title',          filename: 'title.gif',           label: 'P5 Title 標題', accept: 'image/*' },
+      // Pages 6–13 (Story Slides 1–8)
+      { key: 'slide1',         filename: 'slide1.png',          label: 'P6 Slide 1', accept: 'image/*' },
+      { key: 'slide2',         filename: 'slide2.png',          label: 'P7 Slide 2', accept: 'image/*' },
+      { key: 'slide3',         filename: 'slide3.png',          label: 'P8 Slide 3 Outfit', accept: 'image/*' },
+      { key: 'slide4',         filename: 'slide4.png',          label: 'P9 Slide 4 HoHoHo', accept: 'image/*' },
+      { key: 'santa_audio',    filename: 'santa.mp3',           label: 'P9 Santa Audio MP3', accept: 'audio/*' },
+      { key: 'slide5',         filename: 'slide5.png',          label: 'P10 Slide 5', accept: 'image/*' },
+      { key: 'slide6',         filename: 'slide6.png',          label: 'P11 Slide 6', accept: 'image/*' },
+      { key: 'slide7',         filename: 'slide7.png',          label: 'P12 Slide 7 Chicken', accept: 'image/*' },
+      { key: 'slide8',         filename: 'slide8.png',          label: 'P13 Slide 8', accept: 'image/*' },
+      // Page 14 (Slide 9 — Chicken's Wishes)
+      { key: 'slide9',         filename: 'slide9.png',          label: 'P14 Slide 9 Chicken', accept: 'image/*' },
+      { key: 'helicopter',     filename: 'helicopter.png',      label: 'P14 Wish: Helicopter', accept: 'image/*' },
+      { key: 'hotairballoon',  filename: 'hotairballoon.png',   label: 'P14 Wish: Hot Air Balloon', accept: 'image/*' },
+      { key: 'hangglider',     filename: 'hangglider.png',      label: 'P14 Wish: Hang Glider', accept: 'image/*' },
+      { key: 'blimp',          filename: 'blimp.png',           label: 'P14 Wish: Blimp', accept: 'image/*' },
+      // Page 15 (Slide 10 — Cat's Wishes)
+      { key: 'santaduck',      filename: 'santaduck.png',       label: 'P15 Santa Duck', accept: 'image/*' },
+      { key: 'cat',            filename: 'cat.png',             label: 'P15 Cat', accept: 'image/*' },
+      { key: 'mouse',          filename: 'mouse.png',           label: 'P15 Wish: Mouse', accept: 'image/*' },
+      { key: 'canary',         filename: 'canary.png',          label: 'P15 Wish: Canary', accept: 'image/*' },
+      { key: 'trout',          filename: 'trout.png',           label: 'P15 Wish: Trout', accept: 'image/*' },
+      { key: 'hamsters',       filename: 'hamsters.png',        label: 'P15 Wish: Hamsters', accept: 'image/*' },
+      { key: 'eggnog',         filename: 'eggnog.png',          label: 'P15 Wish: Eggnog', accept: 'image/*' },
+      // Page 16 (Slide 11 — Turtle's Wishes)
+      { key: 'santaduck1',     filename: 'santaduck1.png',      label: 'P16 Santa Duck 1', accept: 'image/*' },
+      { key: 'turtle',         filename: 'turtle.png',          label: 'P16 Turtle', accept: 'image/*' },
+      { key: 'racecar',        filename: 'racecar.png',         label: 'P16 Wish: Race Car', accept: 'image/*' },
+      { key: 'helmet',         filename: 'helmet.png',          label: 'P16 Wish: Helmet', accept: 'image/*' },
+      { key: 'goggles',        filename: 'goggles.png',         label: 'P16 Wish: Goggles', accept: 'image/*' },
+      // Page 17 (Slide 12 — Squirrel's Wishes)
+      { key: 'squirrel',       filename: 'squirrel.png',        label: 'P17 Squirrel', accept: 'image/*' },
+      { key: 'almonds',        filename: 'almonds.png',         label: 'P17 Wish: Almonds', accept: 'image/*' },
+      { key: 'walnut',         filename: 'walnut.png',          label: 'P17 Wish: Walnuts', accept: 'image/*' },
+      { key: 'peanuts',        filename: 'peanuts.png',         label: 'P17 Wish: Peanuts', accept: 'image/*' },
+      { key: 'shovel',         filename: 'shovel.png',          label: 'P17 Wish: Shovel', accept: 'image/*' },
+      // Page 18 (Slide 12B — Rabbit's Wish)
+      { key: 'rabbit',         filename: 'rabbit.png',          label: 'P18 Rabbit', accept: 'image/*' },
+      { key: 'carrotcake',     filename: 'carrotcake.png',      label: 'P18 Wish: Carrot Cake', accept: 'image/*' },
+      // Pages 19–25 (Slides 13–19)
+      { key: 'santaduck3',     filename: 'santaduck3.png',      label: 'P19 Santa Duck 3', accept: 'image/*' },
+      { key: 'santaduck4',     filename: 'santaduck4.png',      label: 'P20/21 Santa Duck 4', accept: 'image/*' },
+      { key: 'santaduck5',     filename: 'santaduck5.png',      label: 'P22 Santa Duck 5', accept: 'image/*' },
+      { key: 'cow',            filename: 'cow.png',             label: 'P23/24 Cow', accept: 'image/*' },
+      { key: 'santaduck6',     filename: 'santaduck6.png',      label: 'P23 Santa Duck 6', accept: 'image/*' },
+      { key: 'santaduck7',     filename: 'santaduck7.png',      label: 'P25 Slide 19 Santa Duck 7', accept: 'image/*' },
+      // Page 26 (Slide 20 — Cow's Wishes)
+      { key: 'slide20',        filename: 'slide20.png',         label: 'P26 Slide 20', accept: 'image/*' },
+      { key: 'frisbee',        filename: 'frisbee.png',         label: 'P26 Wish: Frisbee', accept: 'image/*' },
+      { key: 'skateboard',     filename: 'skateboard.png',      label: 'P26 Wish: Skateboard', accept: 'image/*' },
+      { key: 'sunglasses',     filename: 'sunglasses.png',      label: 'P26 Wish: Sunglasses', accept: 'image/*' },
+      { key: 'icecream',       filename: 'icecream.png',        label: 'P26 Wish: Ice Cream Maker', accept: 'image/*' },
+      { key: 'hat',            filename: 'hat.png',             label: 'P26 Wish: XL Santa Hat', accept: 'image/*' }
+    ];
+
+    const mediaUrls = {};
+    const uploadedFlags = {};
+    MEDIA_CONFIG.forEach(m => {
+      mediaUrls[m.key] = m.filename;
+      uploadedFlags[m.key] = false;
+    });
+
+    function getUrl(key) { return mediaUrls[key] || ''; }
+
+    function openUploadModal() {
+      renderUploadList();
+      document.getElementById('upload-modal').classList.remove('hidden');
+    }
+    function closeUploadModal() {
+      document.getElementById('upload-modal').classList.add('hidden');
+    }
+    function renderUploadList() {
+      const el = document.getElementById('upload-list');
+      el.innerHTML = MEDIA_CONFIG.map(m => `
+        <div class="bg-white border-2 ${uploadedFlags[m.key] ? 'border-emerald-500' : 'border-slate-200'} rounded-xl p-2.5 flex flex-col gap-1">
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-bold text-xs text-slate-800 truncate">${m.label}</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded ${uploadedFlags[m.key] ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}">
+              ${uploadedFlags[m.key] ? '✓ OK' : m.filename}
+            </span>
+          </div>
+          <label class="cursor-pointer text-center py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs">
+            Choose File 選擇檔案
+            <input type="file" accept="${m.accept}" class="hidden" onchange="handleSingleUpload('${m.key}', this)" />
+          </label>
+        </div>
+      `).join('');
+    }
+    function handleSingleUpload(key, input) {
+      if (!input.files || !input.files[0]) return;
+      mediaUrls[key] = URL.createObjectURL(input.files[0]);
+      uploadedFlags[key] = true;
+      if (key === 'santa_audio') document.getElementById('santa-audio').src = mediaUrls[key];
+      renderUploadList();
+      renderSlide();
+    }
+    function handleBatchUpload(input) {
+      if (!input.files || !input.files.length) return;
+      let matched = 0;
+      Array.from(input.files).forEach(file => {
+        const lower = file.name.toLowerCase();
+        const found = MEDIA_CONFIG.find(m => m.filename.toLowerCase() === lower);
+        if (found) {
+          mediaUrls[found.key] = URL.createObjectURL(file);
+          uploadedFlags[found.key] = true;
+          if (found.key === 'santa_audio') document.getElementById('santa-audio').src = mediaUrls[found.key];
+          matched++;
+        }
+      });
+      document.getElementById('batch-status').textContent = `Matched ${matched} / ${input.files.length} files! 已配對 ${matched} 個檔案！`;
+      renderUploadList();
+      renderSlide();
+    }
+
+    /* =========================================
+       2. WEB AUDIO API SOUND EFFECTS
+       ========================================= */
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+    function playTone(freq, dur, type = 'triangle', vol = 0.18, delay = 0) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(vol, audioCtx.currentTime + delay + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + dur + 0.02);
+      } catch (e) {}
+    }
+    function playSurpriseSFX() {
+      playTone(523.25, 0.14, 'triangle', 0.2, 0);
+      playTone(659.25, 0.14, 'triangle', 0.2, 0.08);
+      playTone(783.99, 0.18, 'triangle', 0.22, 0.16);
+      playTone(1046.5, 0.36, 'sine', 0.22, 0.24);
+    }
+    function playBoopSFX() {
+      playTone(320, 0.22, 'sine', 0.15, 0);
+      playTone(240, 0.35, 'sine', 0.15, 0.18);
+    }
+    function playQuackBuzz() {
+      playTone(210, 0.12, 'sawtooth', 0.15, 0);
+      playTone(155, 0.22, 'sawtooth', 0.15, 0.1);
+    }
+    function playSantaAudio() {
+      const el = document.getElementById('santa-audio');
+      el.src = getUrl('santa_audio');
+      el.play().catch(() => {
+        playTone(293.66, 0.22, 'triangle', 0.22, 0);
+        playTone(329.63, 0.22, 'triangle', 0.22, 0.28);
+        playTone(392.00, 0.35, 'triangle', 0.24, 0.56);
+      });
+    }
+    function playJingleSong() {
+      const E5 = 659.25, G5 = 783.99, C5 = 523.25, D5 = 587.33;
+      const notes = [
+        [E5,0.2,0],[E5,0.2,0.25],[E5,0.4,0.5],
+        [E5,0.2,1.0],[E5,0.2,1.25],[E5,0.4,1.5],
+        [E5,0.2,2.0],[G5,0.2,2.25],[C5,0.2,2.5],[D5,0.2,2.75],[E5,0.65,3.0]
+      ];
+      notes.forEach(([f,d,t]) => playTone(f, d, 'triangle', 0.2, t));
+    }
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('btn-sound').textContent = soundEnabled ? '🔊 ON' : '🔇 OFF';
+    }
+
+    /* =========================================
+       3. CONFETTI, SANTA HAT CONFETTI & DISLIKES
+       ========================================= */
+    function launchConfetti(count = 60, emojis = null) {
+      const fx = document.getElementById('fx-layer');
+      const colors = ['#d62828', '#1b7a43', '#f4b942', '#38bdf8', '#f472b6', '#a78bfa'];
+      const ox = window.innerWidth / 2;
+      const oy = window.innerHeight * 0.45;
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement('div');
+        p.className = 'confetti-piece';
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 140 + Math.random() * 420;
+        p.style.left = ox + 'px';
+        p.style.top = oy + 'px';
+        p.style.setProperty('--tx', (Math.cos(angle) * dist) + 'px');
+        p.style.setProperty('--ty', (Math.sin(angle) * dist + 180) + 'px');
+        p.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg');
+        p.style.setProperty('--dur', (1.1 + Math.random() * 1.2).toFixed(2) + 's');
+        if (emojis) {
+          p.textContent = emojis[i % emojis.length];
+          p.style.fontSize = (24 + Math.random() * 18) + 'px';
+        } else {
+          p.style.width = '13px';
+          p.style.height = '13px';
+          p.style.borderRadius = '3px';
+          p.style.backgroundColor = colors[i % colors.length];
+        }
+        fx.appendChild(p);
+        setTimeout(() => p.remove(), 2400);
+      }
+    }
+
+    function launchSantaHatConfetti(count = 42) {
+      const fx = document.getElementById('fx-layer');
+      const ox = window.innerWidth * 0.25;
+      const oy = window.innerHeight * 0.5;
+      const hatSvg = `<svg width="36" height="36" viewBox="0 0 64 64"><path d="M10 46 Q26 8 52 24 L46 46 Z" fill="#d62828" stroke="#111" stroke-width="3"/><rect x="6" y="42" width="44" height="11" rx="5.5" fill="#fff" stroke="#111" stroke-width="3"/><circle cx="53" cy="24" r="7" fill="#fff" stroke="#111" stroke-width="3"/></svg>`;
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement('div');
+        p.className = 'confetti-piece';
+        p.innerHTML = hatSvg;
+        const angle = -Math.PI / 2 + (Math.random() * 1.6 - 0.5);
+        const dist = 160 + Math.random() * 520;
+        p.style.left = ox + 'px';
+        p.style.top = oy + 'px';
+        p.style.setProperty('--tx', (Math.cos(angle) * dist + 120) + 'px');
+        p.style.setProperty('--ty', (Math.sin(angle) * dist + 200) + 'px');
+        p.style.setProperty('--rot', (Math.random() * 540 - 270) + 'deg');
+        p.style.setProperty('--dur', (1.2 + Math.random() * 1.3).toFixed(2) + 's');
+        fx.appendChild(p);
+        setTimeout(() => p.remove(), 2600);
+      }
+    }
+
+    function launchDislikes(count = 18) {
+      const fx = document.getElementById('fx-layer');
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'floating-dislike';
+        el.textContent = '👎';
+        el.style.left = (15 + Math.random() * 70) + 'vw';
+        el.style.top = (55 + Math.random() * 25) + 'vh';
+        el.style.animationDelay = (Math.random() * 0.3) + 's';
+        el.style.setProperty('--drift', (Math.random() * 140 - 70) + 'px');
+        el.style.setProperty('--rot', (Math.random() * 40 - 20) + 'deg');
+        fx.appendChild(el);
+        setTimeout(() => el.remove(), 2300);
+      }
+    }
+
+    /* =========================================
+       4. MEDIA HELPER & FULL-SCREEN WISH SYSTEM
+       ========================================= */
+    let fitMode = 'contain';
+    function toggleFitMode() {
+      fitMode = fitMode === 'contain' ? 'cover' : 'contain';
+      document.getElementById('btn-fit-mode').innerHTML =
+        fitMode === 'contain' ? '🖼️ <span class="hidden sm:inline">Fit 完整</span>' : '🖼️ <span class="hidden sm:inline">Fill 填滿</span>';
+      renderSlide();
+    }
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen().catch(() => {});
+    }
+
+    function imgTag(key, extraClass = '', fallbackEmoji = '🦆🎅', fallbackText = '') {
+      const src = getUrl(key);
+      const item = MEDIA_CONFIG.find(m => m.key === key);
+      const fname = item ? item.filename : key;
+      const objClass = fitMode === 'contain' ? 'object-contain' : 'object-cover';
+      return `
+        <img src="${src}" alt="${fallbackText || fname}"
+          class="${objClass} ${extraClass}"
+          onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+        <div class="hidden flex flex-col items-center justify-center bg-white/90 border-4 border-dashed border-amber-500 rounded-3xl p-6 text-center shadow-xl">
+          <div class="text-6xl mb-2">${fallbackEmoji}</div>
+          <div class="font-bold text-slate-800 text-base">${fallbackText || fname}</div>
+          <span class="mt-1 px-2.5 py-0.5 rounded-full bg-amber-200 text-amber-900 font-mono text-xs font-bold">${fname}</span>
+        </div>
+      `;
+    }
+
+    // Track revealed wishes per page
+    const revealedWishes = {};
+
+    function renderWishBar(pageId, wishes) {
+      return `
+        <div class="wish-bar">
+          ${wishes.map(w => {
+            const isRev = !!(revealedWishes[pageId] && revealedWishes[pageId][w.key]);
+            return `
+              <button onclick="openFullScreenWish('${pageId}', '${w.key}', '${w.en.replace(/'/g, "\\'")}', '${w.zh}', '${w.emoji}')"
+                class="wish-card-btn ${isRev ? 'revealed' : ''}">
+                <div class="w-16 h-16 flex items-center justify-center overflow-hidden">
+                  ${isRev ? `
+                    <img src="${getUrl(w.key)}" alt="${w.en}" class="max-w-full max-h-full object-contain"
+                      onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+                    <span class="hidden text-4xl">${w.emoji}</span>
+                  ` : `<span class="text-5xl anim-wobble">🎁</span>`}
+                </div>
+                <span class="text-xs font-extrabold text-slate-900 leading-tight text-center mt-1">${w.en}</span>
+                <span class="text-[11px] font-bold text-red-700 leading-tight text-center">${w.zh}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function openFullScreenWish(pageId, key, en, zh, emoji) {
+      if (!revealedWishes[pageId]) revealedWishes[pageId] = {};
+      revealedWishes[pageId][key] = true;
+
+      playSurpriseSFX();
+      launchConfetti(55);
+
+      const overlay = document.getElementById('wish-fullscreen-overlay');
+      const content = document.getElementById('wish-fullscreen-content');
+      const item = MEDIA_CONFIG.find(m => m.key === key);
+      const fname = item ? item.filename : key;
+
+      content.innerHTML = `
+        <div class="flex-1 w-full flex items-center justify-center overflow-hidden p-2">
+          <img src="${getUrl(key)}" alt="${en}" class="max-w-[92vw] max-h-[74vh] object-contain drop-shadow-2xl rounded-2xl"
+            onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+          <div class="hidden flex flex-col items-center justify-center bg-white border-4 border-amber-400 rounded-3xl p-10 text-center">
+            <div class="text-8xl mb-3">${emoji}</div>
+            <div class="text-2xl font-bold text-slate-800">${en}</div>
+            <div class="mt-2 px-3 py-1 rounded-full bg-amber-200 font-mono text-sm font-bold text-amber-900">${fname}</div>
+          </div>
+        </div>
+        <div class="comic-narration text-center max-w-2xl">
+          <div class="en-text">🎁 ${en}</div>
+          <div class="zh-text">${zh}</div>
+        </div>
+        <div class="text-amber-300 font-bold text-sm sm:text-base tracking-wide animate-pulse">
+          👆 Click anywhere to put back / 點擊任意處收回
+        </div>
+      `;
+      overlay.classList.remove('hidden');
+    }
+
+    function closeFullScreenWish() {
+      document.getElementById('wish-fullscreen-overlay').classList.add('hidden');
+      renderSlide(); // Refresh bottom bar & check Page 15 eggnog unlock
+    }
+
+    /* =========================================
+       5. ALL 26 STORY PAGES (INDEX 0 TO 25)
+       ========================================= */
+    let currentPage = 0; // 0-indexed (Page 1 = 0, ..., Page 26 = 25)
+    const TOTAL_PAGES = 26;
+    let giftOpened = false;
+
+    function replaySlide() {
+      renderSlide();
+    }
+
+    function renderSlide() {
+      const mount = document.getElementById('slide-mount');
+      let html = '';
+
+      switch (currentPage) {
+        /* PAGE 1: COVER */
+        case 0:
+          html = `
+            <div class="w-full h-full flex items-center justify-center relative">
+              ${imgTag('cover', 'w-full h-full', '🦆🎅❄️', 'Santa Duck Cover')}
+              <button onclick="nextSlide()"
+                class="btn-comic absolute bottom-8 px-8 py-3.5 rounded-2xl bg-red-600 text-white font-bold text-xl sm:text-2xl z-30">
+                ▶ Start Story 開始故事
+              </button>
+            </div>
+          `;
+          break;
+
+        /* PAGE 2: GREETING */
+        case 1:
+          html = `
+            <div class="w-full h-full flex items-center justify-center">
+              ${imgTag('greeting', 'w-full h-full', '👋😊🎄', 'Greeting')}
+            </div>
+          `;
+          break;
+
+        /* PAGE 3: GREETING ANSWER */
+        case 2:
+          html = `
+            <div class="w-full h-full flex items-center justify-center">
+              ${imgTag('greeting_ans', 'w-full h-full', '😄🙌✨', 'Greeting Answer')}
+            </div>
+          `;
+          break;
+
+        /* PAGE 4: HOW ARE YOU TODAY? (2x2 FULL-SCREEN MOOD GRID) */
+        case 3:
+          html = `
+            <div class="w-full h-full flex flex-col p-3 sm:p-5 gap-3">
+              <div class="comic-narration text-center py-2">
+                <div class="en-text">How are you today?</div>
+                <div class="zh-text">你今天過得好嗎？</div>
+              </div>
+              <div class="flex-1 grid grid-cols-2 grid-rows-2 gap-3 sm:gap-4 min-h-0">
+                ${moodBtn('happy', "I'm happy.", '我很開心。', '😄', true, 'bg-amber-100')}
+                ${moodBtn('sad', "I'm sad.", '我好難過。', '😢', false, 'bg-sky-100')}
+                ${moodBtn('sleepy', "I'm sleepy.", '我好想睡覺。', '😴', false, 'bg-indigo-100')}
+                ${moodBtn('excited', "I'm excited.", '我好興奮！', '🤩', true, 'bg-pink-100')}
+              </div>
+            </div>
+          `;
+          break;
+
+        /* PAGE 5: STORY TITLE REVEAL — BLANK (NO TITLE TEXT) & COMPLETELY STABLE */
+        case 4:
+          html = `
+            <div class="w-full h-full flex items-center justify-center">
+              ${imgTag('title', 'w-full h-full', '📖🦆🎅', 'title.gif')}
+            </div>
+          `;
+          break;
+
+        /* PAGE 6: STORY SLIDE 1 */
+        case 5:
+          html = `
+            <div class="w-full h-full flex items-center justify-center relative">
+              ${imgTag('slide1', 'w-full h-full anim-gentle', '🦆📅🎅', 'slide1.png')}
+              <div class="comic-narration absolute bottom-5 left-1/2 -translate-x-1/2 w-[90%] max-w-4xl text-center z-30">
+                <div class="en-text">Nicholas Duck had only one day left to find Santa.</div>
+                <div class="zh-text">尼可拉斯鴨只剩下一天可以找到聖誕老人。</div>
+              </div>
+            </div>
+          `;
+          break;
+
+        /* PAGE 7: STORY SLIDE 2 */
+        case 6:
+          html = `
+            <div class="w-full h-full flex items-center justify-center relative">
+              ${imgTag('slide2', 'w-full h-full anim-gentle', '🦆🧦🩲', 'slide2.png')}
+              <div class="comic-bubble tail-bottom absolute top-4 left-1/2 -translate-x-1/2 w-[90%] max-w-4xl text-center z-30">
+                <div class="en-text">"If I don’t tell him what I want, it is going to be another year of socks and underwear."</div>
+                <div class="zh-text">「如果我沒告訴他我想要什麼，今年又會是襪子和內褲的一年。」</div>
+              </div>
+            </div>
+          `;
+          break;
+
+        /* PAGE 8: STORY SLIDE 3 (INTERACTIVE GIFT BOX) */
+        case 7:
+          html = `
+            <div class="w-full h-full flex flex-col items-center justify-center relative">
+              <div class="comic-narration absolute top-4 left-1/2 -translate-x-1/2 w-[88%] max-w-3xl text-center z-30">
+                <div class="en-text">On his way out, Nicholas found a surprise!</div>
+                <div class="zh-text">出門的路上，尼可拉斯發現了一個驚喜！</div>
+              </div>
+              ${!giftOpened ? `
+                <button onclick="openGiftBox()" class="flex flex-col items-center justify-center cursor-pointer z-20 mt-14">
+                  <svg viewBox="0 0 200 200" class="w-64 h-64 sm:w-80 sm:h-80 anim-wobble drop-shadow-2xl">
+                    <rect x="35" y="80" width="130" height="100" rx="14" fill="#d62828" stroke="#111" stroke-width="5"/>
+                    <rect x="87" y="80" width="26" height="100" fill="#f4b942"/>
+                    <rect x="35" y="120" width="130" height="22" fill="#f4b942"/>
+                    <rect x="25" y="55" width="150" height="32" rx="10" fill="#e63946" stroke="#111" stroke-width="5"/>
+                    <rect x="87" y="55" width="26" height="32" fill="#ffd166"/>
+                    <path d="M100 55 C70 20, 45 45, 85 55" fill="#f4b942" stroke="#111" stroke-width="4"/>
+                    <path d="M100 55 C130 20, 155 45, 115 55" fill="#f4b942" stroke="#111" stroke-width="4"/>
+                    <circle cx="100" cy="54" r="10" fill="#ffd166" stroke="#111" stroke-width="3"/>
+                  </svg>
+                  <span class="btn-comic mt-3 px-6 py-2.5 rounded-full bg-red-600 text-white font-bold text-xl animate-bounce">
+                    🎁 Click to Open! 點擊打開禮物！
+                  </span>
+                </button>
+              ` : `
+                ${imgTag('slide3', 'w-full h-full anim-gentle', '🎅🧥🎩', 'slide3.png')}
+                <button onclick="giftOpened=false; renderSlide();"
+                  class="btn-comic absolute bottom-5 left-1/2 -translate-x-1/2 px-5 py-2 rounded-xl bg-amber-300 text-slate-900 font-bold text-sm z-30">
+                  🎁 Wrap Again 重新包裝
+                </button>
+              `}
+            </div>
+          `;
+          break;
+
+        /* PAGE 9: STORY SLIDE 4 ("Ho! Ho! Ho!") */
+        case 8:
+          html = `
+            <div class="w-full h-full flex items-center justify-center relative">
+              <div onclick="playSantaAudio()" class="w-full h-full flex items-center justify-center cursor-pointer">
+                ${imgTag('slide4', 'w-full h-full anim-laugh', '🦆🎅🤣', 'slide4.png')}
+              </div>
+              <div onclick="playSantaAudio()" class="comic-starburst absolute top-5 left-1/2 -translate-x-1/2 text-center cursor-pointer z-30">
+                <div class="font-bangers text-4xl sm:text-6xl text-red-600">"Ho! Ho! Ho!"</div>
+                <div class="text-xl sm:text-2xl font-black text-slate-900">「吼！吼！吼！」</div>
+              </div>
+              <button onclick="playSantaAudio()"
+                class="btn-comic absolute bottom-5 left-1/2 -translate-x-1/2 px-6 py-2.5 rounded-2xl bg-red-600 text-white font-bold text-lg z-30">
+                🔊 Play Ho! Ho! Ho! 播放笑聲
+              </button>
+            </div>
+          `;
+          break;
+
+        /* PAGE 10: STORY SLIDE 5 */
+        case 9:
+          html = `
+            <div class="w-full h-full flex items-center justify-center relative">
+              ${imgTag('slide5', 'w-full h-full anim-jump', '🦆🎅😄', 'slide5.png')}
+              <div class="comic-narration absolute bottom-5 left-1/2 -translate-x-1/2 w-[90%] max-w-4xl text-center z-30">
+                <div class="en-text">Nicholas had no idea who had given it to him, but he liked it.</div>
+                <div class="zh-text">尼可拉斯不知道是誰送的，但他非常喜歡。</div>
+              </div>
+            </div>
+          `;
+          break;
+
+        /* PAGE 11: STORY SLIDE 6 (JINGLE QUACK) */
+        case 10:
+          html = `
+            <div class="w-full h-full flex items-center justify-center relative">
+              <span class="music-note" style="left:12%; bottom:25%; animation-delay:0s;">🎵</span>
+              <span class="music-note" style="right:14%; bottom:30%; animation-delay:0.6s;">🎶</span>
+              <span class="music-note" style="left:24%; bottom:50%; animation-delay:1.2s;">🎼</span>
+              <span class="music-note" style="right:22%; bottom:48%; animation-delay:1.8s;">🎵</span>
+              ${imgTag('slide6', 'w-full h-full anim-sing', '🦆🎅🎤', 'slide6.png')}
+              <div class="comic-bubble absolute top-4 left-1/2 -translate-x-1/2 text-center z-30 max-w-2xl">
+                <div class="en-text">🎵 Jingle quack, Jingle quack, Jingle all the quack! 🎵</div>
+                <div class="zh-text">叮噹呱，叮噹呱，一路呱到底！</div>
+              </div>
+              <button onclick="playJingleSong()"
+                class="btn-comic absolute bottom-5 left-1/2 -translate-x-1/2 px-6 py-2.5 rounded-2xl bg-emerald-600 text-white font-bold text-lg z-30">
+                🎵 Sing Along! 一起唱！
+              </button>
+            </div>
+          `;
+          break;
+
+        /* PAGE 12: STORY SLIDE 7 (MET A CHICKEN) */
+        case 11:
+          html = `
+            <div class="w-full h-full flex items-center justify-center relative">
+              ${imgTag('slide7', 'w-full h-full anim-enter-right', '🐔🦆', 'slide7.png')}
+              <div class="comic-narration absolute bottom-5 left-1/2 -translate-x-1/2 w-[88%] max-w-3xl text-center z-30">
+                <div class="en-text">Then, Nicholas met a chicken.</div>
+                <div class="zh-text">接著，尼可拉斯遇到了一隻雞。</div>
+              </div>
+            </div>
+          `;
+          break;
+
+        /* PAGE 13: STORY SLIDE 8 */
+        case 12:
+          html = `
+            <div class="w-full h-full flex items-center justify-center relative">
+              ${imgTag('slide8', 'w-full h-full anim-gentle', '🐔💬🦆', 'slide8.png')}
+              <div class="comic-bubble tail-bottom absolute top-4 left-1/2 -translate-x-1/2 w-[90%] max-w-4xl text-center z-30">
+                <div class="en-text">"Santa Duck! I’ve been looking for you everywhere!"</div>
+                <div class="zh-text">「聖誕鴨！我到處都在找你！」</div>
+              </div>
+            </div>
+          `;
+          break;
+
+        /* PAGE 14: STORY SLIDE 9 — CHICKEN ON LEFT, BUBBLE ON RIGHT SIDE (NEVER COVERS CHICKEN) */
+        case 13:
+          html = `
+            <div class="w-full h-full flex flex-col md:flex-row items-center justify-between px-14 pb-36 pt-4 gap-4 relative">
+              <div class="w-full md:w-[54%] h-full flex items-center justify-center">
+                ${imgTag('slide9', 'max-w-full max-h-full anim-gentle', '🐔✨', 'slide9.png')}
+              </div>
+              <div class="w-full md:w-[44%] flex items-center justify-center z-30">
+                <div class="comic-bubble tail-left w-full">
+                  <div class="en-text">"I’d like a helicopter, and a hot air balloon, and a hang glider, and a blimp and a...."</div>
+                  <div class="zh-text">「我想要一架直升機、一個熱氣球、一個滑翔翼、一艘飛船，還有……」</div>
+                </div>
+              </div>
+              ${renderWishBar('p14', [
+                { key: 'helicopter',    en: 'Helicopter',      zh: '直升機', emoji: '🚁' },
+                { key: 'hotairballoon', en: 'Hot Air Balloon', zh: '熱氣球', emoji: '🎈' },
+                { key: 'hangglider',    en: 'Hang Glider',     zh: '滑翔翼', emoji: '🪁' },
+                { key: 'blimp',         en: 'Blimp',           zh: '飛船',   emoji: '🛸' }
+              ])}
+            </div>
+          `;
+          break;
+
+        /* PAGE 15: STORY SLIDE 10 — CAT'S WISHES + AUTO EGGNOG UNLOCK */
+        case 14: {
+          const p15State = revealedWishes['p15'] || {};
+          const all4Done = p15State.mouse && p15State.canary && p15State.trout && p15State.hamsters;
+          const catWishes = [
+            { key: 'mouse',    en: 'Mouse',    zh: '老鼠', emoji: '🐭' },
+            { key: 'canary',   en: 'Canary',   zh: '金絲雀', emoji: '🐤' },
+            { key: 'trout',    en: 'Trout',    zh: '鱒魚', emoji: '🐟' },
+            { key: 'hamsters', en: 'Hamsters', zh: '倉鼠', emoji: '🐹' }
+          ];
+          if (all4Done) catWishes.push({ key: 'eggnog', en: 'Eggnog', zh: '蛋奶酒', emoji: '🥛' });
+
+          html = `
+            <div class="w-full h-full relative flex flex-col justify-between pb-36 pt-3 px-14">
+              <!-- Speech Bubbles at Top -->
+              <div class="flex flex-col sm:flex-row items-center justify-center gap-3 z-30">
+                <div class="comic-bubble tail-bottom max-w-3xl text-center">
+                  <div class="en-text">"I want a mouse and a canary and a trout, and maybe a couple of nice, plump hamsters!"</div>
+                  <div class="zh-text">「我想要一隻老鼠、一隻金絲雀、一條鱒魚，或許再來幾隻胖嘟嘟的倉鼠！」</div>
+                </div>
+                ${all4Done ? `
+                  <div class="comic-bubble bg-amber-100 max-w-md text-center animate-bounce">
+                    <div class="en-text">"Better bring some eggnog, too!"</div>
+                    <div class="zh-text">「最好也帶點蛋奶酒來！」</div>
+                  </div>
+                ` : ''}
+              </div>
+
+              <!-- Characters -->
+              <div class="flex-1 flex items-center justify-around min-h-0">
+                <div class="h-full flex items-center justify-center w-1/2">
+                  ${imgTag('santaduck', 'max-h-full max-w-full anim-gentle', '🦆🎅', 'santaduck.png')}
+                </div>
+                <div class="h-full flex items-center justify-center w-1/2">
+                  ${imgTag('cat', 'max-h-full max-w-full anim-enter-right', '🐱', 'cat.png')}
+                </div>
+              </div>
+
+              ${renderWishBar('p15', catWishes)}
+            </div>
+          `;
+          break;
+        }
+
+        /* PAGE 16: STORY SLIDE 11 — TURTLE'S WISHES */
+        case 15:
+          html = `
+            <div class="w-full h-full relative flex flex-col justify-between pb-36 pt-3 px-14">
+              <div class="comic-bubble tail-bottom mx-auto max-w-4xl text-center z-30">
+                <div class="en-text">"And a really, really fast race car that goes really, really, fast! And a helmet with goggles and flames painted on the side!"</div>
+                <div class="zh-text">「還有一台超級超級快的賽車！和一頂附有護目鏡、側面畫著火焰的安全帽！」</div>
+              </div>
+              <div class="flex-1 flex items-center justify-around min-h-0">
+                <div class="h-full flex items-center justify-center w-1/2">
+                  ${imgTag('santaduck1', 'max-h-full max-w-full anim-gentle', '🦆🎅', 'santaduck1.png')}
+                </div>
+                <div class="h-full flex items-center justify-center w-1/2">
+                  ${imgTag('turtle', 'max-h-full max-w-full anim-turtle-walk', '🐢', 'turtle.png')}
+                </div>
+              </div>
+              ${renderWishBar('p16', [
+                { key: 'racecar', en: 'Race Car', zh: '賽車', emoji: '🏎️' },
+                { key: 'helmet',  en: 'Helmet',   zh: '安全帽', emoji: '🪖' },
+                { key: 'goggles', en: 'Goggles',  zh: '護目鏡', emoji: '🥽' }
+              ])}
+            </div>
+          `;
+          break;
+
+        /* PAGE 17: STORY SLIDE 12 — SQUIRREL'S WISHES */
+        case 16:
+          html = `
+            <div class="w-full h-full relative flex flex-col justify-between pb-36 pt-3 px-14">
+              <div class="comic-bubble tail-bottom mx-auto max-w-4xl text-center z-30">
+                <div class="en-text">"A case of almonds, a case of walnuts, 2 cases of peanuts and a shovel!"</div>
+                <div class="zh-text">「一箱杏仁、一箱核桃、兩箱花生，還有一把鏟子！」</div>
+              </div>
+              <div class="flex-1 flex items-center justify-center min-h-0">
+                ${imgTag('squirrel', 'max-h-full max-w-full anim-enter-right', '🐿️', 'squirrel.png')}
+              </div>
+              ${renderWishBar('p17', [
+                { key: 'almonds', en: 'Almonds', zh: '杏仁', emoji: '🌰' },
+                { key: 'walnut',  en: 'Walnuts', zh: '核桃', emoji: '🥜' },
+                { key: 'peanuts', en: 'Peanuts', zh: '花生', emoji: '🥜' },
+                { key: 'shovel',  en: 'Shovel',  zh: '鏟子', emoji: '🪏' }
+              ])}
+            </div>
+          `;
+          break;
+
+        /* PAGE 18: STORY SLIDE 12B — RABBIT'S WISH */
+        case 17:
+          html = `
+            <div class="w-full h-full relative flex flex-col justify-between pb-36 pt-3 px-14">
+              <div class="comic-bubble tail-bottom mx-auto max-w-4xl text-center z-30">
+                <div class="en-text">"All I want is a carrot cake! The size of a football field! Don’t forget the frosting!"</div>
+                <div class="zh-text">「我只想要一個足球場那麼大的紅蘿蔔蛋糕！別忘了糖霜！」</div>
+              </div>
+              <div class="flex-1 flex items-center justify-center min-h-0">
+                ${imgTag('rabbit', 'max-h-full max-w-full anim-rabbit-hop', '🐰', 'rabbit.png')}
+              </div>
+              ${renderWishBar('p18', [
+                { key: 'carrotcake', en: 'Carrot Cake', zh: '紅蘿蔔蛋糕', emoji: '🥕🍰' }
+              ])}
+            </div>
+          `;
+          break;
+
+        /* PAGE 19: STORY SLIDE 13 */
+        case 18:
+          html = `
+            <div class="w-full h-full flex items-center justify-center relative">
+              ${imgTag('santaduck3', 'w-full h-full anim-walk-in', '🦆🤔', 'santaduck3.png')}
+              <div class="comic-narration absolute bottom-5 left-1/2 -translate-x-1/2 w-[90%] max-w-4xl text-center z-30">
+                <div class="en-text">Nicholas couldn’t figure out what was going on. All he could do was scratch his head.</div>
+                <div class="zh-text">尼可拉斯搞不清楚發生了什麼事，他只能抓抓頭。</div>
+              </div>
+            </div>
+          `;
+          break;
+
+        /* PAGE 20: STORY SLIDE 14 — COMPLETELY STILL PHOTO, DESCRIPTION IN TOP-LEFT CORNER */
+        case 19:
+          html = `
+            <div class="w-full h-full flex items-center justify-center relative">
+              ${imgTag('santaduck4', 'w-full h-full', '🦆🎩', 'santaduck4.png')}
+              <div class="comic-narration absolute top-4 left-16 max-w-md z-30">
+                <div class="en-text">When he did this, his hat fell off.</div>
+                <div class="zh-text">當他這麼做時，他的帽子掉了下來。</div>
+              </div>
+            </div>
+          `;
+          break;
+
+        /* PAGE 21: STORY SLIDE 15 — SANTA HAT CONFETTI BUTTON AT LEFTMOST PART */
+        case 20:
+          html = `
+            <div class="w-full h-full flex items-center justify-center relative">
+              ${imgTag('santaduck4', 'w-full h-full', '🦆💡🎅', 'santaduck4.png')}
+              <div class="comic-narration absolute top-4 left-1/2 -translate-x-1/2 max-w-2xl text-center z-30">
+                <div class="en-text">Of course! It must be the hat!</div>
+                <div class="zh-text">當然！一定是這頂帽子的關係！</div>
+              </div>
+              <!-- Santa Hat Confetti Button at Leftmost Edge -->
+              <button onclick="playSurpriseSFX(); launchSantaHatConfetti(42);"
+                style="left: 16px;"
+                class="btn-comic fixed top-1/2 -translate-y-1/2 z-50 bg-red-600 hover:bg-red-500 text-white rounded-2xl p-3 flex flex-col items-center gap-1 cursor-pointer">
+                <svg width="54" height="54" viewBox="0 0 64 64" class="drop-shadow">
+                  <path d="M10 46 Q26 8 52 24 L46 46 Z" fill="#ef4444" stroke="#111" stroke-width="3.5"/>
+                  <rect x="6" y="42" width="44" height="11" rx="5.5" fill="#ffffff" stroke="#111" stroke-width="3.5"/>
+                  <circle cx="53" cy="24" r="7" fill="#ffffff" stroke="#111" stroke-width="3.5"/>
+                </svg>
+                <span class="text-xs font-extrabold leading-tight">Hat Confetti!</span>
+                <span class="text-[11px] font-bold text-amber-200 leading-tight">聖誕帽彩紙</span>
+              </button>
+            </div>
+          `;
+          break;
+
+        /* PAGE 22: STORY SLIDE 16 — COMPLETELY STILL PHOTO + CHRISTMAS CONFETTI */
+        case 21:
+          html = `
+            <div class="w-full h-full flex items-center justify-center relative">
+              ${imgTag('santaduck5', 'w-full h-full', '🦆🎄✨', 'santaduck5.png')}
+              <button onclick="playSurpriseSFX(); launchConfetti(55, ['🎄','⭐','🎁','❄️','🎅']);"
+                class="btn-comic absolute bottom-5 left-1/2 -translate-x-1/2 px-6 py-2.5 rounded-2xl bg-emerald-600 text-white font-bold text-lg z-30">
+                🎄 Christmas Confetti! 聖誕彩紙！
+              </button>
+            </div>
+          `;
+          setTimeout(() => launchConfetti(45, ['🎄', '⭐', '🎁', '❄️', '🎅']), 250);
+          break;
+
+        /* PAGE 23: STORY SLIDE 17 */
+        case 22:
+          html = `
+            <div class="w-full h-full flex flex-col items-center justify-between pb-24 pt-4 px-14 relative">
+              <div class="flex-1 w-full flex items-center justify-around min-h-0">
+                <div class="h-full w-1/2 flex items-center justify-center">
+                  ${imgTag('cow', 'max-h-full max-w-full anim-jump', '🐮🎅', 'cow.png')}
+                </div>
+                <div class="h-full w-1/2 flex items-center justify-center">
+                  ${imgTag('santaduck6', 'max-h-full max-w-full anim-gentle', '🦆😄', 'santaduck6.png')}
+                </div>
+              </div>
+              <div class="comic-narration absolute bottom-4 left-1/2 -translate-x-1/2 w-[90%] max-w-4xl text-center z-30">
+                <div class="en-text">The cow was very happy with her new hat. Nicholas was even happier to be rid of it.</div>
+                <div class="zh-text">乳牛非常喜歡她的新帽子。尼可拉斯擺脫了它，更是開心極了。</div>
+              </div>
+            </div>
+          `;
+          break;
+
+        /* PAGE 24: STORY SLIDE 18 — COW WALKING ON SCREEN, DIALOGUE AT TOP (DOES NOT COVER COW) */
+        case 23:
+          html = `
+            <div class="w-full h-full flex flex-col items-center justify-between px-14 py-4 relative">
+              <div class="comic-bubble tail-bottom max-w-3xl text-center z-30">
+                <div class="en-text">🎵 "Jingle Moo, Jingle Moo, Jingle All the Moooo!" 🎵</div>
+                <div class="zh-text">「叮噹哞，叮噹哞，一路哞到底！」</div>
+              </div>
+              <div class="flex-1 w-full flex items-center justify-center min-h-0 overflow-hidden">
+                ${imgTag('cow', 'max-h-full max-w-full anim-cow-walk', '🐮🎶', 'cow.png')}
+              </div>
+            </div>
+          `;
+          break;
+
+        /* PAGE 25: STORY SLIDE 19 — santaduck7.png WALKING ON AND OUT */
+        case 24:
+          html = `
+            <div class="w-full h-full flex items-center justify-center relative overflow-hidden">
+              ${imgTag('santaduck7', 'max-h-[75vh] max-w-[80vw] anim-walk-out', '🦆🚶', 'santaduck7.png')}
+              <div class="comic-narration absolute bottom-5 left-1/2 -translate-x-1/2 w-[90%] max-w-4xl text-center z-30">
+                <div class="en-text">Nicholas continued on his merry search once again... Until the cow came after him.</div>
+                <div class="zh-text">尼可拉斯再次愉快地繼續他的尋找之旅……直到那頭乳牛追了上來。</div>
+              </div>
+            </div>
+          `;
+          break;
+
+        /* PAGE 26: STORY SLIDE 20 — SPLIT LAYOUT (DIALOGUES LEFT, PICTURE RIGHT) */
+        case 25:
+          html = `
+            <div class="w-full h-full flex flex-col md:flex-row items-center justify-between px-14 pb-36 pt-4 gap-4 relative">
+              <!-- LEFT: 3 Stacked Comic Speech Bubbles -->
+              <div class="w-full md:w-[48%] flex flex-col gap-3 justify-center z-30">
+                <div class="comic-bubble tail-right py-3 px-5">
+                  <div class="en-text">"Oh! I almost forgot!"</div>
+                  <div class="zh-text">「喔！我差點忘了！」</div>
+                </div>
+                <div class="comic-bubble tail-right py-3 px-5">
+                  <div class="en-text">"I’d like a frisbee, a skateboard, sunglasses, a home ice cream maker"</div>
+                  <div class="zh-text">「我想要一個飛盤、一台滑板、太陽眼鏡、一台家用冰淇淋機」</div>
+                </div>
+                <div class="comic-bubble tail-right py-3 px-5">
+                  <div class="en-text">"And an XL Santa hat, this one is too small!"</div>
+                  <div class="zh-text">「還有一頂加大號的聖誕帽，這頂太小了！」</div>
+                </div>
+              </div>
+
+              <!-- RIGHT: slide20.png Picture -->
+              <div class="w-full md:w-[50%] h-full flex items-center justify-center">
+                ${imgTag('slide20', 'max-h-full max-w-full anim-gentle', '🐮🦆🎁', 'slide20.png')}
+              </div>
+
+              ${renderWishBar('p26', [
+                { key: 'frisbee',    en: 'Frisbee',         zh: '飛盤',     emoji: '🥏' },
+                { key: 'skateboard', en: 'Skateboard',      zh: '滑板',     emoji: '🛹' },
+                { key: 'sunglasses', en: 'Sunglasses',      zh: '太陽眼鏡', emoji: '🕶️' },
+                { key: 'icecream',   en: 'Ice Cream Maker', zh: '冰淇淋機', emoji: '🍦' },
+                { key: 'hat',        en: 'XL Santa Hat',    zh: '加大聖誕帽', emoji: '🎅' }
+              ])}
+            </div>
+          `;
+          break;
+      }
+
+      mount.innerHTML = html;
+      document.getElementById('page-pill').textContent = `Page ${currentPage + 1} / ${TOTAL_PAGES}`;
+      document.getElementById('nav-prev').disabled = currentPage === 0;
+      document.getElementById('nav-next').disabled = currentPage === TOTAL_PAGES - 1;
+    }
+
+    function moodBtn(key, en, zh, emoji, isPos, bg) {
+      return `
+        <button onclick="handleMood(${isPos})"
+          class="btn-comic ${bg} rounded-3xl p-2 sm:p-3 flex flex-col items-center justify-between overflow-hidden cursor-pointer">
+          <div class="flex-1 w-full flex items-center justify-center overflow-hidden min-h-0">
+            ${imgTag(key, 'max-h-full max-w-full', emoji, en)}
+          </div>
+          <div class="text-center pt-1">
+            <div class="text-lg sm:text-2xl font-extrabold text-slate-900 leading-tight">${en}</div>
+            <div class="text-sm sm:text-base font-bold text-red-700 leading-tight">${zh}</div>
+          </div>
+        </button>
+      `;
+    }
+
+    function handleMood(isPos) {
+      if (isPos) { launchConfetti(65); playSurpriseSFX(); }
+      else { launchDislikes(18); playBoopSFX(); }
+    }
+
+    function openGiftBox() {
+      giftOpened = true;
+      launchConfetti(70);
+      playSurpriseSFX();
+      renderSlide();
+    }
+
+    function nextSlide() {
+      if (currentPage < TOTAL_PAGES - 1) { currentPage++; renderSlide(); }
+    }
+    function prevSlide() {
+      if (currentPage > 0) { currentPage--; renderSlide(); }
+    }
+
+    /* =========================================
+       6. TAB SWITCHING
+       ========================================= */
+    let activeTab = 'story';
+    function switchTab(tab) {
+      activeTab = tab;
+      document.getElementById('story-stage').classList.toggle('hidden', tab !== 'story');
+      document.getElementById('game-stage').classList.toggle('hidden', tab !== 'game');
+      document.getElementById('tab-story-btn').className =
+        `btn-comic px-3 sm:px-4 py-1 rounded-xl font-bold text-xs sm:text-sm ${tab === 'story' ? 'bg-red-600 text-white' : 'bg-slate-700 text-white'}`;
+      document.getElementById('tab-game-btn').className =
+        `btn-comic px-3 sm:px-4 py-1 rounded-xl font-bold text-xs sm:text-sm ${tab === 'game' ? 'bg-red-600 text-white' : 'bg-slate-700 text-white'}`;
+      if (tab === 'game') resizeGameCanvas();
+      else gameRunning = false;
+    }
+
+    /* =========================================
+       7. FALLING SNOW BACKGROUND
+       ========================================= */
+    const snowCanvas = document.getElementById('snow-canvas');
+    const snowCtx = snowCanvas.getContext('2d');
+    let flakes = [];
+    function initSnow() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+      flakes = Array.from({ length: 65 }, () => ({
+        x: Math.random() * snowCanvas.width,
+        y: Math.random() * snowCanvas.height,
+        r: 1.5 + Math.random() * 3.2,
+        vy: 0.6 + Math.random() * 1.3,
+        vx: Math.random() * 0.6 - 0.3
+      }));
+    }
+    function animateSnow() {
+      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      snowCtx.fillStyle = 'rgba(255,255,255,0.75)';
+      snowCtx.beginPath();
+      for (const s of flakes) {
+        snowCtx.moveTo(s.x, s.y);
+        snowCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        s.y += s.vy; s.x += s.vx;
+        if (s.y > snowCanvas.height) { s.y = -4; s.x = Math.random() * snowCanvas.width; }
+        if (s.x > snowCanvas.width) s.x = 0;
+        if (s.x < 0) s.x = snowCanvas.width;
+      }
+      snowCtx.fill();
+      requestAnimationFrame(animateSnow);
+    }
+
+    /* =========================================
+       8. TAB 2: SANTA DUCK'S GIFT DASH GAME
+       ========================================= */
+    const gameCanvas = document.getElementById('game-canvas');
+    const gCtx = gameCanvas.getContext('2d');
+    let gameRunning = false, endlessMode = false, score = 0, lives = 3, shakeTimer = 0, spawnTimer = 0;
+    let highScore = parseInt(localStorage.getItem('santaDuckBest') || '0', 10);
+    const player = { x: 200, y: 300, width: 68, height: 60, speed: 8 };
+    const keys = { left: false, right: false };
+    let items = [], popups = [];
+
+    const ITEM_TYPES = [
+      { emoji: '🎁', pts: 10, good: true,  w: 38, spd: 3.0 },
+      { emoji: '🍬', pts: 15, good: true,  w: 22, spd: 3.5 },
+      { emoji: '🔔', pts: 25, good: true,  w: 12, spd: 4.1 },
+      { emoji: '🧦', pts: 0,  good: false, w: 15, spd: 3.4 },
+      { emoji: '🩲', pts: 0,  good: false, w: 13, spd: 3.7 }
+    ];
+
+    function resizeGameCanvas() {
+      const wrap = document.getElementById('game-wrapper');
+      if (!wrap) return;
+      gameCanvas.width = wrap.clientWidth;
+      gameCanvas.height = wrap.clientHeight;
+      player.y = gameCanvas.height - 68;
+      player.x = Math.max(8, Math.min(gameCanvas.width - player.width - 8, player.x));
+      drawGame();
+    }
+    function updateHUD() {
+      document.getElementById('hud-score').textContent = score;
+      document.getElementById('hud-best').textContent = highScore;
+      document.getElementById('hud-lives').textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, 3 - lives));
+    }
+    function startGame() {
+      initAudio();
+      score = 0; lives = 3; endlessMode = false; items = []; popups = []; spawnTimer = 0; shakeTimer = 0;
+      player.x = gameCanvas.width / 2 - player.width / 2;
+      ['overlay-start','overlay-win','overlay-gameover'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      updateHUD();
+      gameRunning = true;
+    }
+    function continueEndless() {
+      endlessMode = true;
+      document.getElementById('overlay-win').classList.add('hidden');
+      gameRunning = true;
+    }
+    function spawnItem() {
+      const total = ITEM_TYPES.reduce((s, i) => s + i.w, 0);
+      let r = Math.random() * total, chosen = ITEM_TYPES[0];
+      for (const it of ITEM_TYPES) { r -= it.w; if (r <= 0) { chosen = it; break; } }
+      items.push({
+        x: 30 + Math.random() * (gameCanvas.width - 60),
+        y: -30, size: 38, vy: chosen.spd + Math.min(2.4, score / 130),
+        emoji: chosen.emoji, pts: chosen.pts, good: chosen.good
+      });
+    }
+    function drawDuck(x, y, w, h) {
+      gCtx.save();
+      gCtx.translate(x + w / 2, y + h / 2);
+      gCtx.fillStyle = '#fffdf7';
+      gCtx.beginPath(); gCtx.ellipse(0, 10, 26, 20, 0, 0, Math.PI * 2); gCtx.fill();
+      gCtx.fillStyle = '#d62828';
+      gCtx.beginPath(); gCtx.ellipse(0, 14, 24, 13, 0, 0, Math.PI); gCtx.fill();
+      gCtx.fillStyle = '#fffdf7';
+      gCtx.beginPath(); gCtx.arc(0, -10, 17, 0, Math.PI * 2); gCtx.fill();
+      gCtx.fillStyle = '#f97316';
+      gCtx.beginPath(); gCtx.ellipse(0, -5, 11, 5.5, 0, 0, Math.PI * 2); gCtx.fill();
+      gCtx.fillStyle = '#111';
+      gCtx.beginPath(); gCtx.arc(-6, -13, 2.6, 0, Math.PI * 2); gCtx.arc(6, -13, 2.6, 0, Math.PI * 2); gCtx.fill();
+      gCtx.fillStyle = '#d62828';
+      gCtx.beginPath(); gCtx.moveTo(-16, -21); gCtx.quadraticCurveTo(0, -46, 20, -24); gCtx.closePath(); gCtx.fill();
+      gCtx.fillStyle = '#fff';
+      gCtx.beginPath(); gCtx.roundRect(-18, -24, 36, 7, 4); gCtx.fill();
+      gCtx.beginPath(); gCtx.arc(20, -24, 5.5, 0, Math.PI * 2); gCtx.fill();
+      gCtx.restore();
+    }
+    function drawGame() {
+      const W = gameCanvas.width, H = gameCanvas.height;
+      gCtx.save();
+      if (shakeTimer > 0) gCtx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
+      const grad = gCtx.createLinearGradient(0, 0, 0, H);
+      grad.addColorStop(0, '#0f172a'); grad.addColorStop(1, '#26466d');
+      gCtx.fillStyle = grad; gCtx.fillRect(0, 0, W, H);
+      gCtx.fillStyle = '#f8fafc';
+      gCtx.beginPath(); gCtx.ellipse(W / 2, H + 15, W * 0.75, 42, 0, 0, Math.PI * 2); gCtx.fill();
+      gCtx.textAlign = 'center'; gCtx.textBaseline = 'middle';
+      for (const it of items) {
+        gCtx.font = `${it.size}px Fredoka, sans-serif`;
+        gCtx.fillText(it.emoji, it.x, it.y);
+      }
+      drawDuck(player.x, player.y, player.width, player.height);
+      for (const p of popups) {
+        gCtx.save(); gCtx.globalAlpha = p.a; gCtx.font = 'bold 22px Fredoka, sans-serif';
+        gCtx.fillStyle = p.c; gCtx.fillText(p.t, p.x, p.y); gCtx.restore();
+      }
+      gCtx.restore();
+    }
+    function gameLoop() {
+      if (gameRunning && activeTab === 'game') {
+        if (keys.left) player.x -= player.speed;
+        if (keys.right) player.x += player.speed;
+        player.x = Math.max(8, Math.min(gameCanvas.width - player.width - 8, player.x));
+        if (++spawnTimer >= Math.max(22, 46 - Math.floor(score / 25))) { spawnItem(); spawnTimer = 0; }
+        for (let i = items.length - 1; i >= 0; i--) {
+          const it = items[i]; it.y += it.vy;
+          if (it.x + 16 > player.x && it.x - 16 < player.x + player.width && it.y + 16 > player.y && it.y - 16 < player.y + player.height) {
+            if (it.good) {
+              score += it.pts; playSurpriseSFX();
+              popups.push({ x: it.x, y: it.y, t: `+${it.pts}`, c: '#fde047', a: 1 });
+              if (score > highScore) { highScore = score; localStorage.setItem('santaDuckBest', highScore); }
+              if (!endlessMode && score >= 150) {
+                gameRunning = false;
+                document.getElementById('win-score').textContent = score;
+                document.getElementById('overlay-win').classList.remove('hidden');
+                launchConfetti(80);
+              }
+            } else {
+              lives--; shakeTimer = 14; playQuackBuzz();
+              popups.push({ x: it.x, y: it.y, t: 'QUACK! -1 ❤️', c: '#f87171', a: 1 });
+              if (lives <= 0) {
+                gameRunning = false;
+                document.getElementById('go-score').textContent = score;
+                document.getElementById('go-best').textContent = highScore;
+                document.getElementById('overlay-gameover').classList.remove('hidden');
+              }
+            }
+            updateHUD(); items.splice(i, 1); continue;
+          }
+          if (it.y > gameCanvas.height + 40) items.splice(i, 1);
+        }
+        for (let i = popups.length - 1; i >= 0; i--) {
+          popups[i].y -= 1.4; popups[i].a -= 0.025;
+          if (popups[i].a <= 0) popups.splice(i, 1);
+        }
+        if (shakeTimer > 0) shakeTimer--;
+        drawGame();
+      }
+      requestAnimationFrame(gameLoop);
+    }
+
+    /* =========================================
+       9. INPUT LISTENERS & INIT
+       ========================================= */
+    window.addEventListener('keydown', e => {
+      if (activeTab === 'story') {
+        if (e.key === 'ArrowRight') nextSlide();
+        if (e.key === 'ArrowLeft') prevSlide();
+        if (e.key === 'Escape') closeFullScreenWish();
+      } else {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+      }
+    });
+    window.addEventListener('keyup', e => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+    });
+
+    function movePlayerX(cx) {
+      if (!gameRunning) return;
+      const r = gameCanvas.getBoundingClientRect();
+      player.x = Math.max(8, Math.min(gameCanvas.width - player.width - 8, cx - r.left - player.width / 2));
+    }
+    gameCanvas.addEventListener('mousemove', e => movePlayerX(e.clientX));
+    gameCanvas.addEventListener('touchstart', e => { if (e.touches[0]) movePlayerX(e.touches[0].clientX); }, { passive: true });
+    gameCanvas.addEventListener('touchmove', e => { if (e.touches[0]) movePlayerX(e.touches[0].clientX); }, { passive: true });
+
+    const bindHold = (id, dir) => {
+      const el = document.getElementById(id);
+      el.addEventListener('mousedown', () => keys[dir] = true);
+      el.addEventListener('mouseup', () => keys[dir] = false);
+      el.addEventListener('mouseleave', () => keys[dir] = false);
+      el.addEventListener('touchstart', e => { e.preventDefault(); keys[dir] = true; });
+      el.addEventListener('touchend', () => keys[dir] = false);
+    };
+    bindHold('ctrl-left', 'left');
+    bindHold('ctrl-right', 'right');
+
+    window.addEventListener('resize', () => { initSnow(); if (activeTab === 'game') resizeGameCanvas(); });
+    window.onload = () => { initSnow(); animateSnow(); renderSlide(); updateHUD(); requestAnimationFrame(gameLoop); };
+  </script>
+</body>
+</html>
