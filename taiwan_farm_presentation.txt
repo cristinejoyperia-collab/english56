@@ -1,0 +1,2040 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Taiwan Farming &amp; Organic Food | 台灣農業與有機食物大探險</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Nunito', 'Noto Sans TC', 'sans-serif'],
+          },
+          colors: {
+            farm: {
+              50: '#f3f9f4',
+              100: '#e2f2e5',
+              200: '#c5e4cc',
+              300: '#9cd2a9',
+              500: '#2d8a4e',
+              600: '#226f3d',
+              700: '#1b5831',
+              800: '#164528',
+              900: '#10341e',
+            },
+            sun: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              200: '#fde68a',
+              300: '#fcd34d',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Nunito', 'Noto Sans TC', sans-serif;
+      color: #1f2937;
+      overflow: hidden;
+      user-select: none;
+      background: #10341e;
+    }
+
+    /* ================= DYNAMIC BACKGROUND LAYERS ================= */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .bg-layer.active { opacity: 1; }
+
+    /* Slide 2: bgfarm */
+    #bgFarmStatic {
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-color: #dcfce7;
+    }
+    #bgFarmStatic::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255, 252, 244, 0.76) 0%, rgba(240, 250, 242, 0.80) 100%);
+      backdrop-filter: blur(2px);
+    }
+
+    /* Slides 8-20: supermarket */
+    #bgSupermarket {
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-color: #1e293b;
+    }
+    #bgSupermarket::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(2px);
+    }
+
+    /* Slides 3-7: Animated Farm Backdrop */
+    #bgAnimatedFarm {
+      background: linear-gradient(180deg, #60c5f1 0%, #a7e3fa 48%, #fef3c7 76%, #86efac 100%);
+      overflow: hidden;
+    }
+    @keyframes sunPulse {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 22px rgba(251, 191, 36, 0.8)); }
+      50% { transform: scale(1.08); filter: drop-shadow(0 0 36px rgba(251, 191, 36, 1)); }
+    }
+    .anim-sun { animation: sunPulse 4.5s ease-in-out infinite; transform-origin: center; }
+
+    @keyframes cloudDriftSlow {
+      0% { transform: translateX(-18vw); }
+      100% { transform: translateX(118vw); }
+    }
+    @keyframes cloudDriftMed {
+      0% { transform: translateX(-22vw); }
+      100% { transform: translateX(120vw); }
+    }
+    .cloud-1 { animation: cloudDriftSlow 46s linear infinite; }
+    .cloud-2 { animation: cloudDriftMed 34s linear infinite; animation-delay: -14s; }
+    .cloud-3 { animation: cloudDriftSlow 54s linear infinite; animation-delay: -28s; }
+
+    @keyframes spinBlades {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .windmill-blades { transform-box: fill-box; transform-origin: center; animation: spinBlades 9s linear infinite; }
+
+    @keyframes swayRice {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(5deg); }
+    }
+    .rice-sway-1 { transform-origin: bottom center; animation: swayRice 3.2s ease-in-out infinite; }
+    .rice-sway-2 { transform-origin: bottom center; animation: swayRice 2.8s ease-in-out infinite; animation-delay: -1.1s; }
+    .rice-sway-3 { transform-origin: bottom center; animation: swayRice 3.6s ease-in-out infinite; animation-delay: -0.6s; }
+
+    @keyframes birdGlide {
+      0% { transform: translate(-10vw, 0px); }
+      25% { transform: translate(25vw, -18px); }
+      50% { transform: translate(55vw, 8px); }
+      75% { transform: translate(85vw, -14px); }
+      100% { transform: translate(115vw, 4px); }
+    }
+    .bird-1 { animation: birdGlide 22s linear infinite; }
+    .bird-2 { animation: birdGlide 27s linear infinite; animation-delay: -9s; }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    /* ================= SLIDE TRANSITIONS ================= */
+    .slide {
+      display: none;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .slide.active {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ================= FARM DRAGGABLE & RESIZABLE ================= */
+    @keyframes popIn {
+      0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+      75% { transform: translate(-50%, -50%) scale(1.06); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+    .farm-item-pop { animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+    .draggable-farm-item {
+      touch-action: none;
+      cursor: grab;
+    }
+    .draggable-farm-item.dragging {
+      cursor: grabbing;
+      z-index: 45 !important;
+      filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.32));
+    }
+    .draggable-farm-item .item-controls {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s ease;
+    }
+    .draggable-farm-item:hover .item-controls,
+    .draggable-farm-item.selected .item-controls {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .resize-handle {
+      touch-action: none;
+      cursor: nwse-resize;
+    }
+
+    /* ================= ZOOM STAGE ================= */
+    .zoom-stage {
+      touch-action: none;
+      overflow: hidden;
+      cursor: zoom-in;
+    }
+    .zoom-stage.is-zoomed { cursor: grab; }
+    .zoom-stage.is-zoomed.is-panning { cursor: grabbing; }
+
+    /* ================= UPLOAD BADGE ================= */
+    .img-slot-wrapper .upload-badge {
+      opacity: 0.85;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .img-slot-wrapper:hover .upload-badge {
+      opacity: 1;
+      transform: scale(1.04);
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(241, 245, 249, 0.7); border-radius: 8px; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 8px; }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col relative">
+
+  <!-- ==================== BACKGROUND LAYERS ==================== -->
+  <div id="bgFarmStatic" class="bg-layer"></div>
+
+  <div id="bgAnimatedFarm" class="bg-layer">
+    <div class="absolute top-6 right-12 w-24 h-24 sm:w-32 sm:h-32 anim-sun">
+      <svg viewBox="0 0 120 120" class="w-full h-full">
+        <circle cx="60" cy="60" r="32" fill="#FDE047" />
+        <circle cx="60" cy="60" r="24" fill="#FACC15" />
+        <g stroke="#FDE047" stroke-width="5" stroke-linecap="round">
+          <line x1="60" y1="8" x2="60" y2="20" />
+          <line x1="60" y1="100" x2="60" y2="112" />
+          <line x1="8" y1="60" x2="20" y2="60" />
+          <line x1="100" y1="60" x2="112" y2="60" />
+          <line x1="23" y1="23" x2="32" y2="32" />
+          <line x1="88" y1="88" x2="97" y2="97" />
+          <line x1="97" y1="23" x2="88" y2="32" />
+          <line x1="32" y1="88" x2="23" y2="97" />
+        </g>
+      </svg>
+    </div>
+
+    <div class="cloud-1 absolute top-10 left-0 opacity-90">
+      <svg width="160" height="70" viewBox="0 0 160 70"><path d="M35 58h95a22 22 0 0 0 4-43A30 30 0 0 0 76 12a26 26 0 0 0-44 16 18 18 0 0 0 3 30z" fill="#ffffff"/></svg>
+    </div>
+    <div class="cloud-2 absolute top-24 left-0 opacity-80">
+      <svg width="130" height="58" viewBox="0 0 160 70"><path d="M35 58h95a22 22 0 0 0 4-43A30 30 0 0 0 76 12a26 26 0 0 0-44 16 18 18 0 0 0 3 30z" fill="#ffffff"/></svg>
+    </div>
+    <div class="cloud-3 absolute top-16 left-0 opacity-75">
+      <svg width="110" height="50" viewBox="0 0 160 70"><path d="M35 58h95a22 22 0 0 0 4-43A30 30 0 0 0 76 12a26 26 0 0 0-44 16 18 18 0 0 0 3 30z" fill="#ffffff"/></svg>
+    </div>
+
+    <div class="bird-1 absolute top-28 left-0">
+      <svg width="46" height="22" viewBox="0 0 46 22" fill="none" stroke="#1e3a5f" stroke-width="2.5" stroke-linecap="round">
+        <path d="M2 12 Q10 2 18 12 Q26 2 34 12" />
+      </svg>
+    </div>
+    <div class="bird-2 absolute top-40 left-0">
+      <svg width="36" height="18" viewBox="0 0 46 22" fill="none" stroke="#1e3a5f" stroke-width="2.5" stroke-linecap="round">
+        <path d="M2 12 Q10 2 18 12 Q26 2 34 12" />
+      </svg>
+    </div>
+
+    <svg viewBox="0 0 1440 420" preserveAspectRatio="none" class="absolute bottom-0 left-0 w-full h-[54vh]">
+      <path d="M0 240 Q320 120 720 210 T1440 180 L1440 420 L0 420 Z" fill="#65c466" />
+      <path d="M0 280 Q420 170 860 270 T1440 240 L1440 420 L0 420 Z" fill="#43a854" />
+      <g transform="translate(115, 130)">
+        <polygon points="102,42 114,42 122,125 94,125" fill="#92400e" />
+        <g class="windmill-blades">
+          <circle cx="108" cy="46" r="6" fill="#fef3c7" />
+          <rect x="104" y="6" width="8" height="36" rx="3" fill="#fffbeb" stroke="#d97706" stroke-width="1.5" />
+          <rect x="104" y="50" width="8" height="36" rx="3" fill="#fffbeb" stroke="#d97706" stroke-width="1.5" />
+          <rect x="68" y="42" width="36" height="8" rx="3" fill="#fffbeb" stroke="#d97706" stroke-width="1.5" />
+          <rect x="112" y="42" width="36" height="8" rx="3" fill="#fffbeb" stroke="#d97706" stroke-width="1.5" />
+        </g>
+        <polygon points="10,75 48,42 86,75 86,125 10,125" fill="#dc2626" />
+        <polygon points="4,77 48,37 92,77 86,82 48,47 10,82" fill="#7f1d1d" />
+        <rect x="33" y="88" width="30" height="37" fill="#991b1b" stroke="#ffffff" stroke-width="2.5" />
+        <line x1="33" y1="88" x2="63" y2="125" stroke="#ffffff" stroke-width="2" />
+        <line x1="63" y1="88" x2="33" y2="125" stroke="#ffffff" stroke-width="2" />
+      </g>
+      <path d="M0 325 Q360 285 720 320 T1440 305 L1440 420 L0 420 Z" fill="#2d8a4e" />
+      <g stroke-linecap="round" fill="none">
+        <g class="rice-sway-1">
+          <path d="M70 420 Q65 360 52 330" stroke="#bef264" stroke-width="5" />
+          <path d="M90 420 Q92 365 106 338" stroke="#fde047" stroke-width="5" />
+          <path d="M220 420 Q215 355 200 328" stroke="#a3e635" stroke-width="5" />
+          <path d="M240 420 Q246 365 258 335" stroke="#fde047" stroke-width="5" />
+        </g>
+        <g class="rice-sway-2">
+          <path d="M460 420 Q456 360 442 332" stroke="#bef264" stroke-width="5" />
+          <path d="M480 420 Q488 365 500 340" stroke="#fde047" stroke-width="5" />
+          <path d="M920 420 Q916 360 902 330" stroke="#a3e635" stroke-width="5" />
+          <path d="M940 420 Q948 365 962 338" stroke="#fde047" stroke-width="5" />
+        </g>
+        <g class="rice-sway-3">
+          <path d="M1180 420 Q1174 358 1160 328" stroke="#bef264" stroke-width="5" />
+          <path d="M1200 420 Q1206 362 1218 334" stroke="#fde047" stroke-width="5" />
+          <path d="M1340 420 Q1334 360 1320 330" stroke="#a3e635" stroke-width="5" />
+          <path d="M1360 420 Q1368 364 1380 336" stroke="#fde047" stroke-width="5" />
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <div id="bgSupermarket" class="bg-layer"></div>
+
+  <!-- Hidden file input for instant uploads -->
+  <input type="file" id="globalFileInput" accept="image/*" class="hidden" />
+
+  <!-- ==================== TOP NAVIGATION BAR (HIDDEN ON SLIDE 1) ==================== -->
+  <header id="topNavBar" class="relative z-30 h-14 bg-white/95 backdrop-blur border-b border-farm-200 px-3 sm:px-4 hidden items-center justify-between shrink-0 shadow-sm">
+    <div class="flex items-center gap-2 sm:gap-3">
+      <button type="button" id="btnToggleMenu" class="p-2 rounded-xl bg-farm-50 hover:bg-farm-100 text-farm-700 font-extrabold flex items-center gap-1.5 transition" title="Slides Drawer / 投影片目錄">
+        <i class="fa-solid fa-bars"></i>
+        <span class="hidden sm:inline text-xs md:text-sm">Slides 目錄</span>
+      </button>
+      <div class="flex items-center gap-2">
+        <span id="slideCounterBadge" class="text-xs font-black px-2.5 py-1 rounded-full bg-farm-100 text-farm-800 whitespace-nowrap">1 / 20</span>
+        <span id="slideTitleHeader" class="font-extrabold text-farm-900 text-xs sm:text-sm md:text-base truncate max-w-[140px] sm:max-w-xs md:max-w-md">Cover / 封面</span>
+      </div>
+    </div>
+
+    <div class="hidden xl:flex items-center flex-1 max-w-xs mx-4">
+      <div class="w-full h-2.5 bg-farm-100 rounded-full overflow-hidden">
+        <div id="progressBar" class="h-full bg-gradient-to-r from-farm-500 to-sun-400 rounded-full transition-all duration-300" style="width: 5%;"></div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <button type="button" id="btnOpenMediaNav" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-sun-100 hover:bg-sun-200 text-amber-900 font-extrabold text-xs sm:text-sm flex items-center gap-1.5 transition" title="Media Manager / 媒體管理">
+        <i class="fa-solid fa-photo-film"></i>
+        <span class="hidden md:inline">Media 媒體</span>
+      </button>
+      <button type="button" id="btnFullscreen" class="p-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 transition" title="Fullscreen / 全螢幕">
+        <i class="fa-solid fa-expand"></i>
+      </button>
+      <div class="flex items-center gap-1 ml-0.5">
+        <button type="button" id="btnPrev" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-farm-50 hover:bg-farm-100 text-farm-800 font-extrabold text-sm transition disabled:opacity-40" title="Previous / 上一頁">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <button type="button" id="btnNext" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-farm-600 hover:bg-farm-700 text-white font-extrabold text-sm transition disabled:opacity-40" title="Next / 下一頁">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN PRESENTATION STAGE ==================== -->
+  <main id="presentationStage" class="relative z-10 flex-1 overflow-hidden w-full">
+
+    <!-- SLIDE 1: FULL-SCREEN CLEAN COVER -->
+    <section id="slide-1" class="slide active fixed inset-0 w-screen h-screen bg-farm-900 overflow-hidden">
+      <img data-base="coverfarm" data-label="coverfarm" alt="Cover" class="w-full h-full object-cover" />
+      <button type="button" id="btnOpenMediaCover" title="Media Manager / 媒體管理" class="opacity-0 hover:opacity-100 focus:opacity-100 transition-opacity duration-200 absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center shadow-lg">
+        <i class="fa-solid fa-gear text-base"></i>
+      </button>
+      <div class="absolute bottom-10 left-1/2 -translate-x-1/2 z-20">
+        <button type="button" data-goto="2" class="px-9 py-4 rounded-2xl bg-sun-400 hover:bg-sun-500 text-farm-900 font-black text-xl sm:text-2xl shadow-2xl border-4 border-white/85 hover:scale-105 active:scale-95 transition flex items-center gap-3 whitespace-nowrap">
+          <span>Start Presentation / 開始簡報</span>
+          <i class="fa-solid fa-play"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: INTERACTIVE FARM HUB -->
+    <section id="slide-2" class="slide absolute inset-0 w-full h-full flex-col p-2.5 sm:p-4 gap-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-white/95 backdrop-blur px-3 sm:px-4 py-2 rounded-2xl shadow-sm border border-farm-200 shrink-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-base sm:text-lg font-black text-farm-800">
+            <i class="fa-solid fa-tractor text-farm-500 mr-1"></i>Explore the Farm 探索農場
+          </span>
+          <button type="button" id="btnAskFarm" class="px-3 py-1.5 rounded-xl bg-sun-400 hover:bg-sun-500 text-farm-900 font-black text-xs sm:text-sm shadow-sm transition flex items-center gap-1.5">
+            <i class="fa-solid fa-circle-question"></i> Ask Question / 點擊提問
+          </button>
+          <button type="button" id="btnResetFarm" class="px-3 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-extrabold text-xs sm:text-sm transition flex items-center gap-1">
+            <i class="fa-solid fa-rotate-left"></i> Reset / 重置
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" data-goto="3" class="px-3 py-1.5 rounded-xl bg-farm-600 hover:bg-farm-700 text-white font-extrabold text-xs sm:text-sm shadow-sm transition flex items-center gap-1.5">
+            <span>Taiwan vs. PH 台灣與菲律賓</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+          <button type="button" data-goto="8" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs sm:text-sm shadow-sm transition flex items-center gap-1.5">
+            <span>Supermarket 超市</span>
+            <i class="fa-solid fa-cart-shopping"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="farmStageContainer" class="relative flex-1 w-full rounded-3xl overflow-hidden shadow-xl border-4 border-white bg-farm-100 img-slot-wrapper">
+        <img id="farmStageBgImg" data-base="farm" data-label="Farm Photo / 農場照片" alt="Farm" class="w-full h-full object-cover cursor-pointer" />
+        <button type="button" data-upload="farm" class="upload-badge absolute top-3 right-3 z-20 bg-white/95 hover:bg-white text-farm-900 px-3 py-1.5 rounded-full text-xs font-extrabold shadow flex items-center gap-1.5">
+          <i class="fa-solid fa-camera"></i> Upload farm
+        </button>
+        <div class="absolute top-3 left-3 z-10 bg-farm-900/75 backdrop-blur-sm text-white text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full pointer-events-none shadow">
+          <i class="fa-solid fa-up-down-left-right mr-1.5 text-sun-400"></i>
+          Drag to move, pull corner or tap +/- to resize! / 可拖曳移動，拉角落或按 +/- 調整大小！
+        </div>
+        <div id="farmOverlayLayer" class="absolute inset-0 pointer-events-none z-10"></div>
+      </div>
+
+      <div class="bg-white/95 backdrop-blur rounded-2xl p-2 shadow-md border border-farm-200 shrink-0">
+        <div id="farmDock" class="grid grid-cols-9 gap-1.5 sm:gap-2"></div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: TAIWAN FARMERS & DRONES INTRO -->
+    <section id="slide-3" class="slide absolute inset-0 w-full h-full flex-col items-center justify-center p-6 sm:p-10 text-center">
+      <div class="max-w-4xl w-full glass-card rounded-3xl p-8 sm:p-12 shadow-2xl border-4 border-white/80 flex flex-col items-center">
+        <div class="w-20 h-20 rounded-3xl bg-sun-400 text-farm-900 flex items-center justify-center text-4xl shadow-lg mb-6">
+          <i class="fa-solid fa-helicopter"></i>
+        </div>
+        <span class="px-4 py-1 rounded-full bg-farm-100 text-farm-800 font-black text-xs sm:text-sm uppercase tracking-wider mb-4">
+          Taiwan vs. Philippines • 台灣與菲律賓農業比一比
+        </span>
+        <h2 class="text-2xl sm:text-4xl md:text-5xl font-black text-farm-900 leading-tight mb-4">
+          Do you know that Taiwanese farmers are lucky to use drones in farming? I'll show you why.
+        </h2>
+        <p class="text-xl sm:text-3xl font-extrabold text-farm-700 leading-relaxed mb-8">
+          你知道台灣的農夫很幸運，可以用無人機耕田嗎？讓我告訴你為什麼！
+        </p>
+        <button type="button" data-goto="4" class="px-8 py-4 rounded-2xl bg-farm-600 hover:bg-farm-700 text-white font-black text-lg sm:text-xl shadow-xl hover:scale-105 transition flex items-center gap-3">
+          <span>Let's Compare! / 一起來看看</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: COMPARISON 1 (TOOLS & TECH) -->
+    <section id="slide-4" class="slide absolute inset-0 w-full h-full flex-col p-4 sm:p-6 overflow-y-auto">
+      <div class="max-w-6xl w-full mx-auto flex flex-col h-full">
+        <div class="text-center glass-card rounded-2xl py-2.5 px-4 shadow-md border border-white/80 mb-4 shrink-0">
+          <span class="px-3 py-0.5 rounded-full bg-sun-100 text-amber-900 font-black text-xs sm:text-sm">1. Tools &amp; Technology • 工具與科技</span>
+          <h2 class="text-xl sm:text-3xl font-black text-farm-900 mt-1">
+            Flying Robots vs. Helping Hands <span class="text-farm-600">｜ 飛行機器人 vs. 互助雙手</span>
+          </h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 flex-1 min-h-0">
+          <div class="glass-card rounded-3xl p-4 sm:p-5 shadow-xl border-2 border-farm-300 flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xl sm:text-2xl font-black text-farm-800"><i class="fa-solid fa-robot mr-2 text-farm-500"></i>Taiwan 台灣</h3>
+              <span class="text-xs font-extrabold bg-farm-100 text-farm-800 px-3 py-1 rounded-full">Flying Robots / 飛行機器人</span>
+            </div>
+            <div class="relative flex-1 min-h-[160px] rounded-2xl overflow-hidden bg-farm-50 mb-3 img-slot-wrapper">
+              <img data-base="taiwan_drone" data-label="Taiwan Drone / 台灣無人機" alt="Taiwan Drone" class="w-full h-full object-cover" />
+              <button type="button" data-upload="taiwan_drone" class="upload-badge absolute top-2 right-2 bg-white/95 text-farm-900 px-2.5 py-1 rounded-full text-xs font-extrabold shadow flex items-center gap-1"><i class="fa-solid fa-camera"></i> Upload</button>
+            </div>
+            <p class="text-sm sm:text-base font-bold text-gray-800 leading-snug mb-2">
+              Because many farmers are older, they use agricultural drones ("flying robots") to spray water and fertilizer over rice fields. A job that takes hours of walking takes a drone just 20 minutes!
+            </p>
+            <p class="text-sm sm:text-base font-bold text-farm-800 bg-farm-50/90 rounded-xl p-2.5 leading-snug">
+              因為許多農夫年紀比較大，他們會使用農用無人機（「飛行機器人」）在稻田上噴水和施肥。原本走好幾個小時的工作，無人機只要 20 分鐘就能完成！
+            </p>
+          </div>
+          <div class="glass-card rounded-3xl p-4 sm:p-5 shadow-xl border-2 border-sun-300 flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xl sm:text-2xl font-black text-amber-800"><i class="fa-solid fa-hands-helping mr-2 text-sun-500"></i>Philippines 菲律賓</h3>
+              <span class="text-xs font-extrabold bg-sun-100 text-amber-900 px-3 py-1 rounded-full">Carabao / 水牛</span>
+            </div>
+            <div class="relative flex-1 min-h-[160px] rounded-2xl overflow-hidden bg-sun-50 mb-3 img-slot-wrapper">
+              <img data-base="philippines_carabao" data-label="Philippines Carabao / 菲律賓水牛" alt="Philippines Carabao" class="w-full h-full object-cover" />
+              <button type="button" data-upload="philippines_carabao" class="upload-badge absolute top-2 right-2 bg-white/95 text-farm-900 px-2.5 py-1 rounded-full text-xs font-extrabold shadow flex items-center gap-1"><i class="fa-solid fa-camera"></i> Upload</button>
+            </div>
+            <p class="text-sm sm:text-base font-bold text-gray-800 leading-snug mb-2">
+              Many farms are on hilly islands where big machines don't fit. Farmers work together by hand and use the carabao (water buffalo) to plow muddy fields.
+            </p>
+            <p class="text-sm sm:text-base font-bold text-amber-900 bg-sun-50/90 rounded-xl p-2.5 leading-snug">
+              菲律賓有許多農田在山坡島嶼上，大型機器進不去。農夫們會一起用手耕作，並請水牛幫忙在泥巴田裡犁田。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: COMPARISON 2 (SUPPORT) -->
+    <section id="slide-5" class="slide absolute inset-0 w-full h-full flex-col p-4 sm:p-6 overflow-y-auto">
+      <div class="max-w-6xl w-full mx-auto flex flex-col h-full">
+        <div class="text-center glass-card rounded-2xl py-2.5 px-4 shadow-md border border-white/80 mb-4 shrink-0">
+          <span class="px-3 py-0.5 rounded-full bg-sun-100 text-amber-900 font-black text-xs sm:text-sm">2. Support • 資源與互助</span>
+          <h2 class="text-xl sm:text-3xl font-black text-farm-900 mt-1">
+            Sharing High-Tech Gear vs. Backyard Farming <span class="text-farm-600">｜ 共享高科技設備 vs. 家庭小農</span>
+          </h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 flex-1 min-h-0">
+          <div class="glass-card rounded-3xl p-4 sm:p-5 shadow-xl border-2 border-farm-300 flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xl sm:text-2xl font-black text-farm-800"><i class="fa-solid fa-truck-fast mr-2 text-farm-500"></i>Taiwan 台灣</h3>
+              <span class="text-xs font-extrabold bg-farm-100 text-farm-800 px-3 py-1 rounded-full">農會合作社 Local Groups</span>
+            </div>
+            <div class="relative flex-1 min-h-[160px] rounded-2xl overflow-hidden bg-farm-50 mb-3 img-slot-wrapper">
+              <img data-base="taiwan_support" data-label="Taiwan Support / 台灣農會合作" alt="Taiwan Support" class="w-full h-full object-cover" />
+              <button type="button" data-upload="taiwan_support" class="upload-badge absolute top-2 right-2 bg-white/95 text-farm-900 px-2.5 py-1 rounded-full text-xs font-extrabold shadow flex items-center gap-1"><i class="fa-solid fa-camera"></i> Upload</button>
+            </div>
+            <p class="text-sm sm:text-base font-bold text-gray-800 leading-snug mb-2">
+              Farmers join local groups to share expensive machines, cold trucks, and smartphone weather apps.
+            </p>
+            <p class="text-sm sm:text-base font-bold text-farm-800 bg-farm-50/90 rounded-xl p-2.5 leading-snug">
+              農夫們會加入在地的農會或合作社，一起共用昂貴的機器、冷凍車，還會用手機看天氣預報 App！
+            </p>
+          </div>
+          <div class="glass-card rounded-3xl p-4 sm:p-5 shadow-xl border-2 border-sun-300 flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xl sm:text-2xl font-black text-amber-800"><i class="fa-solid fa-people-group mr-2 text-sun-500"></i>Philippines 菲律賓</h3>
+              <span class="text-xs font-extrabold bg-sun-100 text-amber-900 px-3 py-1 rounded-full">家庭農地 Family Plots</span>
+            </div>
+            <div class="relative flex-1 min-h-[160px] rounded-2xl overflow-hidden bg-sun-50 mb-3 img-slot-wrapper">
+              <img data-base="philippines_support" data-label="Philippines Support / 菲律賓家庭農園" alt="Philippines Support" class="w-full h-full object-cover" />
+              <button type="button" data-upload="philippines_support" class="upload-badge absolute top-2 right-2 bg-white/95 text-farm-900 px-2.5 py-1 rounded-full text-xs font-extrabold shadow flex items-center gap-1"><i class="fa-solid fa-camera"></i> Upload</button>
+            </div>
+            <p class="text-sm sm:text-base font-bold text-gray-800 leading-snug mb-2">
+              Most farmers work on small family plots and often rent or share basic tools with neighbors during harvest time.
+            </p>
+            <p class="text-sm sm:text-base font-bold text-amber-900 bg-sun-50/90 rounded-xl p-2.5 leading-snug">
+              大多數農夫在自家的小塊農地上耕作，到了收成季節，常常會跟鄰居借用或一起分攤基本的農具。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: COMPARISON 3 (WEATHER) -->
+    <section id="slide-6" class="slide absolute inset-0 w-full h-full flex-col p-4 sm:p-6 overflow-y-auto">
+      <div class="max-w-6xl w-full mx-auto flex flex-col h-full">
+        <div class="text-center glass-card rounded-2xl py-2.5 px-4 shadow-md border border-white/80 mb-4 shrink-0">
+          <span class="px-3 py-0.5 rounded-full bg-sun-100 text-amber-900 font-black text-xs sm:text-sm">3. Weather • 氣候與天氣</span>
+          <h2 class="text-xl sm:text-3xl font-black text-farm-900 mt-1">
+            Four Seasons vs. Year-Round Summer <span class="text-farm-600">｜ 四季分明 vs. 四季如夏</span>
+          </h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 flex-1 min-h-0">
+          <div class="glass-card rounded-3xl p-4 sm:p-5 shadow-xl border-2 border-farm-300 flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xl sm:text-2xl font-black text-farm-800"><i class="fa-solid fa-cloud-sun mr-2 text-farm-500"></i>Taiwan 台灣</h3>
+              <span class="text-xs font-extrabold bg-farm-100 text-farm-800 px-3 py-1 rounded-full">溫室 Greenhouses</span>
+            </div>
+            <div class="relative flex-1 min-h-[160px] rounded-2xl overflow-hidden bg-farm-50 mb-3 img-slot-wrapper">
+              <img data-base="taiwan_weather" data-label="Taiwan Weather / 台灣溫室" alt="Taiwan Weather" class="w-full h-full object-cover" />
+              <button type="button" data-upload="taiwan_weather" class="upload-badge absolute top-2 right-2 bg-white/95 text-farm-900 px-2.5 py-1 rounded-full text-xs font-extrabold shadow flex items-center gap-1"><i class="fa-solid fa-camera"></i> Upload</button>
+            </div>
+            <p class="text-sm sm:text-base font-bold text-gray-800 leading-snug mb-2">
+              Taiwan has hot summers and cool winters, so farmers use greenhouses to protect fruits like mangoes and wax apples from cold snaps and typhoons.
+            </p>
+            <p class="text-sm sm:text-base font-bold text-farm-800 bg-farm-50/90 rounded-xl p-2.5 leading-snug">
+              台灣夏天很熱、冬天涼涼的，所以農夫會蓋溫室，保護芒果和蓮霧等水果不怕寒流和颱風！
+            </p>
+          </div>
+          <div class="glass-card rounded-3xl p-4 sm:p-5 shadow-xl border-2 border-sun-300 flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xl sm:text-2xl font-black text-amber-800"><i class="fa-solid fa-sun mr-2 text-sun-500"></i>Philippines 菲律賓</h3>
+              <span class="text-xs font-extrabold bg-sun-100 text-amber-900 px-3 py-1 rounded-full">雨季與乾季 Wet &amp; Dry</span>
+            </div>
+            <div class="relative flex-1 min-h-[160px] rounded-2xl overflow-hidden bg-sun-50 mb-3 img-slot-wrapper">
+              <img data-base="philippines_weather" data-label="Philippines Weather / 菲律賓天氣" alt="Philippines Weather" class="w-full h-full object-cover" />
+              <button type="button" data-upload="philippines_weather" class="upload-badge absolute top-2 right-2 bg-white/95 text-farm-900 px-2.5 py-1 rounded-full text-xs font-extrabold shadow flex items-center gap-1"><i class="fa-solid fa-camera"></i> Upload</button>
+            </div>
+            <p class="text-sm sm:text-base font-bold text-gray-800 leading-snug mb-2">
+              It is hot and tropical all year, split into a wet season (great for planting rice) and a dry season (great for harvesting coconuts and bananas).
+            </p>
+            <p class="text-sm sm:text-base font-bold text-amber-900 bg-sun-50/90 rounded-xl p-2.5 leading-snug">
+              菲律賓一年四季都很炎熱，分為雨季（最適合種稻米）和乾季（最適合採收椰子和香蕉）。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: GRANDMA & GRANDSON STORY TRANSITION -->
+    <section id="slide-7" class="slide absolute inset-0 w-full h-full flex-col p-4 sm:p-6 overflow-y-auto">
+      <div class="max-w-6xl w-full mx-auto flex flex-col h-full">
+        <div class="text-center glass-card rounded-2xl py-2.5 px-4 shadow-md border border-white/80 mb-4 shrink-0">
+          <span class="px-3 py-0.5 rounded-full bg-sun-100 text-amber-900 font-black text-xs sm:text-sm">Story Time • 農場故事時間</span>
+          <h2 class="text-xl sm:text-3xl font-black text-farm-900 mt-1">
+            Grandma &amp; Grandson on the Farm <span class="text-farm-600">｜ 阿嬤與孫子的農場故事</span>
+          </h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 flex-1 min-h-0">
+          <div class="glass-card rounded-3xl p-5 shadow-xl border-2 border-farm-300 flex flex-col">
+            <div class="relative flex-1 min-h-[180px] rounded-2xl overflow-hidden bg-farm-50 mb-4 img-slot-wrapper">
+              <img data-base="grandma" data-label="Grandma / 阿嬤" alt="Grandma" class="w-full h-full object-contain p-2" />
+              <button type="button" data-upload="grandma" class="upload-badge absolute top-2 right-2 bg-white/95 text-farm-900 px-2.5 py-1 rounded-full text-xs font-extrabold shadow flex items-center gap-1"><i class="fa-solid fa-camera"></i> Upload</button>
+            </div>
+            <div class="bg-farm-50/95 rounded-2xl p-4 border border-farm-200 text-center">
+              <p class="text-lg sm:text-xl font-black text-farm-900 leading-snug">
+                Does anyone have a grandma or parents who has a farm?
+              </p>
+              <p class="text-base sm:text-lg font-extrabold text-farm-700 mt-1.5">
+                你們家裡有阿嬤或爸爸媽媽有農場嗎？
+              </p>
+            </div>
+          </div>
+          <div class="glass-card rounded-3xl p-5 shadow-xl border-2 border-sun-300 flex flex-col">
+            <div class="relative flex-1 min-h-[180px] rounded-2xl overflow-hidden bg-sun-50 mb-4 img-slot-wrapper">
+              <img data-base="grandson" data-label="Grandson / 孫子" alt="Grandson" class="w-full h-full object-contain p-2" />
+              <button type="button" data-upload="grandson" class="upload-badge absolute top-2 right-2 bg-white/95 text-farm-900 px-2.5 py-1 rounded-full text-xs font-extrabold shadow flex items-center gap-1"><i class="fa-solid fa-camera"></i> Upload</button>
+            </div>
+            <div class="bg-sun-50/95 rounded-2xl p-4 border border-sun-200 text-center">
+              <p class="text-lg sm:text-xl font-black text-amber-950 leading-snug">
+                Today, let's learn about the story of the grandma and grandson who work on the farm.
+              </p>
+              <p class="text-base sm:text-lg font-extrabold text-amber-800 mt-1.5">
+                今天，讓我們一起來聽聽在農場工作的阿嬤和孫子的故事吧！
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="mt-4 flex flex-wrap items-center justify-center gap-3 shrink-0">
+          <button type="button" data-goto="2" class="px-6 py-3 rounded-2xl bg-farm-600 hover:bg-farm-700 text-white font-black text-base shadow-lg hover:scale-105 transition flex items-center gap-2">
+            <i class="fa-solid fa-arrow-rotate-left"></i>
+            <span>Back to Interactive Farm / 回到互動農場</span>
+          </button>
+          <button type="button" data-goto="8" class="px-6 py-3 rounded-2xl bg-sun-400 hover:bg-sun-500 text-farm-900 font-black text-base shadow-lg hover:scale-105 transition flex items-center gap-2">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span>Go to Supermarket / 前往超市</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDES 8-17: VOTING SLIDES MOUNTED BY JS -->
+    <div id="votingSlidesMount"></div>
+
+    <!-- SLIDE 18: INTERACTIVE CLASSIFICATION BOARD -->
+    <section id="slide-18" class="slide absolute inset-0 w-full h-full flex-col p-3 sm:p-5 overflow-y-auto">
+      <div class="max-w-7xl w-full mx-auto flex flex-col h-full gap-3">
+        <div class="bg-white/95 backdrop-blur rounded-2xl px-4 py-2.5 shadow-lg border border-white flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2.5">
+            <i class="fa-solid fa-magnifying-glass text-farm-600 text-xl"></i>
+            <div>
+              <h2 class="text-base sm:text-xl font-black text-farm-900 leading-tight">How do you know if the products are organic?</h2>
+              <p class="text-sm sm:text-base font-extrabold text-farm-700">你怎麼知道這些產品是不是有機的呢？</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1.5 rounded-xl bg-farm-100 text-farm-800 font-extrabold text-xs sm:text-sm flex items-center gap-1.5">
+              <i class="fa-solid fa-magnifying-glass-plus text-farm-600"></i>
+              <span>Click any product to zoom! / 點擊放大觀察！</span>
+            </span>
+            <button type="button" id="btnBoardReveal" class="px-4 py-2 rounded-xl bg-sun-400 hover:bg-sun-500 text-farm-900 font-black text-xs sm:text-sm shadow transition flex items-center gap-1.5">
+              <i class="fa-solid fa-eye-slash"></i>
+              <span>Hide Labels / 隱藏答案</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 flex-1 min-h-0">
+          <!-- Organic Panel -->
+          <div class="bg-farm-50/95 backdrop-blur rounded-3xl p-4 shadow-xl border-2 border-farm-300 flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-lg sm:text-2xl font-black text-farm-800 flex items-center gap-2">
+                <span class="w-8 h-8 rounded-full bg-farm-600 text-white flex items-center justify-center text-sm"><i class="fa-solid fa-leaf"></i></span>
+                Organic / 有機產品
+              </h3>
+              <span class="px-3 py-1 rounded-full bg-farm-200 text-farm-900 font-black text-xs">10 items</span>
+            </div>
+            <div id="organicBoardGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 flex-1"></div>
+          </div>
+
+          <!-- Non-Organic Panel -->
+          <div class="bg-sun-50/95 backdrop-blur rounded-3xl p-4 shadow-xl border-2 border-sun-300 flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-lg sm:text-2xl font-black text-amber-900 flex items-center gap-2">
+                <span class="w-8 h-8 rounded-full bg-sun-500 text-white flex items-center justify-center text-sm"><i class="fa-solid fa-box"></i></span>
+                Non-Organic / 非有機產品
+              </h3>
+              <span class="px-3 py-1 rounded-full bg-sun-200 text-amber-900 font-black text-xs">10 items</span>
+            </div>
+            <div id="nonOrganicBoardGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 flex-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 19: EARTH IN POOR CONDITION -->
+    <section id="slide-19" class="slide absolute inset-0 w-full h-full flex-col items-center justify-center p-4 sm:p-8">
+      <div class="max-w-5xl w-full h-full bg-white/95 backdrop-blur rounded-3xl p-6 sm:p-8 shadow-2xl border-4 border-rose-200 flex flex-col items-center justify-center">
+        <span class="px-4 py-1 rounded-full bg-rose-100 text-rose-700 font-black text-xs sm:text-sm uppercase mb-2">Protect Our Planet • 愛護我們的地球</span>
+        <h2 class="text-2xl sm:text-4xl md:text-5xl font-black text-gray-900 text-center leading-tight">
+          Why do you need to buy organic products?
+        </h2>
+        <p class="text-xl sm:text-3xl font-black text-rose-700 text-center mt-1 mb-5">
+          為什麼我們要買有機產品呢？
+        </p>
+        <div class="relative w-full max-w-3xl flex-1 max-h-[56vh] rounded-2xl overflow-hidden shadow-lg border-2 border-rose-200 bg-rose-50/40 img-slot-wrapper">
+          <img data-base="earth_damaged" data-label="Earth Condition / 生病的地球" alt="Earth in poor condition" class="w-full h-full object-contain" />
+          <button type="button" data-upload="earth_damaged" class="upload-badge absolute top-3 right-3 bg-white/95 text-gray-900 px-3 py-1.5 rounded-full text-xs font-extrabold shadow flex items-center gap-1.5">
+            <i class="fa-solid fa-camera"></i> Upload earth_damaged
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 20: FINAL CLOSING SLIDE -->
+    <section id="slide-20" class="slide absolute inset-0 w-full h-full flex-col items-center justify-center p-6 sm:p-10 text-center">
+      <div class="max-w-4xl w-full bg-gradient-to-br from-farm-800/95 via-farm-700/95 to-emerald-900/95 backdrop-blur rounded-3xl p-8 sm:p-12 shadow-2xl border-4 border-white/40 flex flex-col items-center">
+        <div class="relative w-52 h-52 sm:w-60 sm:h-60 rounded-3xl bg-white p-4 shadow-2xl mb-7 flex items-center justify-center img-slot-wrapper">
+          <img data-base="organic_logo" data-label="Organic Logo / 有機標章" alt="Organic Logo" class="w-full h-full object-contain rounded-2xl" />
+          <button type="button" data-upload="organic_logo" class="upload-badge absolute -top-3 -right-3 bg-sun-400 hover:bg-sun-500 text-farm-900 px-3 py-1.5 rounded-full text-xs font-black shadow-lg flex items-center gap-1">
+            <i class="fa-solid fa-camera"></i> Upload
+          </button>
+        </div>
+        <h2 class="text-2xl sm:text-4xl md:text-5xl font-black text-white leading-tight drop-shadow">
+          Support organic products to help the Earth.
+        </h2>
+        <p class="text-2xl sm:text-4xl font-black text-sun-200 mt-2 mb-6 drop-shadow">
+          支持有機產品，一起愛護地球！
+        </p>
+        <div class="w-24 h-1.5 bg-sun-400 rounded-full mb-7"></div>
+        <button type="button" data-goto="1" class="px-8 py-4 rounded-2xl bg-sun-400 hover:bg-sun-500 text-farm-900 font-black text-lg shadow-xl hover:scale-105 transition flex items-center gap-3">
+          <i class="fa-solid fa-rotate-right"></i>
+          <span>Restart Presentation / 重新開始</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== SLIDES DRAWER ==================== -->
+  <div id="slideMenuDrawer" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs">
+    <div class="w-80 max-w-[85vw] h-full bg-white shadow-2xl flex flex-col">
+      <div class="bg-farm-700 text-white px-5 py-4 flex items-center justify-between shrink-0">
+        <h3 class="font-black text-lg"><i class="fa-solid fa-layer-group mr-2 text-sun-400"></i>Slides / 投影片目錄</h3>
+        <button type="button" id="btnCloseMenu" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="slideMenuList" class="p-3 overflow-y-auto flex-1 space-y-1"></div>
+    </div>
+  </div>
+
+  <!-- ==================== FARM QUESTION & VIDEO MODAL ==================== -->
+  <div id="farmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full shadow-2xl border-4 border-farm-300 overflow-hidden">
+      <div class="bg-farm-600 text-white px-6 py-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <span id="farmModalIcon" class="text-2xl"></span>
+          <h3 id="farmModalTitle" class="text-lg sm:text-2xl font-black">Question / 提問</h3>
+        </div>
+        <button type="button" id="btnCloseFarmModal" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div id="farmModalBody" class="p-5 sm:p-7 text-center max-h-[82vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MEDIA MANAGER MODAL ==================== -->
+  <div id="mediaManagerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-3 sm:p-6">
+    <div class="bg-white rounded-3xl max-w-5xl w-full max-h-[90vh] shadow-2xl border-4 border-sun-300 flex flex-col overflow-hidden">
+      <div class="bg-farm-800 text-white px-6 py-4 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-lg sm:text-2xl font-black"><i class="fa-solid fa-photo-film mr-2 text-sun-400"></i>Media Manager / 媒體管理中心</h3>
+          <p class="text-xs text-farm-200 font-bold">Upload images directly or update YouTube links / 直接上傳圖片或修改 YouTube 影片連結</p>
+        </div>
+        <button type="button" id="btnCloseMediaModal" class="w-9 h-9 rounded-full bg-white/20 hover:bg-rose-500 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-6 overflow-y-auto flex-1 space-y-6">
+        <!-- YouTube Links -->
+        <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-4">
+          <h4 class="font-black text-rose-800 mb-3 flex items-center gap-2">
+            <i class="fa-brands fa-youtube text-rose-600 text-xl"></i> YouTube Videos / 教學影片連結
+          </h4>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-extrabold text-gray-700 mb-1">Duck Eating Snails / 鴨子吃福壽螺</label>
+              <div class="flex gap-2">
+                <input id="mmYoutubeDuck" type="text" class="flex-1 px-3 py-2 rounded-xl border border-rose-300 text-sm font-bold bg-white" />
+                <button type="button" id="btnSaveYtDuck" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-xs">Save</button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold text-gray-700 mb-1">Drone &amp; Smartphone / 無人機與手機</label>
+              <div class="flex gap-2">
+                <input id="mmYoutubeDrone" type="text" class="flex-1 px-3 py-2 rounded-xl border border-rose-300 text-sm font-bold bg-white" />
+                <button type="button" id="btnSaveYtDrone" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-xs">Save</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Images Grid -->
+        <div>
+          <h4 class="font-black text-farm-900 mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-images text-farm-600"></i> All Presentation Images / 所有投影片圖片
+          </h4>
+          <div id="mediaManagerGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PRODUCT INSPECTOR ZOOM LIGHTBOX (SLIDE 18) ==================== -->
+  <div id="zoomModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-6">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] shadow-2xl border-4 border-farm-300 flex flex-col overflow-hidden">
+      <div class="bg-farm-800 text-white px-4 sm:px-6 py-3 flex items-center justify-between gap-3 shrink-0">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3 min-w-0">
+          <span id="zoomCategoryPill" class="px-3 py-1 rounded-full text-xs sm:text-sm font-black whitespace-nowrap"></span>
+          <div class="min-w-0">
+            <h3 id="zoomTitleZh" class="text-base sm:text-xl font-black leading-tight truncate"></h3>
+            <p id="zoomTitleEn" class="text-xs sm:text-sm font-bold text-farm-200 leading-tight truncate"></p>
+          </div>
+        </div>
+        <button type="button" id="btnCloseZoomTop" title="Close / 關閉" class="w-10 h-10 rounded-full bg-white/15 hover:bg-rose-500 text-white flex items-center justify-center transition shrink-0">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+
+      <div class="relative flex-1 bg-gray-100 p-3 sm:p-5 flex items-center justify-center min-h-[300px] sm:min-h-[420px]">
+        <button type="button" id="btnZoomPrev" title="Previous Product / 上一個" class="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/95 hover:bg-sun-400 text-farm-900 shadow-lg border-2 border-farm-200 flex items-center justify-center text-lg sm:text-xl transition">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+
+        <div id="zoomStage" class="zoom-stage relative w-full h-[54vh] sm:h-[58vh] bg-white rounded-2xl border-2 border-gray-200 shadow-inner flex items-center justify-center select-none">
+          <img id="zoomImg" src="" alt="" draggable="false" class="max-w-full max-h-full object-contain pointer-events-none select-none" />
+          <div class="absolute bottom-3 left-1/2 -translate-x-1/2 bg-black/60 text-white text-[11px] sm:text-xs font-bold px-3 py-1 rounded-full pointer-events-none whitespace-nowrap">
+            <i class="fa-solid fa-hand-pointer mr-1 text-sun-400"></i>
+            Click to zoom • Drag to pan / 點擊放大 • 拖曳移動觀察標章
+          </div>
+        </div>
+
+        <button type="button" id="btnZoomNext" title="Next Product / 下一個" class="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/95 hover:bg-sun-400 text-farm-900 shadow-lg border-2 border-farm-200 flex items-center justify-center text-lg sm:text-xl transition">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+
+      <div class="bg-farm-50 border-t border-farm-200 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <span id="zoomCounter" class="text-xs sm:text-sm font-black text-farm-800 bg-white px-3 py-1.5 rounded-xl border border-farm-200">1 / 20</span>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btnZoomOut" title="Zoom Out / 縮小" class="w-10 h-10 rounded-xl bg-white hover:bg-farm-100 text-farm-900 border border-farm-200 font-black text-lg transition flex items-center justify-center">
+            <i class="fa-solid fa-minus"></i>
+          </button>
+          <span id="zoomPercentBadge" class="min-w-[68px] text-center font-black text-sm sm:text-base text-farm-900 bg-white px-3 py-1.5 rounded-xl border border-farm-200">100%</span>
+          <button type="button" id="btnZoomIn" title="Zoom In / 放大" class="w-10 h-10 rounded-xl bg-white hover:bg-farm-100 text-farm-900 border border-farm-200 font-black text-lg transition flex items-center justify-center">
+            <i class="fa-solid fa-plus"></i>
+          </button>
+          <button type="button" id="btnZoomReset" class="px-3.5 py-2 rounded-xl bg-sun-400 hover:bg-sun-500 text-farm-900 font-black text-xs sm:text-sm transition">
+            Reset / 100%
+          </button>
+        </div>
+        <button type="button" id="btnCloseZoomBottom" class="px-5 py-2 rounded-xl bg-farm-600 hover:bg-farm-700 text-white font-black text-xs sm:text-sm shadow transition">
+          Close / 關閉
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-farm-900 text-white px-5 py-3 rounded-2xl shadow-xl font-bold text-sm items-center gap-2">
+    <i class="fa-solid fa-circle-check text-sun-400"></i>
+    <span id="toastMsg">Saved!</span>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =======================================================================
+      // 1. DATA DEFINITIONS
+      // =======================================================================
+      const TOTAL_SLIDES = 20;
+
+      const SLIDE_TITLES = [
+        'Cover / 封面',
+        'Interactive Farm / 探索農場',
+        'Taiwan Drones Intro / 無人機介紹',
+        '1. Tools & Tech / 工具與科技',
+        '2. Support / 資源與互助',
+        '3. Weather / 氣候與天氣',
+        'Grandma & Grandson / 阿嬤與孫子',
+        'Vote 1: Soy Milk / 豆漿',
+        'Vote 2: Sweet Snacks / 甜味點心',
+        'Vote 3: Corn & Rice Puffs / 米菓與零食',
+        'Vote 4: Rice Crackers / 米餅與仙貝',
+        'Vote 5: Crunchy Savory / 香脆鹹點心',
+        'Vote 6: Potato & Rice Chips / 洋芋片與米片',
+        'Vote 7: Fruit & Veg Juice / 蔬果汁',
+        'Vote 8: Character Snacks / 造型零食',
+        'Vote 9: Fruit & Candy / 果乾與糖果',
+        'Vote 10: Seaweed Snacks / 海苔點心',
+        'Classification Board / 有機分類看板',
+        'Why Buy Organic? / 保護地球',
+        'Support Organic / 支持有機產品'
+      ];
+
+      const DEFAULT_YOUTUBE = {
+        duck: 'https://youtu.be/f6gve54uHRs?si=u1tnoLZBzBgWgW_D',
+        drone: 'https://youtu.be/GOi3C55GM5c?si=-dP6qComnRV_Ij6z'
+      };
+
+      const FARM_ITEMS = [
+        { id: 'riceplant', base: 'riceplant', labelEn: 'Rice Plant', labelZh: '水稻', emoji: '🌾', x: 20, y: 66, w: 120 },
+        { id: 'snail', base: 'snail', labelEn: 'Snail', labelZh: '福壽螺', emoji: '🐌', x: 34, y: 74, w: 100 },
+        { id: 'bug', base: 'bug', labelEn: 'Bug', labelZh: '害蟲', emoji: '🐛', x: 48, y: 68, w: 100 },
+        { id: 'duck', base: 'duck', labelEn: 'Duck', labelZh: '鴨子', emoji: '🦆', x: 64, y: 72, w: 120 },
+        { id: 'drone', base: 'drone', labelEn: 'Drone', labelZh: '農用無人機', emoji: '🚁', x: 32, y: 24, w: 135 },
+        { id: 'phone', base: 'phone', labelEn: 'Smartphone', labelZh: '智慧型手機', emoji: '📱', x: 52, y: 26, w: 105 },
+        { id: 'watermelon', base: 'watermelon', labelEn: 'Watermelon', labelZh: '西瓜', emoji: '🍉', x: 78, y: 74, w: 115 },
+        { id: 'grandma', base: 'grandma', labelEn: 'Grandma', labelZh: '阿嬤', emoji: '👵', x: 72, y: 44, w: 125 },
+        { id: 'grandson', base: 'grandson', labelEn: 'Grandson', labelZh: '孫子', emoji: '👦', x: 85, y: 46, w: 120 }
+      ];
+
+      const PRODUCT_PAIRS = [
+        {
+          slide: 8, categoryEn: '1. Soy Milk', categoryZh: '豆漿', flip: false,
+          organic: { base: 'prod_01_organic', zh: '有機豆漿', en: 'Organic Soy Milk' },
+          regular: { base: 'prod_01_regular', zh: '統一陽光豆漿', en: 'Uni-President Soy Milk' }
+        },
+        {
+          slide: 9, categoryEn: '2. Sweet Snacks', categoryZh: '甜味點心', flip: true,
+          organic: { base: 'prod_02_organic', zh: '有機黑芝麻/可可米菓', en: 'Organic Sesame / Cocoa Rice Crackers' },
+          regular: { base: 'prod_02_regular', zh: '義美小泡芙', en: 'I-Mei Cream Puffs' }
+        },
+        {
+          slide: 10, categoryEn: '3. Corn & Rice Puffs', categoryZh: '米菓與零食', flip: false,
+          organic: { base: 'prod_03_organic', zh: '有機糙米圈', en: 'Organic Brown Rice Rings' },
+          regular: { base: 'prod_03_regular', zh: '乖乖', en: 'Kuai Kuai' }
+        },
+        {
+          slide: 11, categoryEn: '4. Rice Crackers', categoryZh: '米餅與仙貝', flip: true,
+          organic: { base: 'prod_04_organic', zh: '寶寶的秘密有機米菓', en: "Baby's Secret Organic Rice Crackers" },
+          regular: { base: 'prod_04_regular', zh: '旺旺仙貝', en: 'Want Want Senbei' }
+        },
+        {
+          slide: 12, categoryEn: '5. Crunchy Savory Snacks', categoryZh: '香脆鹹點心', flip: false,
+          organic: { base: 'prod_05_organic', zh: '里仁玉米爆爆', en: 'Leezen Corn Pops' },
+          regular: { base: 'prod_05_regular', zh: '可樂果', en: 'Cadina Pea Crackers' }
+        },
+        {
+          slide: 13, categoryEn: '6. Potato / Rice Chips', categoryZh: '洋芋片與米片', flip: true,
+          organic: { base: 'prod_06_organic', zh: '里仁米的洋芋片', en: 'Leezen Rice Chips' },
+          regular: { base: 'prod_06_regular', zh: '樂事洋芋片', en: "Lay's Potato Chips" }
+        },
+        {
+          slide: 14, categoryEn: '7. Fruit & Vegetable Juice', categoryZh: '蔬果汁', flip: false,
+          organic: { base: 'prod_07_organic', zh: '里仁有機胡蘿蔔綜合果汁', en: 'Leezen Organic Carrot Juice' },
+          regular: { base: 'prod_07_regular', zh: '波蜜果菜汁', en: 'Bomy Fruit & Veg Juice' }
+        },
+        {
+          slide: 15, categoryEn: '8. Character Snacks', categoryZh: '造型與人氣零食', flip: true,
+          organic: { base: 'prod_08_organic', zh: '寶可夢有機米餅', en: 'Pokémon Organic Rice Crackers' },
+          regular: { base: 'prod_08_regular', zh: '統一科學麵', en: 'Uni-President Science Noodles' }
+        },
+        {
+          slide: 16, categoryEn: '9. Chewy Fruit & Candy Treats', categoryZh: '果乾與糖果', flip: false,
+          organic: { base: 'prod_09_organic', zh: '原禮無加糖果乾', en: 'Unsweetened Dried Fruit' },
+          regular: { base: 'prod_09_regular', zh: '森永牛奶糖', en: 'Morinaga Milk Caramel' }
+        },
+        {
+          slide: 17, categoryEn: '10. Seaweed Snacks', categoryZh: '海苔點心', flip: true,
+          organic: { base: 'prod_10_organic', zh: '有機兒童無調味海苔', en: 'Organic Unseasoned Kids Seaweed' },
+          regular: { base: 'prod_10_regular', zh: '傳統調味海苔', en: 'Traditional Seasoned Seaweed' }
+        }
+      ];
+
+      const ALL_MEDIA_LIST = [
+        { base: 'coverfarm', label: 'Cover / 封面' },
+        { base: 'bgfarm', label: 'Farm BG / 農場背景' },
+        { base: 'farm', label: 'Farm Scene / 農場主圖' },
+        { base: 'supermarket', label: 'Supermarket BG / 超市背景' },
+        ...FARM_ITEMS.map(i => ({ base: i.base, label: i.labelEn + ' / ' + i.labelZh })),
+        { base: 'taiwan_drone', label: 'Taiwan Drone / 台灣無人機' },
+        { base: 'philippines_carabao', label: 'PH Carabao / 菲律賓水牛' },
+        { base: 'taiwan_support', label: 'Taiwan Support / 台灣農會' },
+        { base: 'philippines_support', label: 'PH Support / 菲律賓小農' },
+        { base: 'taiwan_weather', label: 'Taiwan Weather / 台灣溫室' },
+        { base: 'philippines_weather', label: 'PH Weather / 菲律賓氣候' },
+        ...PRODUCT_PAIRS.flatMap(p => [
+          { base: p.organic.base, label: p.organic.zh },
+          { base: p.regular.base, label: p.regular.zh }
+        ]),
+        { base: 'earth_damaged', label: 'Earth Condition / 生病的地球' },
+        { base: 'organic_logo', label: 'Organic Logo / 有機標章' }
+      ];
+
+      // =======================================================================
+      // 2. APPLICATION STATE
+      // =======================================================================
+      let currentSlide = 1;
+      const uploadedImages = {}; // baseName -> objectURL
+      let activeUploadBase = null;
+
+      const placedFarmItems = new Set();
+      let selectedFarmItemId = null;
+      const farmState = {};
+      FARM_ITEMS.forEach(item => {
+        farmState[item.id] = { x: item.x, y: item.y, w: item.w };
+      });
+
+      const votesState = {};
+      PRODUCT_PAIRS.forEach(p => {
+        votesState[p.slide] = { left: 0, right: 0 };
+      });
+
+      let boardLabelsVisible = true;
+      let zoomModalOpen = false;
+      let currentZoomIdx = 0;
+      let zoomScale = 1;
+      let panX = 0;
+      let panY = 0;
+
+      // Modal step state
+      let modalSteps = [];
+      let modalStepPhotos = [];
+      let modalStepIcon = '';
+      let modalStepTitle = '';
+      let currentModalStep = 0;
+
+      // =======================================================================
+      // 3. OFFLINE-SAFE IMAGE PROBING & UPLOAD
+      // =======================================================================
+      function getExtensions(baseName) {
+        return baseName === 'coverfarm'
+          ? ['.gif', '.jpg', '.jpeg', '.png', '.webp']
+          : ['.jpg', '.jpeg', '.png', '.webp'];
+      }
+
+      function makePlaceholderSvg(baseName, label) {
+        const hint = baseName === 'coverfarm'
+          ? 'coverfarm.gif / .jpg / .jpeg'
+          : baseName + '.jpg / .jpeg';
+        const svg =
+          '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">' +
+          '<rect width="600" height="400" fill="#eef7f0"/>' +
+          '<rect x="20" y="20" width="560" height="360" rx="24" fill="none" stroke="#86c597" stroke-width="4" stroke-dasharray="12 8"/>' +
+          '<text x="300" y="185" font-family="Nunito, Noto Sans TC, sans-serif" font-size="24" font-weight="800" fill="#1b5831" text-anchor="middle">' + escapeXml(label || baseName) + '</text>' +
+          '<text x="300" y="225" font-family="Nunito, Noto Sans TC, sans-serif" font-size="16" font-weight="700" fill="#52796f" text-anchor="middle">' + escapeXml(hint) + '</text>' +
+          '</svg>';
+        return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+      }
+
+      function escapeXml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function bindImageElement(imgEl, baseName, label) {
+        imgEl.dataset.base = baseName;
+        imgEl.dataset.label = label || baseName;
+
+        if (uploadedImages[baseName]) {
+          imgEl.onerror = null;
+          imgEl.src = uploadedImages[baseName];
+          return;
+        }
+
+        const exts = getExtensions(baseName);
+        let idx = 0;
+
+        imgEl.onerror = function () {
+          idx += 1;
+          if (idx < exts.length) {
+            imgEl.src = baseName + exts[idx];
+          } else {
+            imgEl.onerror = null;
+            imgEl.src = makePlaceholderSvg(baseName, label || baseName);
+          }
+        };
+        imgEl.src = baseName + exts[0];
+      }
+
+      function initAllStaticImages() {
+        document.querySelectorAll('img[data-base]').forEach(img => {
+          bindImageElement(img, img.dataset.base, img.dataset.label || img.dataset.base);
+        });
+      }
+
+      function probeBackground(baseName, elementId) {
+        const el = document.getElementById(elementId);
+        if (!el) return;
+        if (uploadedImages[baseName]) {
+          el.style.backgroundImage = 'url("' + uploadedImages[baseName] + '")';
+          return;
+        }
+        const exts = getExtensions(baseName);
+        let idx = 0;
+        function tryNext() {
+          if (idx >= exts.length) return;
+          const url = baseName + exts[idx++];
+          const probe = new Image();
+          probe.onload = function () {
+            if (!uploadedImages[baseName]) {
+              el.style.backgroundImage = 'url("' + url + '")';
+            }
+          };
+          probe.onerror = tryNext;
+          probe.src = url;
+        }
+        tryNext();
+      }
+
+      function triggerUpload(baseName) {
+        activeUploadBase = baseName;
+        const input = document.getElementById('globalFileInput');
+        input.value = '';
+        input.click();
+      }
+
+      document.getElementById('globalFileInput').addEventListener('change', function (e) {
+        const file = e.target.files[0];
+        if (!file || !activeUploadBase) return;
+        const objectUrl = URL.createObjectURL(file);
+        uploadedImages[activeUploadBase] = objectUrl;
+
+        if (activeUploadBase === 'bgfarm') {
+          document.getElementById('bgFarmStatic').style.backgroundImage = 'url("' + objectUrl + '")';
+        }
+        if (activeUploadBase === 'supermarket') {
+          document.getElementById('bgSupermarket').style.backgroundImage = 'url("' + objectUrl + '")';
+        }
+
+        document.querySelectorAll('img[data-base="' + activeUploadBase + '"]').forEach(img => {
+          img.onerror = null;
+          img.src = objectUrl;
+        });
+
+        renderFarmOverlay();
+        showToast('Updated ' + activeUploadBase + ' / 圖片已更新');
+      });
+
+      // =======================================================================
+      // 4. YOUTUBE HELPERS
+      // =======================================================================
+      function getYoutubeLink(key) {
+        try {
+          return localStorage.getItem('tfp_yt_v3_' + key) || DEFAULT_YOUTUBE[key] || '';
+        } catch (err) {
+          return DEFAULT_YOUTUBE[key] || '';
+        }
+      }
+
+      function saveYoutubeLink(key, url) {
+        try {
+          localStorage.setItem('tfp_yt_v3_' + key, url.trim());
+        } catch (err) {}
+        showToast('YouTube link saved! / 影片連結已儲存');
+      }
+
+      function extractYoutubeId(url) {
+        if (!url) return null;
+        const match = url.match(/^.*(youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|shorts\/)([^#&?]*).*/);
+        return (match && match[2].length === 11) ? match[2] : null;
+      }
+
+      // =======================================================================
+      // 5. NAVIGATION & BACKGROUNDS
+      // =======================================================================
+      function goToSlide(num) {
+        if (num < 1 || num > TOTAL_SLIDES) return;
+        currentSlide = num;
+
+        document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+        const target = document.getElementById('slide-' + num);
+        if (target) target.classList.add('active');
+
+        // Hide top nav on Slide 1
+        const topNav = document.getElementById('topNavBar');
+        if (num === 1) {
+          topNav.classList.add('hidden');
+          topNav.classList.remove('flex');
+        } else {
+          topNav.classList.remove('hidden');
+          topNav.classList.add('flex');
+        }
+
+        // Toggle dynamic backgrounds
+        document.getElementById('bgFarmStatic').classList.toggle('active', num === 2);
+        document.getElementById('bgAnimatedFarm').classList.toggle('active', num >= 3 && num <= 7);
+        document.getElementById('bgSupermarket').classList.toggle('active', num >= 8 && num <= 20);
+
+        // Update nav indicators
+        document.getElementById('slideCounterBadge').textContent = num + ' / ' + TOTAL_SLIDES;
+        document.getElementById('slideTitleHeader').textContent = SLIDE_TITLES[num - 1] || '';
+        document.getElementById('progressBar').style.width = ((num / TOTAL_SLIDES) * 100) + '%';
+        document.getElementById('btnPrev').disabled = (num === 1);
+        document.getElementById('btnNext').disabled = (num === TOTAL_SLIDES);
+
+        // Highlight active item in slide drawer
+        document.querySelectorAll('.menu-slide-btn').forEach((btn, idx) => {
+          const isCurrent = (idx + 1 === num);
+          btn.classList.toggle('bg-farm-600', isCurrent);
+          btn.classList.toggle('text-white', isCurrent);
+          btn.classList.toggle('hover:bg-farm-50', !isCurrent);
+          btn.classList.toggle('text-gray-800', !isCurrent);
+        });
+      }
+
+      function buildSlideMenu() {
+        const list = document.getElementById('slideMenuList');
+        list.innerHTML = '';
+        SLIDE_TITLES.forEach((title, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'menu-slide-btn w-full text-left px-3 py-2 rounded-xl font-bold text-sm flex items-center gap-3 transition';
+          btn.innerHTML = '<span class="w-6 h-6 rounded-lg bg-black/10 flex items-center justify-center text-xs font-black shrink-0">' + (idx + 1) + '</span><span class="truncate">' + escapeXml(title) + '</span>';
+          btn.addEventListener('click', () => {
+            goToSlide(idx + 1);
+            document.getElementById('slideMenuDrawer').classList.add('hidden');
+          });
+          list.appendChild(btn);
+        });
+      }
+
+      // =======================================================================
+      // 6. SLIDE 2: FARM DOCK & DRAGGABLE + RESIZABLE ITEMS
+      // =======================================================================
+      function buildFarmDock() {
+        const dock = document.getElementById('farmDock');
+        dock.innerHTML = '';
+        FARM_ITEMS.forEach(item => {
+          const wrap = document.createElement('div');
+          wrap.className = 'relative group flex flex-col items-center';
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.id = 'dock-btn-' + item.id;
+          btn.className = 'w-full flex flex-col items-center p-1 sm:p-1.5 rounded-xl bg-farm-50 hover:bg-sun-100 border-2 border-transparent hover:border-sun-400 transition';
+          btn.innerHTML =
+            '<div class="w-9 h-9 sm:w-12 sm:h-12 rounded-lg overflow-hidden bg-white flex items-center justify-center shadow-xs mb-0.5">' +
+              '<img data-base="' + item.base + '" data-label="' + item.emoji + '" alt="' + item.labelEn + '" class="w-full h-full object-contain" />' +
+            '</div>' +
+            '<span class="text-[9px] sm:text-[11px] font-black text-farm-900 leading-tight truncate max-w-full">' + item.labelEn + '</span>' +
+            '<span class="text-[9px] sm:text-[11px] font-bold text-farm-700 leading-tight truncate max-w-full">' + item.labelZh + '</span>';
+          btn.addEventListener('click', () => handleFarmDockClick(item.id));
+
+          const upBtn = document.createElement('button');
+          upBtn.type = 'button';
+          upBtn.title = 'Upload ' + item.base;
+          upBtn.className = 'opacity-0 group-hover:opacity-100 absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-farm-600 text-white text-[10px] flex items-center justify-center shadow transition';
+          upBtn.innerHTML = '<i class="fa-solid fa-camera"></i>';
+          upBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            triggerUpload(item.base);
+          });
+
+          wrap.appendChild(btn);
+          wrap.appendChild(upBtn);
+          dock.appendChild(wrap);
+          bindImageElement(btn.querySelector('img'), item.base, item.emoji);
+        });
+      }
+
+      function handleFarmDockClick(id) {
+        if (!placedFarmItems.has(id)) {
+          placedFarmItems.add(id);
+          selectedFarmItemId = id;
+          renderFarmOverlay();
+        }
+        openItemTeachingModal(id);
+      }
+
+      function renderFarmOverlay() {
+        const layer = document.getElementById('farmOverlayLayer');
+        layer.innerHTML = '';
+
+        FARM_ITEMS.forEach(item => {
+          const dockBtn = document.getElementById('dock-btn-' + item.id);
+          if (placedFarmItems.has(item.id)) {
+            if (dockBtn) dockBtn.classList.add('border-farm-500', 'bg-farm-100');
+            const st = farmState[item.id];
+            const el = document.createElement('div');
+            el.className = 'draggable-farm-item absolute pointer-events-auto farm-item-pop' + (selectedFarmItemId === item.id ? ' selected' : '');
+            el.style.left = st.x + '%';
+            el.style.top = st.y + '%';
+            el.style.width = st.w + 'px';
+            el.style.transform = 'translate(-50%, -50%)';
+            el.dataset.itemId = item.id;
+
+            el.innerHTML =
+              '<div class="relative bg-white/92 backdrop-blur-xs p-1.5 rounded-2xl shadow-xl border-2 ' + (selectedFarmItemId === item.id ? 'border-sun-400' : 'border-white') + ' hover:border-sun-400 transition">' +
+                '<div class="item-controls absolute -top-9 left-1/2 -translate-x-1/2 flex items-center gap-1 bg-farm-900/90 text-white px-1.5 py-1 rounded-full shadow-lg z-30 whitespace-nowrap">' +
+                  '<button type="button" data-action="smaller" title="Smaller / 縮小" class="w-6 h-6 rounded-full hover:bg-white/20 flex items-center justify-center text-xs font-black"><i class="fa-solid fa-minus"></i></button>' +
+                  '<button type="button" data-action="bigger" title="Bigger / 放大" class="w-6 h-6 rounded-full hover:bg-white/20 flex items-center justify-center text-xs font-black"><i class="fa-solid fa-plus"></i></button>' +
+                  '<button type="button" data-action="question" title="Question / 提問" class="w-6 h-6 rounded-full bg-sun-400 text-farm-900 hover:bg-sun-300 flex items-center justify-center text-xs font-black"><i class="fa-solid fa-question"></i></button>' +
+                  '<button type="button" data-action="remove" title="Remove / 移除" class="w-6 h-6 rounded-full bg-rose-500 hover:bg-rose-600 flex items-center justify-center text-xs font-black"><i class="fa-solid fa-xmark"></i></button>' +
+                '</div>' +
+                '<img data-base="' + item.base + '" data-label="' + item.emoji + '" alt="' + item.labelEn + '" draggable="false" class="w-full h-auto object-contain rounded-xl pointer-events-none" />' +
+                '<span class="absolute -bottom-2.5 left-1/2 -translate-x-1/2 bg-farm-700 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full whitespace-nowrap shadow pointer-events-none">' + item.labelEn + ' ' + item.labelZh + '</span>' +
+                '<div data-resize="true" title="Drag to resize / 拖曳調整大小" class="resize-handle absolute -bottom-2 -right-2 w-6 h-6 rounded-full bg-sun-400 hover:bg-sun-500 text-farm-900 border-2 border-white shadow-md flex items-center justify-center z-20">' +
+                  '<i class="fa-solid fa-up-right-and-down-left-from-center text-[10px] rotate-90"></i>' +
+                '</div>' +
+              '</div>';
+
+            bindImageElement(el.querySelector('img'), item.base, item.emoji);
+            attachDraggableAndResizable(el, item.id);
+            layer.appendChild(el);
+          } else {
+            if (dockBtn) dockBtn.classList.remove('border-farm-500', 'bg-farm-100');
+          }
+        });
+      }
+
+      function attachDraggableAndResizable(el, itemId) {
+        let mode = null;
+        let startX = 0, startY = 0;
+        let startPctX = 0, startPctY = 0, startW = 120;
+        let hasMoved = false;
+
+        el.querySelectorAll('button[data-action]').forEach(btn => {
+          btn.addEventListener('pointerdown', (e) => e.stopPropagation());
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const action = btn.dataset.action;
+            if (action === 'bigger') {
+              farmState[itemId].w = Math.min(340, farmState[itemId].w + 24);
+              el.style.width = farmState[itemId].w + 'px';
+            } else if (action === 'smaller') {
+              farmState[itemId].w = Math.max(64, farmState[itemId].w - 24);
+              el.style.width = farmState[itemId].w + 'px';
+            } else if (action === 'question') {
+              openItemTeachingModal(itemId);
+            } else if (action === 'remove') {
+              placedFarmItems.delete(itemId);
+              if (selectedFarmItemId === itemId) selectedFarmItemId = null;
+              renderFarmOverlay();
+            }
+          });
+        });
+
+        el.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('button[data-action]')) return;
+          e.stopPropagation();
+
+          selectedFarmItemId = itemId;
+          document.querySelectorAll('.draggable-farm-item').forEach(node => {
+            node.classList.toggle('selected', node.dataset.itemId === itemId);
+          });
+
+          mode = e.target.closest('[data-resize="true"]') ? 'resize' : 'drag';
+          hasMoved = false;
+          startX = e.clientX;
+          startY = e.clientY;
+          startPctX = farmState[itemId].x;
+          startPctY = farmState[itemId].y;
+          startW = farmState[itemId].w;
+
+          el.setPointerCapture(e.pointerId);
+          el.classList.add('dragging');
+        });
+
+        el.addEventListener('pointermove', (e) => {
+          if (!mode) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          if (Math.hypot(dx, dy) > 6) hasMoved = true;
+          if (!hasMoved) return;
+
+          if (mode === 'drag') {
+            const rect = document.getElementById('farmStageContainer').getBoundingClientRect();
+            const nx = Math.max(5, Math.min(95, startPctX + (dx / rect.width) * 100));
+            const ny = Math.max(8, Math.min(92, startPctY + (dy / rect.height) * 100));
+            farmState[itemId].x = nx;
+            farmState[itemId].y = ny;
+            el.style.left = nx + '%';
+            el.style.top = ny + '%';
+          } else if (mode === 'resize') {
+            const delta = Math.max(dx, dy);
+            const nw = Math.max(64, Math.min(340, startW + delta * 1.4));
+            farmState[itemId].w = nw;
+            el.style.width = nw + 'px';
+          }
+        });
+
+        el.addEventListener('pointerup', (e) => {
+          if (!mode) return;
+          const prevMode = mode;
+          mode = null;
+          el.releasePointerCapture(e.pointerId);
+          el.classList.remove('dragging');
+          if (!hasMoved && prevMode === 'drag') {
+            openItemTeachingModal(itemId);
+          }
+        });
+
+        el.addEventListener('pointercancel', () => {
+          mode = null;
+          el.classList.remove('dragging');
+        });
+      }
+
+      function resetFarmItems() {
+        placedFarmItems.clear();
+        selectedFarmItemId = null;
+        FARM_ITEMS.forEach(item => {
+          farmState[item.id] = { x: item.x, y: item.y, w: item.w };
+        });
+        renderFarmOverlay();
+        showToast('Farm reset! / 農場已重置');
+      }
+
+      // =======================================================================
+      // 7. FARM QUESTION & VIDEO MODALS (ALL SHOW PHOTOS)
+      // =======================================================================
+      function buildModalPhotos(photos) {
+        const grid = document.createElement('div');
+        grid.className = 'grid ' + (photos.length > 1 ? 'grid-cols-2 max-w-lg' : 'grid-cols-1 max-w-sm') + ' gap-3 mx-auto mb-5';
+        photos.forEach(p => {
+          const box = document.createElement('div');
+          box.className = 'rounded-2xl overflow-hidden bg-farm-50 border-2 border-farm-200 shadow-sm h-40 sm:h-48 flex items-center justify-center p-2';
+          const img = document.createElement('img');
+          img.className = 'w-full h-full object-contain rounded-xl';
+          img.alt = p.label;
+          bindImageElement(img, p.base, p.label);
+          box.appendChild(img);
+          grid.appendChild(box);
+        });
+        return grid;
+      }
+
+      function showFarmModal(icon, title, contentNode) {
+        document.getElementById('farmModalIcon').textContent = icon;
+        document.getElementById('farmModalTitle').textContent = title;
+        const body = document.getElementById('farmModalBody');
+        body.innerHTML = '';
+        body.appendChild(contentNode);
+        const modal = document.getElementById('farmModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeFarmModal() {
+        const modal = document.getElementById('farmModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.getElementById('farmModalBody').innerHTML = '';
+      }
+
+      function openFarmQuestionModal() {
+        const wrap = document.createElement('div');
+        wrap.appendChild(buildModalPhotos([{ base: 'farm', label: 'Farm / 農場' }]));
+        wrap.insertAdjacentHTML('beforeend',
+          '<p class="text-3xl sm:text-4xl font-black text-farm-900">What do you see?</p>' +
+          '<p class="text-2xl sm:text-3xl font-black text-farm-600 mt-1.5 mb-6">你看到了什麼？</p>'
+        );
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'px-8 py-3 rounded-2xl bg-farm-600 hover:bg-farm-700 text-white font-black text-lg shadow-lg';
+        btn.textContent = 'Back to Farm / 回到農場';
+        btn.addEventListener('click', closeFarmModal);
+        wrap.appendChild(btn);
+        showFarmModal('👀', 'Look at the Farm / 看看農場', wrap);
+      }
+
+      function openStepModal(icon, title, photos, steps) {
+        modalStepIcon = icon;
+        modalStepTitle = title;
+        modalStepPhotos = photos;
+        modalSteps = steps;
+        currentModalStep = 0;
+        renderCurrentStep();
+      }
+
+      function renderCurrentStep() {
+        const step = modalSteps[currentModalStep];
+        const isLast = (currentModalStep === modalSteps.length - 1);
+        const wrap = document.createElement('div');
+        wrap.appendChild(buildModalPhotos(modalStepPhotos));
+        wrap.insertAdjacentHTML('beforeend',
+          '<div class="mb-2"><span class="px-3 py-1 rounded-full bg-farm-100 text-farm-800 font-black text-xs">Question ' + (currentModalStep + 1) + ' / ' + modalSteps.length + '</span></div>' +
+          '<p class="text-2xl sm:text-3xl font-black text-farm-900 mt-2 leading-snug">' + escapeXml(step.en) + '</p>' +
+          '<p class="text-xl sm:text-2xl font-black text-farm-600 mt-2 mb-6 leading-snug">' + escapeXml(step.zh) + '</p>'
+        );
+
+        const actions = document.createElement('div');
+        actions.className = 'flex items-center justify-center gap-3';
+
+        if (currentModalStep > 0) {
+          const prevBtn = document.createElement('button');
+          prevBtn.type = 'button';
+          prevBtn.className = 'px-5 py-3 rounded-2xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-extrabold';
+          prevBtn.textContent = 'Previous 上一題';
+          prevBtn.addEventListener('click', () => { currentModalStep--; renderCurrentStep(); });
+          actions.appendChild(prevBtn);
+        }
+
+        const nextBtn = document.createElement('button');
+        nextBtn.type = 'button';
+        if (!isLast) {
+          nextBtn.className = 'px-7 py-3 rounded-2xl bg-sun-400 hover:bg-sun-500 text-farm-900 font-black text-lg shadow';
+          nextBtn.innerHTML = 'Next Question 下一題 <i class="fa-solid fa-arrow-right ml-1"></i>';
+          nextBtn.addEventListener('click', () => { currentModalStep++; renderCurrentStep(); });
+        } else {
+          nextBtn.className = 'px-7 py-3 rounded-2xl bg-farm-600 hover:bg-farm-700 text-white font-black text-lg shadow';
+          nextBtn.textContent = 'Back to Farm 回到農場';
+          nextBtn.addEventListener('click', closeFarmModal);
+        }
+        actions.appendChild(nextBtn);
+        wrap.appendChild(actions);
+
+        showFarmModal(modalStepIcon, modalStepTitle, wrap);
+      }
+
+      function openVideoModal(icon, title, photos, qEn, qZh, ytKey, videoLabel) {
+        const savedUrl = getYoutubeLink(ytKey);
+        const ytId = extractYoutubeId(savedUrl);
+        const wrap = document.createElement('div');
+        wrap.appendChild(buildModalPhotos(photos));
+        wrap.insertAdjacentHTML('beforeend',
+          '<p class="text-2xl sm:text-3xl font-black text-farm-900">' + escapeXml(qEn) + '</p>' +
+          '<p class="text-xl sm:text-2xl font-black text-farm-600 mt-1 mb-4">' + escapeXml(qZh) + '</p>' +
+          '<div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-4 text-left mb-4">' +
+            '<div class="flex items-center justify-between flex-wrap gap-2 mb-3">' +
+              '<span class="font-black text-rose-800 text-xs sm:text-sm flex items-center gap-2"><i class="fa-brands fa-youtube text-rose-600 text-xl"></i> ' + escapeXml(videoLabel) + '</span>' +
+              (savedUrl ? '<a href="' + escapeXml(savedUrl) + '" target="_blank" rel="noopener noreferrer" class="text-xs font-extrabold bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-xl flex items-center gap-1.5 shadow-sm">Open on YouTube / 在 YouTube 觀看 <i class="fa-solid fa-arrow-up-right-from-square"></i></a>' : '') +
+            '</div>' +
+            (ytId
+              ? '<div class="w-full aspect-video rounded-xl overflow-hidden bg-black shadow-md"><iframe class="w-full h-full" src="https://www.youtube.com/embed/' + ytId + '" title="YouTube video" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>'
+              : '<p class="text-xs text-rose-600 font-bold text-center py-4">Add a YouTube link in Media Manager.</p>') +
+          '</div>'
+        );
+
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'px-8 py-3 rounded-2xl bg-farm-600 hover:bg-farm-700 text-white font-black text-lg';
+        closeBtn.textContent = 'Back to Farm / 回到農場';
+        closeBtn.addEventListener('click', closeFarmModal);
+        wrap.appendChild(closeBtn);
+
+        showFarmModal(icon, title, wrap);
+      }
+
+      function openItemTeachingModal(id) {
+        if (id === 'riceplant') {
+          openStepModal('🌾', 'Rice Plant / 水稻', [{ base: 'riceplant', label: 'Rice Plant / 水稻' }], [
+            { en: 'What is this?', zh: '這是什麼？' },
+            { en: 'Do you think Taiwan has the best rice?', zh: '你覺得台灣的米最好吃嗎？' }
+          ]);
+        } else if (id === 'snail' || id === 'bug') {
+          openStepModal('🐌🐛', 'Snails & Bugs / 福壽螺與害蟲', [
+            { base: 'snail', label: 'Snail / 福壽螺' },
+            { base: 'bug', label: 'Bug / 害蟲' }
+          ], [
+            { en: 'What are these?', zh: '這些是什麼？' },
+            { en: 'Do they harm the rice?', zh: '牠們會傷害水稻嗎？' },
+            { en: 'Which animal helps farmers to protect their rice?', zh: '哪一種動物會幫農夫保護水稻呢？' }
+          ]);
+        } else if (id === 'duck') {
+          openVideoModal('🦆', 'Duck / 鴨子', [{ base: 'duck', label: 'Duck / 鴨子' }], 'What is it?', '這是什麼？', 'duck', 'Watch: Duck Eating Snails & Bugs / 鴨子吃福壽螺與害蟲');
+        } else if (id === 'drone' || id === 'phone') {
+          openVideoModal('🚁📱', 'Drone & Smartphone / 無人機與智慧型手機', [
+            { base: 'drone', label: 'Drone / 農用無人機' },
+            { base: 'phone', label: 'Smartphone / 智慧型手機' }
+          ], 'How do these gadgets help farmers?', '這些科技工具怎麼幫助農夫呢？', 'drone', 'Watch: Farmers Using Drone & Phone / 農夫使用無人機與手機');
+        } else if (id === 'watermelon') {
+          openStepModal('🍉', 'Watermelon / 西瓜', [{ base: 'watermelon', label: 'Watermelon / 西瓜' }], [
+            { en: 'What fruit is this? Do you like eating watermelon?', zh: '這是什麼水果？你喜歡吃西瓜嗎？' }
+          ]);
+        } else if (id === 'grandma') {
+          openStepModal('👵', 'Grandma / 阿嬤', [{ base: 'grandma', label: 'Grandma / 阿嬤' }], [
+            { en: 'Does anyone have a grandma or parents who has a farm?', zh: '你們家裡有阿嬤或爸爸媽媽有農場嗎？' }
+          ]);
+        } else if (id === 'grandson') {
+          openStepModal('👦', 'Grandson / 孫子', [{ base: 'grandson', label: 'Grandson / 孫子' }], [
+            { en: "Today, let's learn about the story of the grandma and grandson who work on the farm.", zh: '今天，讓我們一起來聽聽在農場工作的阿嬤和孫子的故事吧！' }
+          ]);
+        }
+      }
+
+      // =======================================================================
+      // 8. SLIDES 8-17: PRODUCT VOTING
+      // =======================================================================
+      function buildVotingSlides() {
+        const mount = document.getElementById('votingSlidesMount');
+        mount.innerHTML = '';
+
+        PRODUCT_PAIRS.forEach(p => {
+          const leftItem = p.flip ? p.regular : p.organic;
+          const rightItem = p.flip ? p.organic : p.regular;
+
+          const sec = document.createElement('section');
+          sec.id = 'slide-' + p.slide;
+          sec.className = 'slide absolute inset-0 w-full h-full flex-col p-4 sm:p-6 overflow-y-auto';
+
+          sec.innerHTML =
+            '<div class="max-w-6xl w-full mx-auto flex flex-col h-full">' +
+              '<div class="flex flex-wrap items-center justify-between gap-2 bg-white/95 backdrop-blur px-4 py-2.5 rounded-2xl shadow-lg border border-white mb-4 shrink-0">' +
+                '<div>' +
+                  '<span class="px-3 py-0.5 rounded-full bg-farm-100 text-farm-800 font-black text-xs">' + escapeXml(p.categoryEn + ' • ' + p.categoryZh) + '</span>' +
+                  '<h2 class="text-xl sm:text-3xl font-black text-farm-900 mt-1">What will you buy? <span class="text-amber-700">｜ 你會買哪一個？</span></h2>' +
+                '</div>' +
+                '<button type="button" data-reset-vote="' + p.slide + '" class="px-3.5 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-extrabold text-xs sm:text-sm transition flex items-center gap-1.5">' +
+                  '<i class="fa-solid fa-rotate-left"></i> Reset Votes / 重設票數' +
+                '</button>' +
+              '</div>' +
+              '<div class="grid grid-cols-1 md:grid-cols-2 gap-5 flex-1 min-h-0">' +
+                buildVoteCardHtml(p.slide, 'left', leftItem, 'farm') +
+                buildVoteCardHtml(p.slide, 'right', rightItem, 'sun') +
+              '</div>' +
+            '</div>';
+
+          mount.appendChild(sec);
+          sec.querySelectorAll('img[data-base]').forEach(img => {
+            bindImageElement(img, img.dataset.base, img.dataset.label);
+          });
+        });
+      }
+
+      function buildVoteCardHtml(slideNum, side, item, theme) {
+        const isFarm = (theme === 'farm');
+        const boxBg = isFarm ? 'bg-farm-50 border-farm-100' : 'bg-sun-50 border-sun-200';
+        const btnCls = isFarm ? 'bg-farm-600 hover:bg-farm-700' : 'bg-sun-500 hover:bg-sun-600';
+        const minusCls = isFarm ? 'border-farm-200 text-farm-800' : 'border-sun-300 text-amber-800';
+        const countCls = isFarm ? 'text-farm-700' : 'text-amber-700';
+        const barCls = isFarm ? 'bg-farm-500' : 'bg-sun-500';
+
+        return (
+          '<div class="bg-white/95 backdrop-blur rounded-3xl p-4 sm:p-5 shadow-2xl border-2 border-white flex flex-col">' +
+            '<div class="relative flex-1 min-h-[180px] rounded-2xl overflow-hidden bg-gray-50 mb-3 img-slot-wrapper">' +
+              '<img data-base="' + item.base + '" data-label="' + escapeXml(item.zh) + '" alt="' + escapeXml(item.zh) + '" class="w-full h-full object-contain p-2" />' +
+              '<button type="button" data-upload="' + item.base + '" class="upload-badge absolute top-2 right-2 bg-white/95 text-gray-800 px-2.5 py-1 rounded-full text-xs font-extrabold shadow flex items-center gap-1"><i class="fa-solid fa-camera"></i> Upload</button>' +
+            '</div>' +
+            '<div class="text-center mb-3">' +
+              '<h3 class="text-xl sm:text-2xl font-black text-gray-900">' + escapeXml(item.zh) + '</h3>' +
+              '<p class="text-xs sm:text-sm font-bold text-gray-500">' + escapeXml(item.en) + '</p>' +
+            '</div>' +
+            '<div class="rounded-2xl p-3 border ' + boxBg + '">' +
+              '<div class="flex items-center justify-between gap-2 mb-2">' +
+                '<div class="flex items-center gap-1.5">' +
+                  '<button type="button" data-vote-slide="' + slideNum + '" data-vote-side="' + side + '" data-vote-delta="1" class="px-4 py-2 rounded-xl ' + btnCls + ' active:scale-95 text-white font-black text-sm shadow transition flex items-center gap-1.5">' +
+                    '<i class="fa-solid fa-thumbs-up"></i> +1 Vote / 投一票' +
+                  '</button>' +
+                  '<button type="button" data-vote-slide="' + slideNum + '" data-vote-side="' + side + '" data-vote-delta="-1" class="px-2.5 py-2 rounded-xl bg-white hover:bg-gray-100 border ' + minusCls + ' font-black text-sm transition">-1</button>' +
+                '</div>' +
+                '<div class="text-right">' +
+                  '<span id="vote-count-' + slideNum + '-' + side + '" class="text-2xl font-black ' + countCls + '">0</span>' +
+                  '<span class="text-xs font-bold text-gray-600 ml-1">票 (<span id="vote-pct-' + slideNum + '-' + side + '">0%</span>)</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="w-full h-3 bg-gray-200 rounded-full overflow-hidden">' +
+                '<div id="vote-bar-' + slideNum + '-' + side + '" class="h-full ' + barCls + ' rounded-full transition-all duration-300" style="width: 0%;"></div>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function updateVoteUI(slideNum) {
+        const st = votesState[slideNum];
+        const total = st.left + st.right;
+        const leftPct = total === 0 ? 0 : Math.round((st.left / total) * 100);
+        const rightPct = total === 0 ? 0 : Math.round((st.right / total) * 100);
+
+        document.getElementById('vote-count-' + slideNum + '-left').textContent = st.left;
+        document.getElementById('vote-pct-' + slideNum + '-left').textContent = leftPct + '%';
+        document.getElementById('vote-bar-' + slideNum + '-left').style.width = leftPct + '%';
+
+        document.getElementById('vote-count-' + slideNum + '-right').textContent = st.right;
+        document.getElementById('vote-pct-' + slideNum + '-right').textContent = rightPct + '%';
+        document.getElementById('vote-bar-' + slideNum + '-right').style.width = rightPct + '%';
+      }
+
+      // =======================================================================
+      // 9. SLIDE 18: CLASSIFICATION BOARD & ZOOM LIGHTBOX
+      // =======================================================================
+      function getAllBoardProducts() {
+        const organics = PRODUCT_PAIRS.map(p => ({ ...p.organic, isOrganic: true }));
+        const regulars = PRODUCT_PAIRS.map(p => ({ ...p.regular, isOrganic: false }));
+        return organics.concat(regulars);
+      }
+
+      function buildClassificationBoard() {
+        const orgGrid = document.getElementById('organicBoardGrid');
+        const regGrid = document.getElementById('nonOrganicBoardGrid');
+        orgGrid.innerHTML = '';
+        regGrid.innerHTML = '';
+
+        PRODUCT_PAIRS.forEach((p, idx) => {
+          orgGrid.appendChild(createBoardCard(p.organic, idx, true));
+          regGrid.appendChild(createBoardCard(p.regular, idx + PRODUCT_PAIRS.length, false));
+        });
+      }
+
+      function createBoardCard(item, flatIdx, isOrganic) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'group relative bg-white rounded-2xl p-2 shadow-xs border ' +
+          (isOrganic ? 'border-farm-200 hover:border-farm-500 focus:ring-farm-400' : 'border-amber-200 hover:border-amber-500 focus:ring-amber-400') +
+          ' hover:shadow-md hover:-translate-y-1 transition-all duration-200 flex flex-col items-center text-center cursor-pointer focus:outline-none focus:ring-2';
+
+        btn.innerHTML =
+          '<span class="opacity-0 group-hover:opacity-100 transition-opacity absolute top-1.5 right-1.5 w-6 h-6 rounded-full ' + (isOrganic ? 'bg-farm-600' : 'bg-amber-500') + ' text-white text-[10px] flex items-center justify-center shadow z-10">' +
+            '<i class="fa-solid fa-magnifying-glass-plus"></i>' +
+          '</span>' +
+          '<div class="w-full h-16 sm:h-20 rounded-xl overflow-hidden ' + (isOrganic ? 'bg-farm-50' : 'bg-amber-50') + ' mb-1 flex items-center justify-center">' +
+            '<img data-base="' + item.base + '" data-label="' + escapeXml(item.zh) + '" alt="' + escapeXml(item.zh) + '" class="w-full h-full object-contain p-1 group-hover:scale-105 transition-transform duration-200" />' +
+          '</div>' +
+          '<div class="board-label transition-opacity duration-200">' +
+            '<span class="block text-[11px] font-black ' + (isOrganic ? 'text-farm-900' : 'text-amber-950') + ' leading-tight">' + escapeXml(item.zh) + '</span>' +
+            '<span class="block text-[9px] font-bold text-gray-500 leading-tight truncate max-w-[110px]">' + escapeXml(item.en) + '</span>' +
+          '</div>';
+
+        bindImageElement(btn.querySelector('img'), item.base, item.zh);
+        btn.addEventListener('click', () => openZoomModal(flatIdx));
+        return btn;
+      }
+
+      function toggleBoardReveal() {
+        boardLabelsVisible = !boardLabelsVisible;
+        document.querySelectorAll('.board-label').forEach(el => {
+          el.style.opacity = boardLabelsVisible ? '1' : '0';
+        });
+        const btn = document.getElementById('btnBoardReveal');
+        btn.innerHTML = boardLabelsVisible
+          ? '<i class="fa-solid fa-eye-slash"></i><span>Hide Labels / 隱藏答案</span>'
+          : '<i class="fa-solid fa-eye"></i><span>Show Labels / 顯示答案</span>';
+      }
+
+      function openZoomModal(flatIdx) {
+        currentZoomIdx = flatIdx;
+        zoomModalOpen = true;
+        renderZoomProduct();
+        const modal = document.getElementById('zoomModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeZoomModal() {
+        zoomModalOpen = false;
+        const modal = document.getElementById('zoomModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function stepZoomProduct(delta) {
+        const list = getAllBoardProducts();
+        currentZoomIdx = (currentZoomIdx + delta + list.length) % list.length;
+        renderZoomProduct();
+      }
+
+      function renderZoomProduct() {
+        const list = getAllBoardProducts();
+        const item = list[currentZoomIdx];
+        const imgEl = document.getElementById('zoomImg');
+        const pillEl = document.getElementById('zoomCategoryPill');
+
+        bindImageElement(imgEl, item.base, item.zh);
+        document.getElementById('zoomTitleZh').textContent = item.zh;
+        document.getElementById('zoomTitleEn').textContent = item.en;
+        document.getElementById('zoomCounter').textContent = (currentZoomIdx + 1) + ' / ' + list.length;
+
+        if (!boardLabelsVisible) {
+          pillEl.className = 'px-3 py-1 rounded-full text-xs sm:text-sm font-black whitespace-nowrap bg-gray-200 text-gray-800';
+          pillEl.innerHTML = '<i class="fa-solid fa-circle-question mr-1"></i>??? / 猜猜看';
+        } else if (item.isOrganic) {
+          pillEl.className = 'px-3 py-1 rounded-full text-xs sm:text-sm font-black whitespace-nowrap bg-farm-500 text-white';
+          pillEl.innerHTML = '<i class="fa-solid fa-leaf mr-1"></i>Organic / 有機產品';
+        } else {
+          pillEl.className = 'px-3 py-1 rounded-full text-xs sm:text-sm font-black whitespace-nowrap bg-amber-500 text-white';
+          pillEl.innerHTML = '<i class="fa-solid fa-box-open mr-1"></i>Non-Organic / 非有機產品';
+        }
+
+        resetZoomView();
+      }
+
+      function applyZoomTransform(smooth) {
+        const imgEl = document.getElementById('zoomImg');
+        const stageEl = document.getElementById('zoomStage');
+        imgEl.style.transition = smooth ? 'transform 0.16s ease-out' : 'none';
+        imgEl.style.transform = 'translate(' + panX + 'px, ' + panY + 'px) scale(' + zoomScale + ')';
+        document.getElementById('zoomPercentBadge').textContent = Math.round(zoomScale * 100) + '%';
+        stageEl.classList.toggle('is-zoomed', zoomScale > 1);
+      }
+
+      function adjustZoom(delta) {
+        zoomScale = Math.max(1, Math.min(3, Math.round((zoomScale + delta) * 100) / 100));
+        if (zoomScale === 1) { panX = 0; panY = 0; }
+        applyZoomTransform(true);
+      }
+
+      function resetZoomView() {
+        zoomScale = 1;
+        panX = 0;
+        panY = 0;
+        applyZoomTransform(true);
+      }
+
+      function initZoomStageInteractions() {
+        const stage = document.getElementById('zoomStage');
+        let isDragging = false;
+        let hasDragged = false;
+        let startX = 0, startY = 0;
+        let originPanX = 0, originPanY = 0;
+
+        stage.addEventListener('wheel', (e) => {
+          if (!zoomModalOpen) return;
+          e.preventDefault();
+          adjustZoom(e.deltaY < 0 ? 0.25 : -0.25);
+        }, { passive: false });
+
+        stage.addEventListener('pointerdown', (e) => {
+          isDragging = true;
+          hasDragged = false;
+          startX = e.clientX;
+          startY = e.clientY;
+          originPanX = panX;
+          originPanY = panY;
+          stage.setPointerCapture(e.pointerId);
+          if (zoomScale > 1) stage.classList.add('is-panning');
+        });
+
+        stage.addEventListener('pointermove', (e) => {
+          if (!isDragging) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          if (Math.hypot(dx, dy) > 5) hasDragged = true;
+          if (zoomScale > 1 && hasDragged) {
+            const maxPan = 260 * (zoomScale - 1);
+            panX = Math.max(-maxPan, Math.min(maxPan, originPanX + dx));
+            panY = Math.max(-maxPan, Math.min(maxPan, originPanY + dy));
+            applyZoomTransform(false);
+          }
+        });
+
+        stage.addEventListener('pointerup', (e) => {
+          if (!isDragging) return;
+          isDragging = false;
+          stage.releasePointerCapture(e.pointerId);
+          stage.classList.remove('is-panning');
+          if (!hasDragged) {
+            if (zoomScale === 1) {
+              zoomScale = 2;
+            } else {
+              zoomScale = 1;
+              panX = 0;
+              panY = 0;
+            }
+            applyZoomTransform(true);
+          }
+        });
+
+        stage.addEventListener('pointercancel', () => {
+          isDragging = false;
+          stage.classList.remove('is-panning');
+        });
+      }
+
+      // =======================================================================
+      // 10. MEDIA MANAGER MODAL
+      // =======================================================================
+      function openMediaManager() {
+        document.getElementById('mmYoutubeDuck').value = getYoutubeLink('duck');
+        document.getElementById('mmYoutubeDrone').value = getYoutubeLink('drone');
+        const grid = document.getElementById('mediaManagerGrid');
+        grid.innerHTML = '';
+
+        ALL_MEDIA_LIST.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'bg-gray-50 border border-gray-200 rounded-2xl p-2.5 flex flex-col items-center text-center';
+          card.innerHTML =
+            '<div class="w-full h-20 rounded-xl overflow-hidden bg-white mb-2 flex items-center justify-center border border-gray-100">' +
+              '<img data-base="' + item.base + '" data-label="' + escapeXml(item.base) + '" alt="' + escapeXml(item.label) + '" class="w-full h-full object-contain" />' +
+            '</div>' +
+            '<p class="text-xs font-extrabold text-gray-800 truncate w-full">' + escapeXml(item.label) + '</p>' +
+            '<p class="text-[10px] font-mono text-gray-500 mb-2 truncate w-full">' + escapeXml(item.base) + '</p>';
+
+          const upBtn = document.createElement('button');
+          upBtn.type = 'button';
+          upBtn.className = 'w-full py-1.5 rounded-xl bg-farm-600 hover:bg-farm-700 text-white font-bold text-xs transition';
+          upBtn.innerHTML = '<i class="fa-solid fa-upload mr-1"></i> Upload 上傳';
+          upBtn.addEventListener('click', () => triggerUpload(item.base));
+
+          card.appendChild(upBtn);
+          grid.appendChild(card);
+          bindImageElement(card.querySelector('img'), item.base, item.base);
+        });
+
+        const modal = document.getElementById('mediaManagerModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeMediaManager() {
+        const modal = document.getElementById('mediaManagerModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      // =======================================================================
+      // 11. UTILITIES & GLOBAL EVENT DELEGATION
+      // =======================================================================
+      let toastTimer = null;
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        document.getElementById('toastMsg').textContent = msg;
+        toast.classList.remove('hidden');
+        toast.classList.add('flex');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('hidden');
+          toast.classList.remove('flex');
+        }, 2200);
+      }
+
+      function bindGlobalEvents() {
+        // Delegated clicks for data-goto, data-upload, data-vote-*, data-reset-vote
+        document.addEventListener('click', (e) => {
+          const gotoBtn = e.target.closest('[data-goto]');
+          if (gotoBtn) {
+            goToSlide(parseInt(gotoBtn.dataset.goto, 10));
+            return;
+          }
+
+          const uploadBtn = e.target.closest('[data-upload]');
+          if (uploadBtn) {
+            e.stopPropagation();
+            triggerUpload(uploadBtn.dataset.upload);
+            return;
+          }
+
+          const voteBtn = e.target.closest('[data-vote-slide]');
+          if (voteBtn) {
+            const s = parseInt(voteBtn.dataset.voteSlide, 10);
+            const side = voteBtn.dataset.voteSide;
+            const delta = parseInt(voteBtn.dataset.voteDelta, 10);
+            votesState[s][side] = Math.max(0, votesState[s][side] + delta);
+            updateVoteUI(s);
+            return;
+          }
+
+          const resetVoteBtn = e.target.closest('[data-reset-vote]');
+          if (resetVoteBtn) {
+            const s = parseInt(resetVoteBtn.dataset.resetVote, 10);
+            votesState[s] = { left: 0, right: 0 };
+            updateVoteUI(s);
+            return;
+          }
+        });
+
+        // Top nav & cover buttons
+        document.getElementById('btnPrev').addEventListener('click', () => goToSlide(currentSlide - 1));
+        document.getElementById('btnNext').addEventListener('click', () => goToSlide(currentSlide + 1));
+        document.getElementById('btnToggleMenu').addEventListener('click', () => {
+          document.getElementById('slideMenuDrawer').classList.toggle('hidden');
+        });
+        document.getElementById('btnCloseMenu').addEventListener('click', () => {
+          document.getElementById('slideMenuDrawer').classList.add('hidden');
+        });
+        document.getElementById('slideMenuDrawer').addEventListener('click', (e) => {
+          if (e.target.id === 'slideMenuDrawer') e.target.classList.add('hidden');
+        });
+
+        document.getElementById('btnOpenMediaNav').addEventListener('click', openMediaManager);
+        document.getElementById('btnOpenMediaCover').addEventListener('click', openMediaManager);
+        document.getElementById('btnCloseMediaModal').addEventListener('click', closeMediaManager);
+        document.getElementById('mediaManagerModal').addEventListener('click', (e) => {
+          if (e.target.id === 'mediaManagerModal') closeMediaManager();
+        });
+
+        document.getElementById('btnSaveYtDuck').addEventListener('click', () => {
+          saveYoutubeLink('duck', document.getElementById('mmYoutubeDuck').value);
+        });
+        document.getElementById('btnSaveYtDrone').addEventListener('click', () => {
+          saveYoutubeLink('drone', document.getElementById('mmYoutubeDrone').value);
+        });
+
+        document.getElementById('btnFullscreen').addEventListener('click', () => {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(() => {});
+          } else {
+            document.exitFullscreen().catch(() => {});
+          }
+        });
+
+        // Slide 2 farm actions
+        document.getElementById('btnAskFarm').addEventListener('click', openFarmQuestionModal);
+        document.getElementById('farmStageBgImg').addEventListener('click', openFarmQuestionModal);
+        document.getElementById('btnResetFarm').addEventListener('click', resetFarmItems);
+        document.getElementById('btnCloseFarmModal').addEventListener('click', closeFarmModal);
+        document.getElementById('farmModal').addEventListener('click', (e) => {
+          if (e.target.id === 'farmModal') closeFarmModal();
+        });
+
+        // Slide 18 board & zoom modal actions
+        document.getElementById('btnBoardReveal').addEventListener('click', toggleBoardReveal);
+        document.getElementById('btnCloseZoomTop').addEventListener('click', closeZoomModal);
+        document.getElementById('btnCloseZoomBottom').addEventListener('click', closeZoomModal);
+        document.getElementById('zoomModal').addEventListener('click', (e) => {
+          if (e.target.id === 'zoomModal') closeZoomModal();
+        });
+        document.getElementById('btnZoomPrev').addEventListener('click', () => stepZoomProduct(-1));
+        document.getElementById('btnZoomNext').addEventListener('click', () => stepZoomProduct(1));
+        document.getElementById('btnZoomIn').addEventListener('click', () => adjustZoom(0.5));
+        document.getElementById('btnZoomOut').addEventListener('click', () => adjustZoom(-0.5));
+        document.getElementById('btnZoomReset').addEventListener('click', resetZoomView);
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+          if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+          if (zoomModalOpen) {
+            if (e.key === 'ArrowRight') { e.preventDefault(); stepZoomProduct(1); }
+            if (e.key === 'ArrowLeft') { e.preventDefault(); stepZoomProduct(-1); }
+            if (e.key === 'Escape') { closeZoomModal(); }
+            return;
+          }
+
+          const farmModalOpen = !document.getElementById('farmModal').classList.contains('hidden');
+          const mediaModalOpen = !document.getElementById('mediaManagerModal').classList.contains('hidden');
+
+          if (e.key === 'Escape') {
+            closeFarmModal();
+            closeMediaManager();
+            document.getElementById('slideMenuDrawer').classList.add('hidden');
+            return;
+          }
+
+          if (farmModalOpen || mediaModalOpen) return;
+
+          if (e.key === 'ArrowRight') goToSlide(currentSlide + 1);
+          if (e.key === 'ArrowLeft') goToSlide(currentSlide - 1);
+        });
+      }
+
+      // =======================================================================
+      // 12. BOOTSTRAP
+      // =======================================================================
+      window.addEventListener('DOMContentLoaded', () => {
+        initAllStaticImages();
+        probeBackground('bgfarm', 'bgFarmStatic');
+        probeBackground('supermarket', 'bgSupermarket');
+        buildFarmDock();
+        buildVotingSlides();
+        buildClassificationBoard();
+        initZoomStageInteractions();
+        buildSlideMenu();
+        bindGlobalEvents();
+        goToSlide(1);
+      });
+    })();
+  </script>
+</body>
+</html>
