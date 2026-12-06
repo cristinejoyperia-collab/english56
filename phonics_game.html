@@ -498,7 +498,7 @@
     }
 
     /* ============================================================
-       TAB 4: HORIZONTAL RACETRACK & SPLIT-SCREEN BLOCK RACE
+       TAB 4: HORIZONTAL RACETRACK, TIMER & FREEZE PENALTY
        ============================================================ */
     .crowd-banner {
       height: 30px;
@@ -629,6 +629,44 @@
     .race-choice-btn:disabled {
       opacity: 0.45;
       cursor: not-allowed;
+    }
+
+    /* 3-Second Freeze Overlay for Tab 4 */
+    .freeze-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.72), rgba(56, 189, 248, 0.58), rgba(186, 230, 253, 0.68));
+      backdrop-filter: blur(5px);
+      border: 4px solid #bae6fd;
+      box-shadow: inset 0 0 40px rgba(224, 242, 254, 0.85), 0 0 25px rgba(56, 189, 248, 0.75);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      animation: freezePop 0.2s ease-out;
+    }
+    .freeze-overlay.active {
+      display: flex;
+    }
+    @keyframes freezePop {
+      0% { opacity: 0; transform: scale(0.96); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* Timer urgent pulse */
+    @keyframes timerPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 10px rgba(244, 63, 94, 0.5); }
+      50% { transform: scale(1.08); box-shadow: 0 0 22px rgba(244, 63, 94, 0.95); }
+    }
+    .timer-urgent {
+      background: rgba(225, 29, 72, 0.9) !important;
+      border-color: #fecdd3 !important;
+      color: #ffffff !important;
+      animation: timerPulse 0.8s infinite ease-in-out;
     }
 
     /* Shake animation for wrong answers */
@@ -873,7 +911,7 @@
       </section>
 
       <!-- ========================================================
-           TAB 4: SPLIT SCREEN BLOCK RACE
+           TAB 4: SPLIT SCREEN BLOCK RACE (1:30 TIMER + 3s FREEZE)
            ======================================================== -->
       <section id="tab-4" class="tab-pane flex-col justify-between p-2 sm:p-3 gap-2">
         <!-- Top Scoreboard -->
@@ -884,8 +922,11 @@
           </div>
 
           <div class="flex flex-col items-center">
-            <div class="flex items-center gap-2">
-              <span id="t4-q-counter" class="text-xs sm:text-sm font-black text-amber-300 uppercase tracking-wider">Question 1 / 15</span>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <span id="t4-timer-badge" class="px-3 py-0.5 rounded-full bg-slate-800 border-2 border-sky-400 text-sky-200 text-sm sm:text-lg font-black tracking-wider shadow">
+                ⏱️ 1:30
+              </span>
+              <span id="t4-q-counter" class="text-xs sm:text-sm font-black text-amber-300 uppercase tracking-wider">Question 1 / 20</span>
               <span id="t4-gap-badge" class="px-2.5 py-0.5 rounded-full bg-amber-500/25 border border-amber-400 text-amber-200 text-xs sm:text-sm font-black">Gap: 0 / 4 to Win!</span>
             </div>
             <div class="flex items-center gap-2 mt-1">
@@ -936,7 +977,12 @@
         <!-- Split-Screen Bottom Arena -->
         <div class="flex-1 w-full grid grid-cols-2 gap-3 min-h-0">
           <!-- Group 1 Panel -->
-          <div id="t4-panel-1" class="bg-blue-950/75 backdrop-blur-md border-4 border-blue-400/70 rounded-3xl p-3 sm:p-5 flex flex-col justify-center items-center gap-3 shadow-2xl">
+          <div id="t4-panel-1" class="relative bg-blue-950/75 backdrop-blur-md border-4 border-blue-400/70 rounded-3xl p-3 sm:p-5 flex flex-col justify-center items-center gap-3 shadow-2xl overflow-hidden">
+            <div id="t4-freeze-1" class="freeze-overlay">
+              <div class="text-5xl sm:text-6xl drop-shadow">❄️🥶</div>
+              <div class="text-2xl sm:text-3xl font-black text-white drop-shadow">FROZEN! 結凍中</div>
+              <div id="t4-freeze-timer-1" class="text-4xl sm:text-5xl font-black text-amber-200 drop-shadow">3s</div>
+            </div>
             <div class="text-sm sm:text-base font-black text-blue-200 uppercase tracking-wider">
               🔵 Group 1 — Keys [A] / [S]
             </div>
@@ -944,7 +990,12 @@
           </div>
 
           <!-- Group 2 Panel -->
-          <div id="t4-panel-2" class="bg-rose-950/75 backdrop-blur-md border-4 border-rose-400/70 rounded-3xl p-3 sm:p-5 flex flex-col justify-center items-center gap-3 shadow-2xl">
+          <div id="t4-panel-2" class="relative bg-rose-950/75 backdrop-blur-md border-4 border-rose-400/70 rounded-3xl p-3 sm:p-5 flex flex-col justify-center items-center gap-3 shadow-2xl overflow-hidden">
+            <div id="t4-freeze-2" class="freeze-overlay">
+              <div class="text-5xl sm:text-6xl drop-shadow">❄️🥶</div>
+              <div class="text-2xl sm:text-3xl font-black text-white drop-shadow">FROZEN! 結凍中</div>
+              <div id="t4-freeze-timer-2" class="text-4xl sm:text-5xl font-black text-amber-200 drop-shadow">3s</div>
+            </div>
             <div class="text-sm sm:text-base font-black text-rose-200 uppercase tracking-wider">
               🔴 Group 2 — Keys [K] / [L]
             </div>
@@ -987,7 +1038,7 @@
        ============================================================ -->
   <div id="winner-modal" class="fixed inset-0 z-[150] bg-slate-950/85 backdrop-blur-md hidden items-center justify-center p-4">
     <div class="bg-gradient-to-b from-slate-800 to-slate-900 border-4 border-amber-400 rounded-3xl p-8 max-w-lg w-full text-center shadow-2xl">
-      <div class="text-7xl mb-3">🏆🎉</div>
+      <div id="winner-emoji" class="text-7xl mb-3">🏆🎉</div>
       <h2 id="winner-title" class="text-4xl font-black text-amber-300 mb-2">Group 1 Wins!</h2>
       <p id="winner-subtitle" class="text-xl font-bold text-white mb-6">4-Point Gap Achieved!</p>
       <button onclick="closeWinnerAndRestart()" class="px-8 py-4 rounded-full bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 font-black text-2xl shadow-xl border-2 border-yellow-100">
@@ -1039,9 +1090,6 @@
 
     /* ============================================================
        2. PHONICS AUDIO ENGINE (Web Speech API + Web Audio API)
-          - Realistic synthesized snake "sssss" sound for 's'
-          - Silent 'e' never speaks
-          - Graceful synthesized SFX fallbacks for correct.mp3 / wrong.mp3
        ============================================================ */
     const PhonicsAudio = (() => {
       let audioCtx = null;
@@ -1063,7 +1111,6 @@
         const voices = window.speechSynthesis.getVoices();
         if (!voices.length) return;
 
-        // Prioritize warm, bubbly, kid-friendly US English voices
         const priorityPatterns = [
           /Microsoft Ana/i,
           /Microsoft Aria/i,
@@ -1086,7 +1133,6 @@
         }
         if (!preferredVoice) preferredVoice = chosen;
 
-        // Populate top-bar voice selector dropdown
         const sel = document.getElementById('voice-select');
         if (sel) {
           const enVoices = voices.filter(v => v.lang.startsWith('en'));
@@ -1107,7 +1153,6 @@
         window.speechSynthesis.onvoiceschanged = loadVoices;
       }
 
-      // Synthesize realistic snake "sssss" hissing sound via filtered white noise
       function playSnakeS() {
         return new Promise(resolve => {
           try {
@@ -1150,7 +1195,6 @@
         });
       }
 
-      // Synthesize soft 'f' fricative sound
       function playSoftF() {
         return new Promise(resolve => {
           try {
@@ -1192,7 +1236,7 @@
           const u = new SpeechSynthesisUtterance(text);
           u.lang = 'en-US';
           u.rate = rate;
-          u.pitch = pitch; // Bright, bubbly, kid-friendly pitch
+          u.pitch = pitch;
           if (preferredVoice) u.voice = preferredVoice;
           u.onend = () => resolve();
           u.onerror = () => resolve();
@@ -1225,7 +1269,7 @@
       let soundOutSeqId = 0;
 
       async function playPhoneme(key) {
-        if (key === 'silent_e') return; // Never speak silent e
+        if (key === 'silent_e') return;
         if (key === 's_snake' || key === 's') {
           await playSnakeS();
           return;
@@ -1309,6 +1353,7 @@
     }
 
     function goHomeCover() {
+      pauseTab4Timer();
       document.getElementById('instructions-overlay').style.display = 'none';
       document.getElementById('main-shell').style.display = 'none';
       document.getElementById('cover-page').style.display = 'flex';
@@ -1343,6 +1388,9 @@
     }
 
     function switchTab(tabNum) {
+      if (currentTab === 4 && tabNum !== 4) {
+        pauseTab4Timer();
+      }
       currentTab = tabNum;
       for (let i = 1; i <= 4; i++) {
         document.getElementById(`tab-${i}`).classList.toggle('active', i === tabNum);
@@ -1358,7 +1406,10 @@
         closeInstructions(false);
         if (tabNum === 2 && !tab2Initialized) initTab2();
         if (tabNum === 3 && !tab3Initialized) startTab3Level(0);
-        if (tabNum === 4 && !tab4Initialized) initTab4();
+        if (tabNum === 4) {
+          if (!tab4Initialized) initTab4();
+          else resumeTab4Timer();
+        }
       }
     }
 
@@ -1414,26 +1465,30 @@
         ]
       },
       4: {
-        titleEn: 'Tab 4: Split-Screen Block Race',
-        titleZh: '第四關：雙人分屏方塊競速賽',
+        titleEn: 'Tab 4: Split-Screen Block Race (1:30 Timer)',
+        titleZh: '第四關：雙人分屏方塊競速賽（限時 1 分 30 秒）',
         steps: [
           ['Two teams compete side-by-side! Group 1 (Left, keys A/S) vs. Group 2 (Right, keys K/L).', '兩組同場分屏對決！第一組（左側，鍵盤 A/S）對戰 第二組（右側，鍵盤 K/L）。'],
-          ['Listen to the audio and tap the correct word faster than the other team!', '聽取發音，搶先點擊正確的單字！'],
-          ['Every correct answer drops a team block onto the horizontal racetrack and moves to the next question automatically.', '每次答對都會在水平賽道上掉落一個隊伍方塊，並自動進入下一題。'],
-          ['The first group to build a 4-point lead (4-point gap) wins the race!', '率先拉開「4 分差距」的隊伍即獲得最終勝利！']
+          ['Each round has a 1:30 countdown timer! Listen to the audio and tap the correct word first.', '每回合限時 1 分 30 秒！聽取發音並搶先點擊正確的單字。'],
+          ['Be careful! Choosing a wrong answer FREEZES that player for 3 seconds ❄️!', '注意！選錯答案該隊伍將被「冰凍 3 秒」無法作答 ❄️！'],
+          ['Win by building a 4-point lead OR having the higher score when the 1:30 timer runs out!', '率先拉開 4 分差距，或在 1 分 30 秒時間到時得分較高者獲勝！']
         ],
         vocab: [
-          ['cube', '立方體'], ['cute', '可愛的'], ['cure', '治療'], ['mule', '騾子'], ['mile', '英里'],
-          ['mute', '靜音的'], ['mine', '我的／礦坑'], ['dune', '沙丘'], ['dine', '用餐'], ['flute', '長笛'],
-          ['float', '漂浮'], ['rule', '規則'], ['role', '角色'], ['tube', '管子'], ['tune', '曲調'],
-          ['cruise', '郵輪航行'], ['crude', '粗糙的'], ['fruit', '水果'], ['fries', '薯條'], ['juice', '果汁'],
-          ['june', '六月'], ['suit', '西裝'], ['sure', '確定的'], ['jury', '陪審團'], ['true', '真實的'],
-          ['trolls', '巨魔'], ['glue', '膠水'], ['glow', '發光']
+          ['cube', '立方體'], ['cure', '治療'], ['cute', '可愛的'], ['mule', '騾子'],
+          ['mute', '靜音的'], ['mut', '拼讀干擾字'], ['dune', '沙丘'], ['june', '六月'],
+          ['flute', '長笛'], ['flu', '流感'], ['rule', '規則'], ['rupe', '拼讀干擾字'],
+          ['tune', '曲調'], ['tube', '管子'], ['cruise', '郵輪航行'], ['crude', '粗糙的'],
+          ['fruit', '水果'], ['frute', '拼讀干擾字'], ['juice', '果汁'], ['just', '剛剛／只是'],
+          ['suit', '西裝'], ['sutee', '拼讀干擾字'], ['true', '真實的'], ['truth', '真相'],
+          ['glue', '膠水'], ['clue', '線索'], ['huge', '巨大的'], ['hug', '擁抱'],
+          ['duke', '公爵'], ['duck', '鴨子'], ['blue', '藍色'], ['brew', '沖泡'],
+          ['fuse', '保險絲'], ['fuzz', '絨毛'], ['cue', '提示／球桿'], ['cut', '切']
         ]
       }
     };
 
     function openInstructions(tabNum) {
+      if (tabNum === 4) pauseTab4Timer();
       const data = TAB_INSTRUCTIONS[tabNum];
       document.getElementById('inst-title-en').textContent = data.titleEn;
       document.getElementById('inst-title-zh').textContent = data.titleZh;
@@ -1457,7 +1512,10 @@
       if (!triggerInit) return;
       if (currentTab === 2 && !tab2Initialized) initTab2();
       if (currentTab === 3 && !tab3Initialized) startTab3Level(0);
-      if (currentTab === 4 && !tab4Initialized) initTab4();
+      if (currentTab === 4) {
+        if (!tab4Initialized) initTab4();
+        else resumeTab4Timer();
+      }
     }
 
     /* ============================================================
@@ -1500,7 +1558,7 @@
 
     let tab1SelectedGroup = null;
     let tab1BubblesPositioned = false;
-    let tab1MutePokeball = false; // Teacher toggle: mute pokeball click sound until allowed
+    let tab1MutePokeball = false;
 
     function toggleTab1PokeballMute() {
       tab1MutePokeball = !tab1MutePokeball;
@@ -1535,7 +1593,6 @@
       positionTab1Bubbles();
     }
 
-    // Make bubbles both draggable and clickable (< 6px movement = click)
     document.querySelectorAll('.digraph-bubble').forEach(bubble => {
       let isDown = false, startX = 0, startY = 0, origLeft = 0, origTop = 0, moved = 0;
 
@@ -1625,7 +1682,6 @@
     async function soundOutTab1Word(groupKey, wIdx) {
       const item = TAB1_DATA[groupKey].words[wIdx];
       for (let pIdx = 0; pIdx < item.parts.length; pIdx++) {
-        // Teacher-triggered Sound Out always reveals the phoneme sound
         clickTab1Pokeball(groupKey, wIdx, pIdx, true);
         await new Promise(r => setTimeout(r, 620));
       }
@@ -1665,7 +1721,6 @@
         slot.classList.add('animate-wiggle');
       }
 
-      // Play phoneme sound ONLY if not silent AND (Pokeball Sound is ON or teacher clicked Sound Out)
       if (!part.silent && (!tab1MutePokeball || forceSound)) {
         PhonicsAudio.playPhoneme(part.sound);
       }
@@ -1688,21 +1743,21 @@
        6. TAB 2: HONEYBEE SPELLING
        ============================================================ */
     const TAB2_WORDS = [
-      { word: 'cub',  phonemes: ['c', 'short_u', 'b'], isLongU: false },       // k - ah - buh
-      { word: 'cube', phonemes: ['c', 'yoo', 'b'],     isLongU: true  },       // k - u(yuu) - buh
-      { word: 'ride', phonemes: ['r', 'long_i', 'd'],  isLongU: false },       // ruh - i - duh
-      { word: 'rude', phonemes: ['r', 'oo', 'd'],      isLongU: true  },       // ruh - u - duh
-      { word: 'seat', phonemes: ['s_snake', 'long_e', 't'], isLongU: false },  // s - ea - tuh
-      { word: 'suit', phonemes: ['s_snake', 'oo', 't'],     isLongU: true  },  // s - u - tuh
-      { word: 'blow', phonemes: ['bl', 'long_o'],      isLongU: false },       // bl - ow
-      { word: 'blue', phonemes: ['bl', 'oo'],          isLongU: true  }        // bl - u
+      { word: 'cub',  phonemes: ['c', 'short_u', 'b'], isLongU: false },
+      { word: 'cube', phonemes: ['c', 'yoo', 'b'],     isLongU: true  },
+      { word: 'ride', phonemes: ['r', 'long_i', 'd'],  isLongU: false },
+      { word: 'rude', phonemes: ['r', 'oo', 'd'],      isLongU: true  },
+      { word: 'seat', phonemes: ['s_snake', 'long_e', 't'], isLongU: false },
+      { word: 'suit', phonemes: ['s_snake', 'oo', 't'],     isLongU: true  },
+      { word: 'blow', phonemes: ['bl', 'long_o'],      isLongU: false },
+      { word: 'blue', phonemes: ['bl', 'oo'],          isLongU: true  }
     ];
     const DISTRACTOR_POOL = 'abcdefghiklmnopqrstuvwxy'.split('');
 
     let tab2Initialized = false;
     let tab2Index = 0;
     let tab2HexLetters = [];
-    let tab2Typed = []; // array of { char, hexIdx }
+    let tab2Typed = [];
     let tab2Locked = false;
 
     function initTab2() {
@@ -1723,13 +1778,11 @@
       document.getElementById('t2-next-btn').classList.add('hidden');
       document.getElementById('t2-longu-feedback').textContent = '';
 
-      // Build 14 letters (exact word letters + distractors)
       const chars = item.word.split('');
       while (chars.length < 14) {
         const rand = DISTRACTOR_POOL[Math.floor(Math.random() * DISTRACTOR_POOL.length)];
         chars.push(rand);
       }
-      // Shuffle
       for (let i = chars.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [chars[i], chars[j]] = [chars[j], chars[i]];
@@ -1784,7 +1837,6 @@
       if (tab2Typed.length >= targetWord.length) return;
       const ch = tab2HexLetters[hexIdx];
       tab2Typed.push({ char: ch, hexIdx });
-      // Speak the clicked letter's phonics sound
       const letterSoundMap = { b: 'b', l: 'l', s: 's_snake', u: 'oo', c: 'c', k: 'k', t: 't', d: 'd', r: 'r', f: 'f' };
       if (letterSoundMap[ch]) {
         PhonicsAudio.playPhoneme(letterSoundMap[ch]);
@@ -1885,15 +1937,14 @@
 
     let tab3Initialized = false;
     let tab3Index = 0;
-    let tab3Phase = 'preview'; // 'preview' | 'announcing' | 'shuffling' | 'guessing' | 'discussion'
-    let tab3Positions = [0, 1, 2]; // maps ballIdx -> slotIdx (0=18%, 1=50%, 2=82%)
+    let tab3Phase = 'preview';
+    let tab3Positions = [0, 1, 2];
     let tab3RunId = 0;
     const SLOT_LEFTS = ['18%', '50%', '82%'];
 
-    // Fast-paced from Level 1 to 10 & longer shuffle duration to confuse and challenge students
     function getLevelSpeedConfig(idx) {
-      const swaps = 10 + idx * 2; // 10 swaps at Lv1 -> 28 swaps at Lv10
-      const ms = Math.round(340 - (idx / 9) * 200); // 340ms at Lv1 -> 140ms at Lv10
+      const swaps = 10 + idx * 2;
+      const ms = Math.round(340 - (idx / 9) * 200);
       const label = idx === 9 ? 'TURBO MAX!' : idx >= 6 ? 'BLAZING!' : idx >= 3 ? 'SUPER FAST!' : 'FAST!';
       return { swaps, ms, label };
     }
@@ -1931,7 +1982,6 @@
       document.getElementById('t3-hint-text').textContent = '👂 Listen closely to the word to find... 仔細聽要找的單字...';
       document.getElementById('t3-status-banner').textContent = '🎯 Find this word! Watch where it goes! 注意聽要找哪個單字！';
 
-      // Say the target word while the 3 words are still visible so students can spot it before shuffling
       await PhonicsAudio.speakText(lvl.target, 0.85);
       if (myRunId !== tab3RunId) return;
       await new Promise(r => setTimeout(r, 850));
@@ -1966,7 +2016,6 @@
       document.getElementById('t3-hint-text').textContent = 'Keep your eyes on the Pokeball! 盯緊精靈球！';
       renderTab3Balls(false);
 
-      // Set transition speed to match level
       for (let i = 0; i < 3; i++) {
         const el = document.getElementById(`t3-ball-${i}`);
         if (el) el.style.transition = `left ${cfg.ms}ms cubic-bezier(0.45, 0.05, 0.55, 0.95), top ${cfg.ms}ms ease`;
@@ -1978,7 +2027,6 @@
       for (let s = 0; s < cfg.swaps; s++) {
         if (myRunId !== tab3RunId || tab3Index !== idx) return;
 
-        // Pick 2 distinct balls to swap, avoiding repeating the exact same pair consecutively
         let a, b, pairKey;
         do {
           a = Math.floor(Math.random() * 3);
@@ -2023,7 +2071,6 @@
       const lvl = TAB3_LEVELS[tab3Index];
       const word = lvl.choices[ballIdx];
 
-      // Preview OR Teacher Discussion Phase: clicking any open ball speaks its word!
       if (tab3Phase === 'preview' || tab3Phase === 'discussion') {
         const pill = document.getElementById(`t3-pill-${ballIdx}`);
         if (pill) {
@@ -2081,52 +2128,159 @@
     }
 
     /* ============================================================
-       8. TAB 4: SPLIT-SCREEN BLOCK RACE (4-POINT GAP WINS, NO SFX)
+       8. TAB 4: SPLIT-SCREEN BLOCK RACE (1:30 TIMER + 3s FREEZE)
        ============================================================ */
     const TAB4_BASE_QUESTIONS = [
-      { target: 'cube',   choices: ['cube', 'cute'] },
+      { target: 'cube',   choices: ['cube', 'cure'] },
       { target: 'cute',   choices: ['cute', 'cure'] },
-      { target: 'mule',   choices: ['mule', 'mile'] },
-      { target: 'mute',   choices: ['mute', 'mine'] },
-      { target: 'dune',   choices: ['dune', 'dine'] },
-      { target: 'flute',  choices: ['flute', 'float'] },
-      { target: 'rule',   choices: ['rule', 'role'] },
-      { target: 'tube',   choices: ['tube', 'tune'] },
+      { target: 'mule',   choices: ['mule', 'mute'] },
+      { target: 'mute',   choices: ['mute', 'mut'] },
+      { target: 'dune',   choices: ['dune', 'june'] },
+      { target: 'flute',  choices: ['flute', 'flu'] },
+      { target: 'rule',   choices: ['rule', 'rupe'] },
+      { target: 'tune',   choices: ['tune', 'tube'] },
       { target: 'cruise', choices: ['cruise', 'crude'] },
-      { target: 'fruit',  choices: ['fruit', 'fries'] },
-      { target: 'juice',  choices: ['juice', 'june'] },
-      { target: 'suit',   choices: ['suit', 'sure'] },
-      { target: 'june',   choices: ['june', 'jury'] },
-      { target: 'true',   choices: ['true', 'trolls'] },
-      { target: 'glue',   choices: ['glow', 'glue'] }
+      { target: 'fruit',  choices: ['fruit', 'frute'] },
+      { target: 'juice',  choices: ['juice', 'just'] },
+      { target: 'suit',   choices: ['suit', 'sutee'] },
+      { target: 'june',   choices: ['june', 'dune'] },
+      { target: 'true',   choices: ['true', 'truth'] },
+      { target: 'glue',   choices: ['glue', 'clue'] },
+      { target: 'huge',   choices: ['huge', 'hug'] },
+      { target: 'duke',   choices: ['duke', 'duck'] },
+      { target: 'blue',   choices: ['blue', 'brew'] },
+      { target: 'fuse',   choices: ['fuse', 'fuzz'] },
+      { target: 'cue',    choices: ['cue', 'cut'] }
     ];
+
+    const TAB4_ROUND_SECONDS = 90; // 1:30 per round
+    const TAB4_FREEZE_MS = 3000;   // 3-second freeze penalty
 
     let tab4Initialized = false;
     let tab4Questions = [];
     let tab4Index = 0;
     let tab4Scores = { 1: 0, 2: 0 };
     let tab4RoundSolved = false;
-    let tab4Lockout = { 1: false, 2: false };
+    let tab4GameOver = false;
     let tab4SuddenDeath = false;
     let tab4CurrentOrder = { 1: [], 2: [] };
 
+    // Timer & Freeze state
+    let tab4TimeLeft = TAB4_ROUND_SECONDS;
+    let tab4TimerInterval = null;
+    let tab4NextQTimeout = null;
+    let tab4FreezeUntil = { 1: 0, 2: 0 };
+    let tab4FreezeIntervals = { 1: null, 2: null };
+
+    function formatTab4Time(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    function updateTab4TimerUI() {
+      const badge = document.getElementById('t4-timer-badge');
+      badge.textContent = `⏱️ ${formatTab4Time(tab4TimeLeft)}`;
+      badge.classList.toggle('timer-urgent', tab4TimeLeft <= 15 && tab4TimeLeft > 0);
+    }
+
+    function pauseTab4Timer() {
+      if (tab4TimerInterval) {
+        clearInterval(tab4TimerInterval);
+        tab4TimerInterval = null;
+      }
+    }
+
+    function resumeTab4Timer() {
+      if (tab4GameOver || tab4TimerInterval) return;
+      tab4TimerInterval = setInterval(() => {
+        if (tab4GameOver) {
+          pauseTab4Timer();
+          return;
+        }
+        tab4TimeLeft--;
+        updateTab4TimerUI();
+        if (tab4TimeLeft <= 0) {
+          pauseTab4Timer();
+          endTab4ByTimer();
+        }
+      }, 1000);
+    }
+
+    function clearTab4Freeze(team) {
+      tab4FreezeUntil[team] = 0;
+      if (tab4FreezeIntervals[team]) {
+        clearInterval(tab4FreezeIntervals[team]);
+        tab4FreezeIntervals[team] = null;
+      }
+      const overlay = document.getElementById(`t4-freeze-${team}`);
+      if (overlay) overlay.classList.remove('active');
+      const panel = document.getElementById(`t4-panel-${team}`);
+      if (panel && !tab4RoundSolved && !tab4GameOver) {
+        panel.querySelectorAll('.race-choice-btn').forEach(b => (b.disabled = false));
+      }
+    }
+
+    function triggerTab4Freeze(team) {
+      clearTab4Freeze(team);
+      tab4FreezeUntil[team] = Date.now() + TAB4_FREEZE_MS;
+
+      const panel = document.getElementById(`t4-panel-${team}`);
+      const overlay = document.getElementById(`t4-freeze-${team}`);
+      const timerLabel = document.getElementById(`t4-freeze-timer-${team}`);
+
+      panel.classList.remove('animate-shake');
+      void panel.offsetWidth;
+      panel.classList.add('animate-shake');
+      panel.querySelectorAll('.race-choice-btn').forEach(b => (b.disabled = true));
+
+      overlay.classList.add('active');
+      timerLabel.textContent = '3s';
+
+      tab4FreezeIntervals[team] = setInterval(() => {
+        const remainingMs = tab4FreezeUntil[team] - Date.now();
+        if (remainingMs <= 0 || tab4GameOver) {
+          clearTab4Freeze(team);
+        } else {
+          timerLabel.textContent = `${Math.ceil(remainingMs / 1000)}s`;
+        }
+      }, 100);
+    }
+
+    function isTab4TeamFrozen(team) {
+      return Date.now() < tab4FreezeUntil[team];
+    }
+
     function initTab4() {
       tab4Initialized = true;
+      pauseTab4Timer();
+      if (tab4NextQTimeout) {
+        clearTimeout(tab4NextQTimeout);
+        tab4NextQTimeout = null;
+      }
+      clearTab4Freeze(1);
+      clearTab4Freeze(2);
+
       tab4Questions = [...TAB4_BASE_QUESTIONS];
       tab4Index = 0;
       tab4Scores = { 1: 0, 2: 0 };
       tab4SuddenDeath = false;
       tab4RoundSolved = false;
-      tab4Lockout = { 1: false, 2: false };
+      tab4GameOver = false;
+      tab4TimeLeft = TAB4_ROUND_SECONDS;
 
+      document.getElementById('winner-modal').style.display = 'none';
       document.getElementById('t4-lane-1').innerHTML = `
         <div class="absolute left-2 bg-blue-600/95 border-2 border-blue-200 text-white font-black text-xs sm:text-sm px-2.5 py-1 rounded-lg shadow z-10">Team Blue</div>
       `;
       document.getElementById('t4-lane-2').innerHTML = `
         <div class="absolute left-2 bg-rose-600/95 border-2 border-rose-200 text-white font-black text-xs sm:text-sm px-2.5 py-1 rounded-lg shadow z-10">Red Team</div>
       `;
+
+      updateTab4TimerUI();
       updateTab4Scoreboard();
       loadTab4Question();
+      resumeTab4Timer();
     }
 
     function updateTab4Scoreboard() {
@@ -2135,7 +2289,7 @@
       const gap = Math.abs(tab4Scores[1] - tab4Scores[2]);
       const leader = tab4Scores[1] > tab4Scores[2] ? 'G1 +' : tab4Scores[2] > tab4Scores[1] ? 'G2 +' : '';
       document.getElementById('t4-gap-badge').textContent = tab4SuddenDeath
-        ? `⚡ Sudden Death — Gap: ${leader}${gap} / 4`
+        ? `⚡ Bonus Round — Gap: ${leader}${gap} / 4`
         : `Gap: ${leader}${gap} / 4 to Win!`;
       document.getElementById('t4-q-counter').textContent = tab4SuddenDeath
         ? `Bonus Q${tab4Index + 1}`
@@ -2143,29 +2297,33 @@
     }
 
     function loadTab4Question() {
+      if (tab4GameOver) return;
       tab4RoundSolved = false;
-      tab4Lockout = { 1: false, 2: false };
       updateTab4Scoreboard();
 
       const q = tab4Questions[tab4Index];
-      // Randomize left/right button order independently or together
       const shuffled = Math.random() < 0.5 ? [q.choices[0], q.choices[1]] : [q.choices[1], q.choices[0]];
       tab4CurrentOrder[1] = [...shuffled];
       tab4CurrentOrder[2] = [...shuffled];
 
+      const frozen1 = isTab4TeamFrozen(1);
+      const frozen2 = isTab4TeamFrozen(2);
+
       document.getElementById('t4-choices-1').innerHTML = shuffled.map((w, i) => `
-        <button id="t4-btn-1-${i}" onclick="answerTab4(1, '${w}', this)" class="race-choice-btn phonics-word bg-gradient-to-b from-blue-400 to-blue-600 hover:from-blue-300 hover:to-blue-500 text-white">
+        <button id="t4-btn-1-${i}" ${frozen1 ? 'disabled' : ''} onclick="answerTab4(1, '${w}', this)" class="race-choice-btn phonics-word bg-gradient-to-b from-blue-400 to-blue-600 hover:from-blue-300 hover:to-blue-500 text-white">
           ${w}
         </button>
       `).join('');
 
       document.getElementById('t4-choices-2').innerHTML = shuffled.map((w, i) => `
-        <button id="t4-btn-2-${i}" onclick="answerTab4(2, '${w}', this)" class="race-choice-btn phonics-word bg-gradient-to-b from-rose-400 to-rose-600 hover:from-rose-300 hover:to-rose-500 text-white">
+        <button id="t4-btn-2-${i}" ${frozen2 ? 'disabled' : ''} onclick="answerTab4(2, '${w}', this)" class="race-choice-btn phonics-word bg-gradient-to-b from-rose-400 to-rose-600 hover:from-rose-300 hover:to-rose-500 text-white">
           ${w}
         </button>
       `).join('');
 
-      setTimeout(() => speakTab4Target(), 250);
+      setTimeout(() => {
+        if (!tab4GameOver) speakTab4Target();
+      }, 250);
     }
 
     function speakTab4Target() {
@@ -2174,7 +2332,7 @@
     }
 
     function answerTab4(team, chosenWord, btnEl) {
-      if (tab4RoundSolved || tab4Lockout[team]) return;
+      if (tab4GameOver || tab4RoundSolved || isTab4TeamFrozen(team)) return;
       const q = tab4Questions[tab4Index];
 
       if (chosenWord === q.target) {
@@ -2189,17 +2347,21 @@
 
         // Check 4-point gap victory condition
         if (Math.abs(tab4Scores[1] - tab4Scores[2]) >= 4) {
-          setTimeout(() => showTab4Winner(team), 700);
+          tab4GameOver = true;
+          pauseTab4Timer();
+          clearTab4Freeze(1);
+          clearTab4Freeze(2);
+          setTimeout(() => showTab4Winner(team, '4-Point Gap Achieved!'), 700);
           return;
         }
 
-        // Automatically advance to next question after ~950ms
-        setTimeout(() => {
+        // Advance to next question after ~950ms
+        tab4NextQTimeout = setTimeout(() => {
+          if (tab4GameOver) return;
           tab4Index++;
           if (tab4Index >= tab4Questions.length) {
             tab4SuddenDeath = true;
             tab4Index = 0;
-            // Reshuffle for sudden death bonus rounds
             for (let i = tab4Questions.length - 1; i > 0; i--) {
               const j = Math.floor(Math.random() * (i + 1));
               [tab4Questions[i], tab4Questions[j]] = [tab4Questions[j], tab4Questions[i]];
@@ -2208,19 +2370,27 @@
           loadTab4Question();
         }, 950);
       } else {
-        // Wrong answer: shake + 1.2s lockout for this team (no SFX)
-        tab4Lockout[team] = true;
-        const panel = document.getElementById(`t4-panel-${team}`);
-        panel.classList.remove('animate-shake');
-        void panel.offsetWidth;
-        panel.classList.add('animate-shake');
-        panel.querySelectorAll('button').forEach(b => (b.disabled = true));
-        setTimeout(() => {
-          tab4Lockout[team] = false;
-          if (!tab4RoundSolved) {
-            panel.querySelectorAll('button').forEach(b => (b.disabled = false));
-          }
-        }, 1200);
+        // Wrong answer: 3-second freeze penalty for this player
+        triggerTab4Freeze(team);
+      }
+    }
+
+    function endTab4ByTimer() {
+      tab4GameOver = true;
+      tab4RoundSolved = true;
+      if (tab4NextQTimeout) {
+        clearTimeout(tab4NextQTimeout);
+        tab4NextQTimeout = null;
+      }
+      clearTab4Freeze(1);
+      clearTab4Freeze(2);
+
+      if (tab4Scores[1] > tab4Scores[2]) {
+        showTab4Winner(1, "⏱️ Time's Up! (1:30 Finished)");
+      } else if (tab4Scores[2] > tab4Scores[1]) {
+        showTab4Winner(2, "⏱️ Time's Up! (1:30 Finished)");
+      } else {
+        showTab4Winner(0, "⏱️ Time's Up! Both teams tied!");
       }
     }
 
@@ -2239,11 +2409,22 @@
       lane.appendChild(block);
     }
 
-    function showTab4Winner(team) {
-      document.getElementById('winner-title').textContent = team === 1 ? '🔵 Group 1 Wins! 第一組獲勝！' : '🔴 Group 2 Wins! 第二組獲勝！';
-      document.getElementById('winner-subtitle').textContent = `Final Score: Group 1 (${tab4Scores[1]}) — Group 2 (${tab4Scores[2]}) | 4-Point Gap Achieved!`;
+    function showTab4Winner(team, reasonText) {
+      const emojiEl = document.getElementById('winner-emoji');
+      const titleEl = document.getElementById('winner-title');
+      const subEl = document.getElementById('winner-subtitle');
+
+      if (team === 0) {
+        emojiEl.textContent = '🤝⏱️';
+        titleEl.textContent = "It's a Tie! 平手！";
+      } else {
+        emojiEl.textContent = '🏆🎉';
+        titleEl.textContent = team === 1 ? '🔵 Group 1 Wins! 第一組獲勝！' : '🔴 Group 2 Wins! 第二組獲勝！';
+        launchConfetti();
+      }
+
+      subEl.textContent = `Final Score: Group 1 (${tab4Scores[1]}) — Group 2 (${tab4Scores[2]}) | ${reasonText}`;
       document.getElementById('winner-modal').style.display = 'flex';
-      launchConfetti();
     }
 
     function closeWinnerAndRestart() {
@@ -2267,7 +2448,7 @@
 
     // Keyboard shortcuts for Tab 4 (Group 1: A/S, Group 2: K/L)
     window.addEventListener('keydown', e => {
-      if (currentTab !== 4 || document.getElementById('instructions-overlay').style.display === 'flex') return;
+      if (currentTab !== 4 || tab4GameOver || document.getElementById('instructions-overlay').style.display === 'flex') return;
       const k = e.key.toLowerCase();
       if (k === 'a' && tab4CurrentOrder[1][0]) answerTab4(1, tab4CurrentOrder[1][0], document.getElementById('t4-btn-1-0'));
       if (k === 's' && tab4CurrentOrder[1][1]) answerTab4(1, tab4CurrentOrder[1][1], document.getElementById('t4-btn-1-1'));
