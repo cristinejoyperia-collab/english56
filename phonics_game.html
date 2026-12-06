@@ -461,7 +461,7 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: left 0.45s cubic-bezier(0.45, 0.05, 0.55, 0.95), top 0.45s ease;
+      transition: left 0.3s cubic-bezier(0.45, 0.05, 0.55, 0.95), top 0.3s ease;
     }
     .shuffle-ball.arc-up {
       top: 32%;
@@ -718,7 +718,10 @@
       <section id="tab-1" class="tab-pane active">
         <!-- Top Reserved Zone for Draggable Bubbles (NO words shown at top!) -->
         <div class="w-full h-[112px] shrink-0 flex items-center justify-end px-4 relative z-20 pointer-events-none">
-          <div class="pointer-events-auto flex items-center gap-2">
+          <div class="pointer-events-auto flex flex-wrap items-center justify-end gap-2">
+            <button id="t1-mute-poke-btn" onclick="toggleTab1PokeballMute()" class="px-3 py-2 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 border border-emerald-200 text-xs sm:text-sm font-bold text-white shadow-lg transition">
+              🔊 Pokeball Sound: ON
+            </button>
             <button onclick="resetTab1Bubbles()" class="px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-white/25 text-xs sm:text-sm font-bold text-white shadow-lg">
               🔄 Reset Bubbles
             </button>
@@ -829,7 +832,7 @@
             <span class="text-2xl">⚡</span>
             <div>
               <div id="t3-level-label" class="text-lg sm:text-xl font-black text-white">Level 1 / 10</div>
-              <div id="t3-speed-label" class="text-xs sm:text-sm font-bold text-amber-300">Speed: Gentle (3 swaps)</div>
+              <div id="t3-speed-label" class="text-xs sm:text-sm font-bold text-amber-300">Speed: Fast (10 swaps)</div>
             </div>
           </div>
 
@@ -1036,9 +1039,9 @@
 
     /* ============================================================
        2. PHONICS AUDIO ENGINE (Web Speech API + Web Audio API)
-       - Realistic synthesized snake "sssss" sound for 's'
-       - Silent 'e' never speaks
-       - Graceful synthesized SFX fallbacks for correct.mp3 / wrong.mp3
+          - Realistic synthesized snake "sssss" sound for 's'
+          - Silent 'e' never speaks
+          - Graceful synthesized SFX fallbacks for correct.mp3 / wrong.mp3
        ============================================================ */
     const PhonicsAudio = (() => {
       let audioCtx = null;
@@ -1369,9 +1372,9 @@
         steps: [
           ['Click any of the 4 colorful bubbles at the top to reveal its 2 phonics words.', '點擊畫面上方四個彩色發音泡泡，即可顯示對應的兩個單字。'],
           ['You can also drag the bubbles anywhere on the screen!', '你也可以自由拖曳這些發音泡泡到畫面任何位置！'],
-          ['Click each closed Pokeball to open it and hear the AI sound out each letter.', '點擊關閉的精靈球打開它，聆聽 AI 唸出每個字母的發音。'],
+          ['Click each closed Pokeball to open it and hear the AI sound out each letter (or toggle "Pokeball Sound" to mute until the teacher allows it).', '點擊關閉的精靈球打開它，聆聽 AI 唸出每個字母的發音（老師可切換「Pokeball Sound」靜音模式，待允許後再播放發音）。'],
           ['Watch out for Silent "e" 🤫 (it makes no sound!) and the snake "s" (sss).', '注意不發音的 Silent "e" 🤫（不會發出聲音）以及像蛇一樣的「s」(sss) 音。'],
-          ['Click "🔊 Say Word" to hear the whole word and view its animated GIF.', '點擊「🔊 Say Word」聽完整單字發音並欣賞動畫圖片。']
+          ['Click "🔊 Hear Word" or "🔊 Sound Out" to hear the whole word and view its animated GIF.', '點擊「🔊 Hear Word」或「🔊 Sound Out」聽完整單字發音並欣賞動畫圖片。']
         ],
         vocab: [
           ['cute', '可愛的'], ['tube', '管子'], ['flute', '長笛'], ['luke', '路克'],
@@ -1397,7 +1400,7 @@
         titleZh: '第三關：精靈球大洗牌挑戰',
         steps: [
           ['First, click any of the 3 open Pokeballs or "Listen to All Words" so students can hear all 3 words.', '首先點擊三個打開的精靈球或「唸出全部單字」，讓學生先聽完三個單字的發音。'],
-          ['Click "Say Target & Shuffle!" — the AI will say the word to find, then close and shuffle the Pokeballs!', '點擊「唸出題目並洗牌」，AI 會先唸出要找的單字，接著關閉精靈球開始洗牌（速度隨關卡變快）！'],
+          ['Click "Say Target & Shuffle!" — the AI will say the word to find, then close and shuffle the Pokeballs quickly!', '點擊「唸出題目並洗牌」，AI 會先唸出要找的單字，接著關閉精靈球開始高速長時間洗牌！'],
           ['Track the right Pokeball and click it after shuffling stops!', '洗牌結束後，點擊正確的精靈球作答！'],
           ['After finding it, all 3 Pokeballs open for class discussion. Click any word or "Listen to All Words" before clicking Next Question!', '答對後三個精靈球會全部打開供老師講解。可點擊任一單字或「唸出全部單字」，討論完再按下一題！']
         ],
@@ -1497,6 +1500,19 @@
 
     let tab1SelectedGroup = null;
     let tab1BubblesPositioned = false;
+    let tab1MutePokeball = false; // Teacher toggle: mute pokeball click sound until allowed
+
+    function toggleTab1PokeballMute() {
+      tab1MutePokeball = !tab1MutePokeball;
+      const btn = document.getElementById('t1-mute-poke-btn');
+      if (tab1MutePokeball) {
+        btn.textContent = '🔇 Pokeball Sound: MUTED';
+        btn.className = 'px-3 py-2 rounded-xl bg-rose-600/90 hover:bg-rose-500 border border-rose-200 text-xs sm:text-sm font-bold text-white shadow-lg transition';
+      } else {
+        btn.textContent = '🔊 Pokeball Sound: ON';
+        btn.className = 'px-3 py-2 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 border border-emerald-200 text-xs sm:text-sm font-bold text-white shadow-lg transition';
+      }
+    }
 
     function positionTab1Bubbles() {
       const ids = ['bubble-yoo', 'bubble-u', 'bubble-ue', 'bubble-ui'];
@@ -1609,14 +1625,15 @@
     async function soundOutTab1Word(groupKey, wIdx) {
       const item = TAB1_DATA[groupKey].words[wIdx];
       for (let pIdx = 0; pIdx < item.parts.length; pIdx++) {
-        clickTab1Pokeball(groupKey, wIdx, pIdx);
+        // Teacher-triggered Sound Out always reveals the phoneme sound
+        clickTab1Pokeball(groupKey, wIdx, pIdx, true);
         await new Promise(r => setTimeout(r, 620));
       }
       await new Promise(r => setTimeout(r, 180));
       sayTab1WholeWord(item.word, wIdx);
     }
 
-    function clickTab1Pokeball(groupKey, wIdx, pIdx) {
+    function clickTab1Pokeball(groupKey, wIdx, pIdx, forceSound = false) {
       const part = TAB1_DATA[groupKey].words[wIdx].parts[pIdx];
       const slot = document.getElementById(`t1-poke-${wIdx}-${pIdx}`);
       const isOpen = slot.dataset.open === 'true';
@@ -1648,8 +1665,8 @@
         slot.classList.add('animate-wiggle');
       }
 
-      // Play phoneme sound (silent e makes NO sound!)
-      if (!part.silent) {
+      // Play phoneme sound ONLY if not silent AND (Pokeball Sound is ON or teacher clicked Sound Out)
+      if (!part.silent && (!tab1MutePokeball || forceSound)) {
         PhonicsAudio.playPhoneme(part.sound);
       }
     }
@@ -1851,7 +1868,7 @@
     }
 
     /* ============================================================
-       7. TAB 3: POKEBALL SHUFFLE (10 LEVELS + TEACHER DISCUSSION)
+       7. TAB 3: POKEBALL SHUFFLE (10 FAST & LONGER LEVELS)
        ============================================================ */
     const TAB3_LEVELS = [
       { target: 'cube',  choices: ['cube', 'cute', 'cure'] },
@@ -1873,10 +1890,11 @@
     let tab3RunId = 0;
     const SLOT_LEFTS = ['18%', '50%', '82%'];
 
+    // Fast-paced from Level 1 to 10 & longer shuffle duration to confuse and challenge students
     function getLevelSpeedConfig(idx) {
-      const swaps = 3 + Math.round((idx / 9) * 7); // 3 swaps at Lv1 -> 10 swaps at Lv10
-      const ms = Math.round(700 - (idx / 9) * 480); // 700ms at Lv1 -> 220ms at Lv10
-      const label = idx === 9 ? 'MAX!' : `${idx + 1}x`;
+      const swaps = 10 + idx * 2; // 10 swaps at Lv1 -> 28 swaps at Lv10
+      const ms = Math.round(340 - (idx / 9) * 200); // 340ms at Lv1 -> 140ms at Lv10
+      const label = idx === 9 ? 'TURBO MAX!' : idx >= 6 ? 'BLAZING!' : idx >= 3 ? 'SUPER FAST!' : 'FAST!';
       return { swaps, ms, label };
     }
 
@@ -1916,7 +1934,7 @@
       // Say the target word while the 3 words are still visible so students can spot it before shuffling
       await PhonicsAudio.speakText(lvl.target, 0.85);
       if (myRunId !== tab3RunId) return;
-      await new Promise(r => setTimeout(r, 900));
+      await new Promise(r => setTimeout(r, 850));
       if (myRunId !== tab3RunId) return;
 
       runTab3Shuffle(idx, cfg, myRunId);
@@ -1944,7 +1962,7 @@
 
     async function runTab3Shuffle(idx, cfg, myRunId) {
       tab3Phase = 'shuffling';
-      document.getElementById('t3-status-banner').textContent = '🌀 Shuffling... 洗牌中！';
+      document.getElementById('t3-status-banner').textContent = '🌀 Fast Shuffling... 高速洗牌中！';
       document.getElementById('t3-hint-text').textContent = 'Keep your eyes on the Pokeball! 盯緊精靈球！';
       renderTab3Balls(false);
 
@@ -1954,14 +1972,21 @@
         if (el) el.style.transition = `left ${cfg.ms}ms cubic-bezier(0.45, 0.05, 0.55, 0.95), top ${cfg.ms}ms ease`;
       }
 
-      await new Promise(r => setTimeout(r, 250));
+      await new Promise(r => setTimeout(r, 180));
 
+      let lastPairKey = '';
       for (let s = 0; s < cfg.swaps; s++) {
         if (myRunId !== tab3RunId || tab3Index !== idx) return;
-        // Pick 2 distinct balls to swap
-        const a = Math.floor(Math.random() * 3);
-        let b = Math.floor(Math.random() * 3);
-        while (b === a) b = Math.floor(Math.random() * 3);
+
+        // Pick 2 distinct balls to swap, avoiding repeating the exact same pair consecutively
+        let a, b, pairKey;
+        do {
+          a = Math.floor(Math.random() * 3);
+          b = Math.floor(Math.random() * 3);
+          while (b === a) b = Math.floor(Math.random() * 3);
+          pairKey = a < b ? `${a}-${b}` : `${b}-${a}`;
+        } while (pairKey === lastPairKey);
+        lastPairKey = pairKey;
 
         const temp = tab3Positions[a];
         tab3Positions[a] = tab3Positions[b];
@@ -1975,7 +2000,7 @@
           elA.style.left = SLOT_LEFTS[tab3Positions[a]];
           elB.style.left = SLOT_LEFTS[tab3Positions[b]];
         }
-        await new Promise(r => setTimeout(r, cfg.ms * 0.6));
+        await new Promise(r => setTimeout(r, cfg.ms * 0.55));
         if (elA && elB) {
           elA.classList.remove('arc-up');
           elB.classList.remove('arc-down');
@@ -2056,7 +2081,7 @@
     }
 
     /* ============================================================
-       8. TAB 4: SPLIT-SCREEN BLOCK RACE (4-POINT GAP WINS)
+       8. TAB 4: SPLIT-SCREEN BLOCK RACE (4-POINT GAP WINS, NO SFX)
        ============================================================ */
     const TAB4_BASE_QUESTIONS = [
       { target: 'cube',   choices: ['cube', 'cute'] },
@@ -2155,7 +2180,6 @@
       if (chosenWord === q.target) {
         tab4RoundSolved = true;
         tab4Scores[team]++;
-        PhonicsAudio.playSFX('correct');
         if (btnEl) {
           btnEl.style.background = 'linear-gradient(180deg, #4ade80, #16a34a)';
           btnEl.style.borderColor = '#fef08a';
@@ -2184,8 +2208,7 @@
           loadTab4Question();
         }, 950);
       } else {
-        // Wrong answer: shake + 1.2s lockout for this team
-        PhonicsAudio.playSFX('wrong');
+        // Wrong answer: shake + 1.2s lockout for this team (no SFX)
         tab4Lockout[team] = true;
         const panel = document.getElementById(`t4-panel-${team}`);
         panel.classList.remove('animate-shake');
