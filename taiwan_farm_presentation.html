@@ -80,7 +80,7 @@
       backdrop-filter: blur(2px);
     }
 
-    /* Slides 8-20: supermarket */
+    /* Slides 8-22: supermarket */
     #bgSupermarket {
       background-size: cover;
       background-position: center;
@@ -316,7 +316,7 @@
         <span class="hidden sm:inline text-xs md:text-sm">Slides 目錄</span>
       </button>
       <div class="flex items-center gap-2">
-        <span id="slideCounterBadge" class="text-xs font-black px-2.5 py-1 rounded-full bg-farm-100 text-farm-800 whitespace-nowrap">1 / 20</span>
+        <span id="slideCounterBadge" class="text-xs font-black px-2.5 py-1 rounded-full bg-farm-100 text-farm-800 whitespace-nowrap">1 / 22</span>
         <span id="slideTitleHeader" class="font-extrabold text-farm-900 text-xs sm:text-sm md:text-base truncate max-w-[140px] sm:max-w-xs md:max-w-md">Cover / 封面</span>
       </div>
     </div>
@@ -622,8 +622,46 @@
     <!-- SLIDES 8-17: VOTING SLIDES MOUNTED BY JS -->
     <div id="votingSlidesMount"></div>
 
-    <!-- SLIDE 18: INTERACTIVE CLASSIFICATION BOARD -->
+    <!-- SLIDE 18: VOTING SUMMARY (NEW) -->
     <section id="slide-18" class="slide absolute inset-0 w-full h-full flex-col p-3 sm:p-5 overflow-y-auto">
+      <div class="max-w-7xl w-full mx-auto flex flex-col h-full gap-3">
+        <!-- Header Bar -->
+        <div class="bg-white/95 backdrop-blur rounded-2xl px-4 py-2.5 shadow-lg border border-white flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2.5">
+            <span class="w-10 h-10 rounded-xl bg-sun-400 text-farm-900 flex items-center justify-center text-xl shadow-xs">
+              <i class="fa-solid fa-chart-column"></i>
+            </span>
+            <div>
+              <h2 class="text-lg sm:text-2xl font-black text-farm-900 leading-tight">
+                Class Voting Summary <span class="text-amber-700">｜ 大家最想買什麼？投票結果總覽</span>
+              </h2>
+              <p class="text-xs sm:text-sm font-bold text-gray-600">
+                Live results from all 10 supermarket rounds / 超市 10 輪即時投票統計
+              </p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btnSummaryToggleOrganic" class="px-3.5 py-2 rounded-xl bg-farm-600 hover:bg-farm-700 text-white font-black text-xs sm:text-sm shadow transition flex items-center gap-1.5">
+              <i class="fa-solid fa-leaf"></i>
+              <span>Reveal Organic Tally / 揭曉有機比例</span>
+            </button>
+            <button type="button" id="btnResetAllVotes" class="px-3 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-extrabold text-xs sm:text-sm transition flex items-center gap-1.5">
+              <i class="fa-solid fa-rotate-left"></i>
+              <span>Reset All / 全部重設</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Overall Tally Banner -->
+        <div id="voteSummaryOverview" class="bg-white/95 backdrop-blur rounded-2xl p-3.5 shadow-md border border-farm-200 shrink-0"></div>
+
+        <!-- 10-Pair Results Grid -->
+        <div id="voteSummaryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 flex-1 min-h-0 overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+    <!-- SLIDE 19: INTERACTIVE CLASSIFICATION BOARD -->
+    <section id="slide-19" class="slide absolute inset-0 w-full h-full flex-col p-3 sm:p-5 overflow-y-auto">
       <div class="max-w-7xl w-full mx-auto flex flex-col h-full gap-3">
         <div class="bg-white/95 backdrop-blur rounded-2xl px-4 py-2.5 shadow-lg border border-white flex flex-wrap items-center justify-between gap-2 shrink-0">
           <div class="flex items-center gap-2.5">
@@ -673,8 +711,8 @@
       </div>
     </section>
 
-    <!-- SLIDE 19: EARTH IN POOR CONDITION -->
-    <section id="slide-19" class="slide absolute inset-0 w-full h-full flex-col items-center justify-center p-4 sm:p-8">
+    <!-- SLIDE 20: EARTH IN POOR CONDITION -->
+    <section id="slide-20" class="slide absolute inset-0 w-full h-full flex-col items-center justify-center p-4 sm:p-8">
       <div class="max-w-5xl w-full h-full bg-white/95 backdrop-blur rounded-3xl p-6 sm:p-8 shadow-2xl border-4 border-rose-200 flex flex-col items-center justify-center">
         <span class="px-4 py-1 rounded-full bg-rose-100 text-rose-700 font-black text-xs sm:text-sm uppercase mb-2">Protect Our Planet • 愛護我們的地球</span>
         <h2 class="text-2xl sm:text-4xl md:text-5xl font-black text-gray-900 text-center leading-tight">
@@ -692,8 +730,49 @@
       </div>
     </section>
 
-    <!-- SLIDE 20: FINAL CLOSING SLIDE -->
-    <section id="slide-20" class="slide absolute inset-0 w-full h-full flex-col items-center justify-center p-6 sm:p-10 text-center">
+    <!-- SLIDE 21: WHAT ARE ORGANIC PRODUCTS? (NEW - BEFORE END OF PRESENTATION) -->
+    <section id="slide-21" class="slide absolute inset-0 w-full h-full flex-col items-center justify-center p-5 sm:p-10 text-center">
+      <div class="max-w-5xl w-full bg-white/95 backdrop-blur rounded-3xl p-7 sm:p-12 shadow-2xl border-4 border-farm-300 flex flex-col items-center">
+        <span class="px-4 py-1.5 rounded-full bg-farm-100 text-farm-800 font-black text-xs sm:text-sm uppercase tracking-wider mb-5">
+          <i class="fa-solid fa-seedling mr-1.5 text-farm-600"></i>What Are Organic Products? • 什麼是有機產品？
+        </span>
+
+        <h2 class="text-2xl sm:text-4xl md:text-5xl font-black text-farm-900 leading-snug mb-5">
+          Organic products are foods and everyday items made the natural way—without using harsh, man-made chemicals.
+        </h2>
+
+        <p class="text-lg sm:text-2xl md:text-3xl font-extrabold text-farm-700 bg-farm-50 border-2 border-farm-200 rounded-2xl px-6 py-4 leading-relaxed mb-8">
+          有機產品是用最自然的方式製作的食物和日常用品——不使用刺鼻的人造化學物質。
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full max-w-4xl">
+          <div class="bg-farm-50 rounded-2xl p-4 border-2 border-farm-200 flex flex-col items-center">
+            <div class="w-14 h-14 rounded-2xl bg-farm-600 text-white flex items-center justify-center text-2xl shadow mb-2.5">
+              <i class="fa-solid fa-apple-whole"></i>
+            </div>
+            <p class="font-black text-farm-900 text-base sm:text-lg">Foods &amp; Everyday Items</p>
+            <p class="font-bold text-farm-700 text-xs sm:text-sm">食物與日常用品</p>
+          </div>
+          <div class="bg-sun-50 rounded-2xl p-4 border-2 border-sun-200 flex flex-col items-center">
+            <div class="w-14 h-14 rounded-2xl bg-sun-500 text-white flex items-center justify-center text-2xl shadow mb-2.5">
+              <i class="fa-solid fa-leaf"></i>
+            </div>
+            <p class="font-black text-amber-950 text-base sm:text-lg">Made the Natural Way</p>
+            <p class="font-bold text-amber-800 text-xs sm:text-sm">採用最自然的方式</p>
+          </div>
+          <div class="bg-emerald-50 rounded-2xl p-4 border-2 border-emerald-200 flex flex-col items-center">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-2xl shadow mb-2.5">
+              <i class="fa-solid fa-flask-vial"></i>
+            </div>
+            <p class="font-black text-emerald-950 text-base sm:text-lg">No Harsh Chemicals</p>
+            <p class="font-bold text-emerald-800 text-xs sm:text-sm">無刺鼻人造化學物質</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 22: FINAL CLOSING SLIDE -->
+    <section id="slide-22" class="slide absolute inset-0 w-full h-full flex-col items-center justify-center p-6 sm:p-10 text-center">
       <div class="max-w-4xl w-full bg-gradient-to-br from-farm-800/95 via-farm-700/95 to-emerald-900/95 backdrop-blur rounded-3xl p-8 sm:p-12 shadow-2xl border-4 border-white/40 flex flex-col items-center">
         <div class="relative w-52 h-52 sm:w-60 sm:h-60 rounded-3xl bg-white p-4 shadow-2xl mb-7 flex items-center justify-center img-slot-wrapper">
           <img data-base="organic_logo" data-label="Organic Logo / 有機標章" alt="Organic Logo" class="w-full h-full object-contain rounded-2xl" />
@@ -794,7 +873,7 @@
     </div>
   </div>
 
-  <!-- ==================== PRODUCT INSPECTOR ZOOM LIGHTBOX (SLIDE 18) ==================== -->
+  <!-- ==================== PRODUCT INSPECTOR ZOOM LIGHTBOX (SLIDE 19) ==================== -->
   <div id="zoomModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-6">
     <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] shadow-2xl border-4 border-farm-300 flex flex-col overflow-hidden">
       <div class="bg-farm-800 text-white px-4 sm:px-6 py-3 flex items-center justify-between gap-3 shrink-0">
@@ -862,7 +941,7 @@
       // =======================================================================
       // 1. DATA DEFINITIONS
       // =======================================================================
-      const TOTAL_SLIDES = 20;
+      const TOTAL_SLIDES = 22;
 
       const SLIDE_TITLES = [
         'Cover / 封面',
@@ -882,8 +961,10 @@
         'Vote 8: Character Snacks / 造型零食',
         'Vote 9: Fruit & Candy / 果乾與糖果',
         'Vote 10: Seaweed Snacks / 海苔點心',
+        'Voting Summary / 投票結果總覽',
         'Classification Board / 有機分類看板',
         'Why Buy Organic? / 保護地球',
+        'What is Organic? / 什麼是有機產品？',
         'Support Organic / 支持有機產品'
       ];
 
@@ -996,6 +1077,7 @@
         votesState[p.slide] = { left: 0, right: 0 };
       });
 
+      let summaryOrganicRevealed = false;
       let boardLabelsVisible = true;
       let zoomModalOpen = false;
       let currentZoomIdx = 0;
@@ -1123,6 +1205,7 @@
         });
 
         renderFarmOverlay();
+        if (currentSlide === 18) renderVoteSummary();
         showToast('Updated ' + activeUploadBase + ' / 圖片已更新');
       });
 
@@ -1161,6 +1244,11 @@
         const target = document.getElementById('slide-' + num);
         if (target) target.classList.add('active');
 
+        // Refresh live voting summary when entering Slide 18
+        if (num === 18) {
+          renderVoteSummary();
+        }
+
         // Hide top nav on Slide 1
         const topNav = document.getElementById('topNavBar');
         if (num === 1) {
@@ -1174,7 +1262,7 @@
         // Toggle dynamic backgrounds
         document.getElementById('bgFarmStatic').classList.toggle('active', num === 2);
         document.getElementById('bgAnimatedFarm').classList.toggle('active', num >= 3 && num <= 7);
-        document.getElementById('bgSupermarket').classList.toggle('active', num >= 8 && num <= 20);
+        document.getElementById('bgSupermarket').classList.toggle('active', num >= 8 && num <= TOTAL_SLIDES);
 
         // Update nav indicators
         document.getElementById('slideCounterBadge').textContent = num + ' / ' + TOTAL_SLIDES;
@@ -1565,7 +1653,7 @@
       }
 
       // =======================================================================
-      // 8. SLIDES 8-17: PRODUCT VOTING
+      // 8. SLIDES 8-17: PRODUCT VOTING & SLIDE 18: VOTING SUMMARY
       // =======================================================================
       function buildVotingSlides() {
         const mount = document.getElementById('votingSlidesMount');
@@ -1655,10 +1743,191 @@
         document.getElementById('vote-count-' + slideNum + '-right').textContent = st.right;
         document.getElementById('vote-pct-' + slideNum + '-right').textContent = rightPct + '%';
         document.getElementById('vote-bar-' + slideNum + '-right').style.width = rightPct + '%';
+
+        if (currentSlide === 18) {
+          renderVoteSummary();
+        }
+      }
+
+      function renderVoteSummary() {
+        const overviewEl = document.getElementById('voteSummaryOverview');
+        const gridEl = document.getElementById('voteSummaryGrid');
+        if (!overviewEl || !gridEl) return;
+
+        let totalOrganicVotes = 0;
+        let totalRegularVotes = 0;
+        let organicWins = 0;
+        let regularWins = 0;
+        let tiesCount = 0;
+
+        PRODUCT_PAIRS.forEach(p => {
+          const st = votesState[p.slide];
+          const orgVotes = p.flip ? st.right : st.left;
+          const regVotes = p.flip ? st.left : st.right;
+          totalOrganicVotes += orgVotes;
+          totalRegularVotes += regVotes;
+          if (orgVotes > regVotes) organicWins++;
+          else if (regVotes > orgVotes) regularWins++;
+          else if (orgVotes + regVotes > 0) tiesCount++;
+        });
+
+        const grandTotal = totalOrganicVotes + totalRegularVotes;
+        const orgPct = grandTotal === 0 ? 0 : Math.round((totalOrganicVotes / grandTotal) * 100);
+        const regPct = grandTotal === 0 ? 0 : Math.round((totalRegularVotes / grandTotal) * 100);
+
+        // Update toggle button label
+        const toggleBtn = document.getElementById('btnSummaryToggleOrganic');
+        if (toggleBtn) {
+          toggleBtn.innerHTML = summaryOrganicRevealed
+            ? '<i class="fa-solid fa-eye-slash"></i><span>Hide Organic Tally / 隱藏有機比例</span>'
+            : '<i class="fa-solid fa-leaf"></i><span>Reveal Organic Tally / 揭曉有機比例</span>';
+        }
+
+        // Overview Banner
+        if (summaryOrganicRevealed) {
+          overviewEl.innerHTML =
+            '<div class="flex flex-col md:flex-row items-center justify-between gap-4">' +
+              '<div class="flex flex-wrap items-center gap-3">' +
+                '<div class="px-4 py-2 rounded-2xl bg-farm-100 border border-farm-300 text-center">' +
+                  '<div class="text-xs font-extrabold text-farm-700">Organic / 有機產品</div>' +
+                  '<div class="text-2xl font-black text-farm-800">' + totalOrganicVotes + ' <span class="text-sm font-bold">票 (' + orgPct + '%)</span></div>' +
+                '</div>' +
+                '<div class="px-4 py-2 rounded-2xl bg-sun-100 border border-sun-300 text-center">' +
+                  '<div class="text-xs font-extrabold text-amber-800">Non-Organic / 非有機產品</div>' +
+                  '<div class="text-2xl font-black text-amber-900">' + totalRegularVotes + ' <span class="text-sm font-bold">票 (' + regPct + '%)</span></div>' +
+                '</div>' +
+                '<div class="px-4 py-2 rounded-2xl bg-gray-100 border border-gray-200 text-center">' +
+                  '<div class="text-xs font-extrabold text-gray-600">Total Votes / 總票數</div>' +
+                  '<div class="text-2xl font-black text-gray-900">' + grandTotal + ' <span class="text-sm font-bold">票</span></div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="flex-1 w-full md:max-w-md">' +
+                '<div class="flex justify-between text-xs font-black mb-1">' +
+                  '<span class="text-farm-700"><i class="fa-solid fa-leaf mr-1"></i>Organic ' + orgPct + '% (' + organicWins + ' wins)</span>' +
+                  '<span class="text-amber-700">Non-Organic ' + regPct + '% (' + regularWins + ' wins)<i class="fa-solid fa-box ml-1"></i></span>' +
+                '</div>' +
+                '<div class="w-full h-4 bg-gray-200 rounded-full overflow-hidden flex">' +
+                  '<div class="h-full bg-farm-500 transition-all duration-300" style="width:' + orgPct + '%;"></div>' +
+                  '<div class="h-full bg-sun-500 transition-all duration-300" style="width:' + regPct + '%;"></div>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+        } else {
+          overviewEl.innerHTML =
+            '<div class="flex flex-wrap items-center justify-between gap-3">' +
+              '<div class="flex items-center gap-3">' +
+                '<div class="px-4 py-2 rounded-2xl bg-farm-100 border border-farm-200 text-center">' +
+                  '<div class="text-xs font-extrabold text-farm-700">Total Votes Cast / 總投票數</div>' +
+                  '<div class="text-2xl font-black text-farm-900">' + grandTotal + ' <span class="text-sm font-bold">票</span></div>' +
+                '</div>' +
+                '<p class="text-sm sm:text-base font-extrabold text-gray-700">' +
+                  'Look at the class favorites below! Click <span class="text-farm-700 font-black">"Reveal Organic Tally"</span> when ready to check how many were organic.' +
+                  '<span class="block text-xs sm:text-sm text-farm-700">看看全班最喜歡買哪些產品！準備好時點擊「揭曉有機比例」來看看結果吧！</span>' +
+                '</p>' +
+              '</div>' +
+            '</div>';
+        }
+
+        // Per-Pair Summary Cards
+        gridEl.innerHTML = '';
+        PRODUCT_PAIRS.forEach(p => {
+          const st = votesState[p.slide];
+          const leftItem = p.flip ? p.regular : p.organic;
+          const rightItem = p.flip ? p.organic : p.regular;
+          const leftIsOrg = !p.flip;
+          const rightIsOrg = p.flip;
+
+          const total = st.left + st.right;
+          const leftPct = total === 0 ? 0 : Math.round((st.left / total) * 100);
+          const rightPct = total === 0 ? 0 : Math.round((st.right / total) * 100);
+
+          let winnerItem = null;
+          let winnerIsOrg = false;
+          let statusBadge = '<span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-500 text-[10px] font-black">No Votes 尚無票數</span>';
+
+          if (total > 0) {
+            if (st.left > st.right) {
+              winnerItem = leftItem;
+              winnerIsOrg = leftIsOrg;
+              statusBadge = '<span class="px-2 py-0.5 rounded-full bg-sun-200 text-amber-950 text-[10px] font-black"><i class="fa-solid fa-crown mr-1 text-amber-600"></i>Winner 勝出</span>';
+            } else if (st.right > st.left) {
+              winnerItem = rightItem;
+              winnerIsOrg = rightIsOrg;
+              statusBadge = '<span class="px-2 py-0.5 rounded-full bg-sun-200 text-amber-950 text-[10px] font-black"><i class="fa-solid fa-crown mr-1 text-amber-600"></i>Winner 勝出</span>';
+            } else {
+              statusBadge = '<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-black"><i class="fa-solid fa-scale-balanced mr-1"></i>Tie 平手</span>';
+            }
+          }
+
+          const card = document.createElement('div');
+          card.className = 'bg-white/95 backdrop-blur rounded-2xl p-2.5 shadow-md border-2 border-white flex flex-col justify-between gap-2';
+
+          const orgTagHtml = (isOrg) => {
+            if (!summaryOrganicRevealed) return '';
+            return isOrg
+              ? ' <span class="inline-block px-1.5 py-0.2 rounded bg-farm-100 text-farm-800 text-[9px] font-black">有機</span>'
+              : ' <span class="inline-block px-1.5 py-0.2 rounded bg-sun-100 text-amber-800 text-[9px] font-black">非有機</span>';
+          };
+
+          const winnerPreviewHtml = winnerItem
+            ? '<div class="flex items-center gap-2 bg-farm-50/80 rounded-xl p-1.5 border ' + (summaryOrganicRevealed ? (winnerIsOrg ? 'border-farm-400' : 'border-sun-400') : 'border-farm-200') + '">' +
+                '<div class="w-11 h-11 rounded-lg bg-white shrink-0 overflow-hidden flex items-center justify-center p-0.5 border border-gray-100">' +
+                  '<img data-base="' + winnerItem.base + '" data-label="' + escapeXml(winnerItem.zh) + '" alt="' + escapeXml(winnerItem.zh) + '" class="w-full h-full object-contain" />' +
+                '</div>' +
+                '<div class="min-w-0 flex-1">' +
+                  '<div class="text-xs font-black text-gray-900 truncate">' + escapeXml(winnerItem.zh) + orgTagHtml(winnerIsOrg) + '</div>' +
+                  '<div class="text-[10px] font-bold text-gray-500 truncate">' + escapeXml(winnerItem.en) + '</div>' +
+                '</div>' +
+              '</div>'
+            : '<div class="flex items-center justify-center bg-gray-50 rounded-xl p-2 border border-dashed border-gray-200 h-[56px] text-xs font-bold text-gray-400">' +
+                (total > 0 ? 'Tie! Both tied at ' + st.left + ' votes' : 'Click slide ' + p.slide + ' to vote') +
+              '</div>';
+
+          card.innerHTML =
+            '<div class="flex items-center justify-between gap-1">' +
+              '<button type="button" data-goto="' + p.slide + '" class="text-left text-[11px] font-black text-farm-800 hover:underline truncate">' + escapeXml(p.categoryEn) + '</button>' +
+              statusBadge +
+            '</div>' +
+            winnerPreviewHtml +
+            '<div class="space-y-1.5">' +
+              '<div>' +
+                '<div class="flex justify-between text-[10px] font-extrabold text-gray-700">' +
+                  '<span class="truncate max-w-[125px]">' + escapeXml(leftItem.zh) + orgTagHtml(leftIsOrg) + '</span>' +
+                  '<span class="font-black text-farm-700 shrink-0">' + st.left + ' (' + leftPct + '%)</span>' +
+                '</div>' +
+                '<div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden">' +
+                  '<div class="h-full bg-farm-500 rounded-full transition-all duration-300" style="width:' + leftPct + '%;"></div>' +
+                '</div>' +
+              '</div>' +
+              '<div>' +
+                '<div class="flex justify-between text-[10px] font-extrabold text-gray-700">' +
+                  '<span class="truncate max-w-[125px]">' + escapeXml(rightItem.zh) + orgTagHtml(rightIsOrg) + '</span>' +
+                  '<span class="font-black text-amber-700 shrink-0">' + st.right + ' (' + rightPct + '%)</span>' +
+                '</div>' +
+                '<div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden">' +
+                  '<div class="h-full bg-sun-500 rounded-full transition-all duration-300" style="width:' + rightPct + '%;"></div>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+
+          gridEl.appendChild(card);
+          card.querySelectorAll('img[data-base]').forEach(img => {
+            bindImageElement(img, img.dataset.base, img.dataset.label);
+          });
+        });
+      }
+
+      function resetAllVotes() {
+        PRODUCT_PAIRS.forEach(p => {
+          votesState[p.slide] = { left: 0, right: 0 };
+          updateVoteUI(p.slide);
+        });
+        renderVoteSummary();
+        showToast('All votes reset! / 所有票數已重設');
       }
 
       // =======================================================================
-      // 9. SLIDE 18: CLASSIFICATION BOARD & ZOOM LIGHTBOX
+      // 9. SLIDE 19: CLASSIFICATION BOARD & ZOOM LIGHTBOX
       // =======================================================================
       function getAllBoardProducts() {
         const organics = PRODUCT_PAIRS.map(p => ({ ...p.organic, isOrganic: true }));
@@ -1978,7 +2247,14 @@
           if (e.target.id === 'farmModal') closeFarmModal();
         });
 
-        // Slide 18 board & zoom modal actions
+        // Slide 18 voting summary actions
+        document.getElementById('btnSummaryToggleOrganic').addEventListener('click', () => {
+          summaryOrganicRevealed = !summaryOrganicRevealed;
+          renderVoteSummary();
+        });
+        document.getElementById('btnResetAllVotes').addEventListener('click', resetAllVotes);
+
+        // Slide 19 board & zoom modal actions
         document.getElementById('btnBoardReveal').addEventListener('click', toggleBoardReveal);
         document.getElementById('btnCloseZoomTop').addEventListener('click', closeZoomModal);
         document.getElementById('btnCloseZoomBottom').addEventListener('click', closeZoomModal);
@@ -2028,6 +2304,7 @@
         probeBackground('supermarket', 'bgSupermarket');
         buildFarmDock();
         buildVotingSlides();
+        renderVoteSummary();
         buildClassificationBoard();
         initZoomStageInteractions();
         buildSlideMenu();
