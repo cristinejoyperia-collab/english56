@@ -1052,7 +1052,7 @@
        ============================================================ -->
   <script>
     /* ============================================================
-       1. INLINE SVG FALLBACKS FOR POKEBALLS
+1. INLINE SVG FALLBACKS FOR POKEBALLS
        ============================================================ */
     const POKEBALL_CLOSED_SVG = `
       <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-lg">
@@ -1089,7 +1089,7 @@
     }
 
     /* ============================================================
-       2. PHONICS AUDIO ENGINE (Web Speech API + Web Audio API)
+2. PHONICS AUDIO ENGINE (Web Speech API + Web Audio API)
        ============================================================ */
     const PhonicsAudio = (() => {
       let audioCtx = null;
@@ -1330,7 +1330,7 @@
     })();
 
     /* ============================================================
-       3. GLOBAL NAVIGATION, MUSIC & FULLSCREEN CONTROLS
+3. GLOBAL NAVIGATION, MUSIC & FULLSCREEN CONTROLS
        ============================================================ */
     let currentTab = 1;
     let musicPlaying = false;
@@ -1414,7 +1414,7 @@
     }
 
     /* ============================================================
-       4. BILINGUAL TITLE & INSTRUCTIONS DATA (ENGLISH + 繁體中文)
+4. BILINGUAL TITLE & INSTRUCTIONS DATA (ENGLISH + 繁體中文)
        ============================================================ */
     const TAB_INSTRUCTIONS = {
       1: {
@@ -1459,7 +1459,7 @@
           ['cube', '立方體'], ['cute', '可愛的'], ['cure', '治療'], ['cub', '幼獸'], ['cut', '切'],
           ['tube', '管子'], ['tub', '浴缸'], ['tune', '曲調'], ['flute', '長笛'], ['flour', '麵粉'],
           ['floor', '地板'], ['rude', '粗魯的'], ['ride', '騎乘'], ['rode', '騎(過去式)'],
-          ['suit', '西裝'], ['seat', '座位'], ['sut', '拼讀干擾字'], ['blue', '藍色'], ['blow', '吹'],
+          ['suit', '西裝'], ['seat', '座位'], ['set', '放置／一組'], ['blue', '藍色'], ['blow', '吹'],
           ['blur', '模糊'], ['fruit', '水果'], ['fur', '毛皮'], ['sue', '蘇／控告'], ['sure', '確定的'],
           ['say', '說'], ['true', '真實的'], ['tree', '樹'], ['truce', '休戰']
         ]
@@ -1519,7 +1519,7 @@
     }
 
     /* ============================================================
-       5. TAB 1: PHONICS LESSON (DRAGGABLE BUBBLES + POKEBALLS)
+5. TAB 1: PHONICS LESSON (DRAGGABLE BUBBLES + POKEBALLS)
        ============================================================ */
     const TAB1_DATA = {
       yoo: {
@@ -1740,7 +1740,7 @@
     }
 
     /* ============================================================
-       6. TAB 2: HONEYBEE SPELLING
+6. TAB 2: HONEYBEE SPELLING
        ============================================================ */
     const TAB2_WORDS = [
       { word: 'cub',  phonemes: ['c', 'short_u', 'b'], isLongU: false },
@@ -1920,7 +1920,7 @@
     }
 
     /* ============================================================
-       7. TAB 3: POKEBALL SHUFFLE (10 FAST & LONGER LEVELS)
+7. TAB 3: POKEBALL SHUFFLE (10 FAST & LONGER LEVELS)
        ============================================================ */
     const TAB3_LEVELS = [
       { target: 'cube',  choices: ['cube', 'cute', 'cure'] },
@@ -1928,7 +1928,7 @@
       { target: 'tube',  choices: ['tub', 'tube', 'tune'] },
       { target: 'flute', choices: ['flute', 'flour', 'floor'] },
       { target: 'rude',  choices: ['ride', 'rude', 'rode'] },
-      { target: 'suit',  choices: ['seat', 'suit', 'sut'] },
+      { target: 'suit',  choices: ['seat', 'suit', 'set'] },
       { target: 'blue',  choices: ['blow', 'blue', 'blur'] },
       { target: 'fruit', choices: ['fruit', 'flute', 'fur'] },
       { target: 'sue',   choices: ['sure', 'sue', 'say'] },
@@ -2128,7 +2128,7 @@
     }
 
     /* ============================================================
-       8. TAB 4: SPLIT-SCREEN BLOCK RACE (1:30 TIMER + 3s FREEZE)
+8. TAB 4: SPLIT-SCREEN BLOCK RACE (1:30 TIMER + 3s FREEZE)
        ============================================================ */
     const TAB4_BASE_QUESTIONS = [
       { target: 'cube',   choices: ['cube', 'cure'] },
