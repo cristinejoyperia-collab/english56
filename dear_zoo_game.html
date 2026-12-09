@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Dear Zoo Interactive Game | 親愛的動物園互動遊戲</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-main: 'Fredoka', 'Noto Sans TC', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-main);
+      overflow-x: hidden;
+      background-color: #14532d;
+      min-height: 100vh;
+    }
+
+    /* ==================== FULL-SCREEN COVER ==================== */
+    #cover-screen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 100;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: hidden;
+      background: linear-gradient(135deg, #065f46 0%, #15803d 45%, #facc15 100%);
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+
+    #cover-screen.hidden-cover {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #cover-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+    }
+
+    #cover-fallback {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 35%, #4ade80 0%, #16a34a 45%, #14532d 100%);
+      padding: 2rem;
+      text-align: center;
+    }
+
+    /* ==================== ANIMATED FOREST BACKGROUND ==================== */
+    .forest-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      background: linear-gradient(180deg, #38bdf8 0%, #7dd3fc 32%, #bae6fd 58%, #4ade80 58%, #16a34a 100%);
+      pointer-events: none;
+    }
+
+    .sunbeam {
+      position: absolute;
+      top: -10%;
+      right: 8%;
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle, rgba(254, 240, 138, 0.95) 0%, rgba(253, 224, 71, 0.4) 45%, rgba(253, 224, 71, 0) 75%);
+      border-radius: 50%;
+      animation: pulseSun 6s ease-in-out infinite;
+    }
+
+    @keyframes pulseSun {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.12); opacity: 1; }
+    }
+
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.88);
+      border-radius: 999px;
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,0.06));
+      animation: driftCloud linear infinite;
+    }
+
+    .cloud::before, .cloud::after {
+      content: '';
+      position: absolute;
+      background: inherit;
+      border-radius: 50%;
+    }
+
+    .cloud-1 { width: 130px; height: 44px; top: 8%; left: -160px; animation-duration: 38s; }
+    .cloud-1::before { width: 58px; height: 58px; top: -24px; left: 22px; }
+    .cloud-1::after { width: 44px; height: 44px; top: -16px; right: 20px; }
+
+    .cloud-2 { width: 100px; height: 34px; top: 18%; left: -140px; animation-duration: 48s; animation-delay: -18s; opacity: 0.8; }
+    .cloud-2::before { width: 44px; height: 44px; top: -18px; left: 16px; }
+    .cloud-2::after { width: 34px; height: 34px; top: -12px; right: 16px; }
+
+    .cloud-3 { width: 150px; height: 48px; top: 12%; left: -180px; animation-duration: 55s; animation-delay: -32s; opacity: 0.75; }
+    .cloud-3::before { width: 64px; height: 64px; top: -28px; left: 26px; }
+    .cloud-3::after { width: 50px; height: 50px; top: -18px; right: 24px; }
+
+    @keyframes driftCloud {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(calc(100vw + 260px)); }
+    }
+
+    .tree-sway {
+      transform-origin: bottom center;
+      animation: swayTree 5s ease-in-out infinite;
+    }
+    .tree-sway-slow {
+      transform-origin: bottom center;
+      animation: swayTree 7s ease-in-out infinite reverse;
+    }
+
+    @keyframes swayTree {
+      0%, 100% { transform: rotate(-2.2deg); }
+      50% { transform: rotate(2.2deg); }
+    }
+
+    .firefly {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fef08a 0%, #facc15 60%, transparent 100%);
+      box-shadow: 0 0 12px #fef08a;
+      animation: floatFirefly 6s ease-in-out infinite;
+    }
+
+    @keyframes floatFirefly {
+      0%, 100% { transform: translate(0, 0) scale(0.8); opacity: 0.3; }
+      50% { transform: translate(24px, -32px) scale(1.3); opacity: 1; }
+    }
+
+    /* ==================== CHUNKY GAME BUTTONS ==================== */
+    .btn-chunky {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.25);
+    }
+    .btn-chunky:hover {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 0 rgba(0, 0, 0, 0.25);
+    }
+    .btn-chunky:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    /* ==================== TAB 1: POKEBALL SHUFFLE ==================== */
+    .pokeball-arena {
+      position: relative;
+      width: 100%;
+      max-width: 1700px;
+      height: clamp(260px, 38vh, 420px);
+      margin: 0 auto;
+    }
+
+    @media (max-width: 640px) {
+      .pokeball-arena {
+        height: 230px;
+      }
+    }
+
+    .pokeball-slot {
+      position: absolute;
+      top: 50%;
+      width: 24%;
+      max-width: 340px;
+      transform: translate(-50%, -50%);
+      transition: left 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), top 0.35s ease;
+      cursor: pointer;
+    }
+
+    .pokeball-slot.speed-slow {
+      transition: left 0.72s cubic-bezier(0.45, 0, 0.55, 1), top 0.55s ease;
+    }
+    .pokeball-slot.speed-average {
+      transition: left 0.42s cubic-bezier(0.45, 0, 0.55, 1), top 0.32s ease;
+    }
+    .pokeball-slot.speed-fast {
+      transition: left 0.22s cubic-bezier(0.45, 0, 0.55, 1), top 0.18s ease;
+    }
+
+    @keyframes shakeWrong {
+      0%, 100% { transform: translate(-50%, -50%) rotate(0deg); }
+      20% { transform: translate(-50%, -50%) translateX(-10px) rotate(-8deg); }
+      40% { transform: translate(-50%, -50%) translateX(10px) rotate(8deg); }
+      60% { transform: translate(-50%, -50%) translateX(-8px) rotate(-5deg); }
+      80% { transform: translate(-50%, -50%) translateX(8px) rotate(5deg); }
+    }
+    .shake-wrong {
+      animation: shakeWrong 0.48s ease-in-out;
+    }
+
+    @keyframes popAnimal {
+      0% { transform: scale(0.3) translateY(30px); opacity: 0; }
+      70% { transform: scale(1.12) translateY(-6px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .pop-animal {
+      animation: popAnimal 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* ==================== TAB 2: DRAG & DROP ==================== */
+    .draggable-animal {
+      touch-action: none;
+      cursor: grab;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .draggable-animal.dragging {
+      cursor: grabbing;
+      z-index: 60;
+      transform: scale(1.08) rotate(-3deg);
+      box-shadow: 0 20px 35px rgba(0, 0, 0, 0.35);
+      transition: none;
+    }
+    .drop-box {
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .drop-box.drag-over {
+      transform: scale(1.06);
+      border-color: #facc15 !important;
+      box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.55);
+    }
+    @keyframes slideAwayRight {
+      0% { transform: translateX(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateX(140vw) rotate(12deg); opacity: 0; }
+    }
+    .slide-away {
+      animation: slideAwayRight 0.9s ease-in forwards;
+    }
+
+    /* ==================== TAB 3: MYSTERY BOX CRATE ==================== */
+    @keyframes crateWobble {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      15% { transform: rotate(-5deg) scale(1.03); }
+      30% { transform: rotate(5deg) scale(1.03); }
+      45% { transform: rotate(-4deg) scale(1.02); }
+      60% { transform: rotate(4deg) scale(1.02); }
+      75% { transform: rotate(-2deg) scale(1); }
+    }
+
+    .wooden-crate {
+      animation: crateWobble 1.6s ease-in-out infinite;
+      transform-origin: bottom center;
+      cursor: pointer;
+    }
+    .wooden-crate:hover {
+      filter: brightness(1.06);
+    }
+
+    @keyframes burstParticle {
+      0% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(0.2) rotate(var(--rot)); opacity: 0; }
+    }
+    .burst-piece {
+      position: absolute;
+      pointer-events: none;
+      animation: burstParticle 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* ==================== TAB 4: CONVEYOR BELT ==================== */
+    .belt-surface {
+      background: repeating-linear-gradient(
+        90deg,
+        #334155 0px,
+        #334155 32px,
+        #1e293b 32px,
+        #1e293b 64px
+      );
+      background-size: 64px 100%;
+    }
+    .belt-moving {
+      animation: moveBelt 0.22s linear infinite;
+    }
+    @keyframes moveBelt {
+      0% { background-position: 0 0; }
+      100% { background-position: -64px 0; }
+    }
+    .roller-spin {
+      animation: spinRoller 0.28s linear infinite;
+    }
+    @keyframes spinRoller {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(-360deg); }
+    }
+    .stop-zone-glow {
+      box-shadow: 0 0 36px rgba(250, 204, 21, 0.9), inset 0 0 24px rgba(250, 204, 21, 0.4);
+    }
+
+    /* ==================== CONFETTI ==================== */
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+    .confetti-bit {
+      position: fixed;
+      top: 0;
+      width: 12px;
+      height: 12px;
+      z-index: 200;
+      pointer-events: none;
+      animation: confettiFall 2.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="text-slate-900">
+
+  <!-- ==================== FULL-SCREEN COVER SCREEN ==================== -->
+  <div id="cover-screen">
+    <!-- Vibrant illustrated fallback if cover.gif is not uploaded yet -->
+    <div id="cover-fallback">
+      <div class="text-7xl sm:text-8xl mb-4 drop-shadow-lg">🦁🐘🦒🐒🐸🐪🐍🐶</div>
+      <h1 class="text-5xl sm:text-7xl font-black text-yellow-300 drop-shadow-[0_6px_0_rgba(20,83,45,0.9)] tracking-wide">
+        Dear Zoo
+      </h1>
+      <p class="text-2xl sm:text-4xl font-bold text-white mt-2 drop-shadow-md">
+        親愛的動物園 互動學習遊戲
+      </p>
+      <p class="text-sm sm:text-base text-green-100 mt-4 bg-black/25 px-4 py-1.5 rounded-full">
+        (Upload <code class="font-bold text-yellow-200">dzoo_cover.gif</code> in the same folder to display your animated cover!)
+      </p>
+    </div>
+
+    <!-- Full-bleed dzoo_cover.gif -->
+    <img
+      id="cover-img"
+      src="dzoo_cover.gif"
+      alt="Dear Zoo Cover"
+      onerror="this.style.display='none'"
+    />
+
+    <!-- Overlay Start Button -->
+    <div class="relative z-10 mb-10 sm:mb-14 flex flex-col items-center gap-3 px-4">
+      <button
+        id="start-game-btn"
+        onclick="hideCover()"
+        class="btn-chunky bg-gradient-to-b from-yellow-300 to-amber-500 hover:from-yellow-200 hover:to-amber-400 text-green-950 font-black text-2xl sm:text-4xl px-10 sm:px-14 py-4 sm:py-5 rounded-full border-4 border-white flex items-center gap-3"
+      >
+        <span>🐾</span>
+        <span>Start Game / 開始遊戲</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== ANIMATED FOREST BACKGROUND ==================== -->
+  <div class="forest-bg" aria-hidden="true">
+    <div class="sunbeam"></div>
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+
+    <!-- Layered Lush Green Hills & Swaying Forest Trees (SVG) -->
+    <svg class="absolute bottom-0 left-0 w-full h-[52vh]" viewBox="0 0 1440 420" preserveAspectRatio="none">
+      <!-- Distant Hills -->
+      <path d="M0,210 Q280,100 580,190 T1160,170 T1440,210 L1440,420 L0,420 Z" fill="#22c55e" opacity="0.85"></path>
+      <path d="M0,260 Q360,170 740,250 T1440,230 L1440,420 L0,420 Z" fill="#16a34a"></path>
+      <!-- Foreground Meadow -->
+      <path d="M0,320 Q420,270 860,330 T1440,300 L1440,420 L0,420 Z" fill="#15803d"></path>
+    </svg>
+
+    <!-- Left Swaying Tree -->
+    <svg class="tree-sway absolute bottom-0 -left-8 w-44 sm:w-64 h-64 sm:h-80 opacity-90" viewBox="0 0 200 260">
+      <rect x="86" y="130" width="28" height="130" rx="10" fill="#78350f" />
+      <circle cx="100" cy="95" r="62" fill="#15803d" />
+      <circle cx="62" cy="115" r="44" fill="#16a34a" />
+      <circle cx="138" cy="115" r="44" fill="#16a34a" />
+      <circle cx="100" cy="65" r="45" fill="#22c55e" />
+    </svg>
+
+    <!-- Right Swaying Tree -->
+    <svg class="tree-sway-slow absolute bottom-0 -right-8 w-48 sm:w-72 h-72 sm:h-96 opacity-90" viewBox="0 0 200 260">
+      <rect x="86" y="125" width="30" height="135" rx="10" fill="#78350f" />
+      <circle cx="100" cy="90" r="65" fill="#14532d" />
+      <circle cx="58" cy="115" r="46" fill="#15803d" />
+      <circle cx="142" cy="115" r="46" fill="#15803d" />
+      <circle cx="100" cy="60" r="48" fill="#22c55e" />
+    </svg>
+
+    <!-- Floating Fireflies -->
+    <div class="firefly" style="top: 32%; left: 14%; animation-delay: 0s;"></div>
+    <div class="firefly" style="top: 55%; left: 26%; animation-delay: 1.5s;"></div>
+    <div class="firefly" style="top: 28%; left: 78%; animation-delay: 2.3s;"></div>
+    <div class="firefly" style="top: 62%; left: 85%; animation-delay: 0.8s;"></div>
+    <div class="firefly" style="top: 45%; left: 52%; animation-delay: 3.1s;"></div>
+  </div>
+
+  <!-- ==================== MAIN APP CONTAINER ==================== -->
+  <div class="relative z-10 min-h-screen flex flex-col">
+
+    <!-- TOP NAVIGATION BAR (Compact & Clean) -->
+    <header class="w-full bg-green-900/90 backdrop-blur-md border-b-4 border-yellow-400 shadow-lg sticky top-0 z-40">
+      <div class="w-[96vw] max-w-[1800px] mx-auto px-2 py-2 flex flex-wrap items-center justify-between gap-2">
+        <!-- Cover / Home Button -->
+        <button
+          onclick="showCover()"
+          class="btn-chunky bg-amber-400 hover:bg-amber-300 text-green-950 font-bold px-3.5 py-1.5 rounded-xl border-2 border-white text-sm sm:text-base flex items-center gap-1.5"
+        >
+          <span>📖</span>
+          <span>Cover / 封面</span>
+        </button>
+
+        <!-- 4 Game Tabs -->
+        <nav class="flex flex-wrap items-center justify-center gap-2 flex-1">
+          <button onclick="switchTab(1)" id="nav-tab-1" class="tab-btn btn-chunky px-4 py-1.5 rounded-xl font-bold text-sm sm:text-base lg:text-lg border-2 border-white bg-yellow-400 text-green-950">
+            1. Find the Animal <span class="hidden sm:inline">尋找動物</span>
+          </button>
+          <button onclick="switchTab(2)" id="nav-tab-2" class="tab-btn btn-chunky px-4 py-1.5 rounded-xl font-bold text-sm sm:text-base lg:text-lg border-2 border-white/60 bg-emerald-700 text-white">
+            2. Send It Back! <span class="hidden sm:inline">把它送回去！</span>
+          </button>
+          <button onclick="switchTab(3)" id="nav-tab-3" class="tab-btn btn-chunky px-4 py-1.5 rounded-xl font-bold text-sm sm:text-base lg:text-lg border-2 border-white/60 bg-emerald-700 text-white">
+            3. Mystery Box <span class="hidden sm:inline">神秘箱子</span>
+          </button>
+          <button onclick="switchTab(4)" id="nav-tab-4" class="tab-btn btn-chunky px-4 py-1.5 rounded-xl font-bold text-sm sm:text-base lg:text-lg border-2 border-white/60 bg-emerald-700 text-white">
+            4. Zoo Belt <span class="hidden sm:inline">動物園輸送帶</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT AREA (Full-Screen Utilization) -->
+    <main class="flex-1 w-[96vw] max-w-[1800px] mx-auto px-2 sm:px-4 py-3 sm:py-5 flex flex-col justify-center">
+
+      <!-- ==================== TAB 1: FIND THE ANIMAL ==================== -->
+      <section id="tab-1" class="tab-panel w-full flex flex-col items-center gap-4 sm:gap-6">
+        <!-- Top Clue Banner -->
+        <div class="w-full max-w-[1500px] bg-white/95 backdrop-blur rounded-[2rem] border-4 border-yellow-400 shadow-2xl px-6 sm:px-10 py-4 sm:py-5 text-center">
+          <div class="flex items-center justify-between text-base sm:text-xl font-bold text-emerald-700 mb-1">
+            <span>🔴 Find the Animal / 尋找動物</span>
+            <span id="t1-progress" class="bg-emerald-100 px-4 py-1 rounded-full border-2 border-emerald-300 text-base sm:text-xl">Round 1 / 8</span>
+          </div>
+          <h2 id="t1-clue-en" class="font-black text-green-900 tracking-wide leading-tight" style="font-size: clamp(2rem, 4.2vw, 4.2rem);">
+            This animal is perfect!
+          </h2>
+          <p id="t1-clue-zh" class="font-bold text-amber-600 mt-1" style="font-size: clamp(1.4rem, 2.8vw, 2.7rem);">
+            「這隻動物太完美了！」
+          </p>
+        </div>
+
+        <!-- Speed & Shuffle Controls -->
+        <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 bg-green-950/65 backdrop-blur px-5 sm:px-8 py-3 sm:py-3.5 rounded-3xl border-2 border-white/50 shadow-xl">
+          <span class="text-white font-black text-lg sm:text-2xl mr-1">Speed / 速度:</span>
+          <button onclick="t1SetSpeed('slow')" id="speed-btn-slow" class="speed-btn btn-chunky px-5 sm:px-6 py-2.5 rounded-2xl font-black text-base sm:text-xl bg-sky-400 text-slate-900 border-2 border-white">
+            🐢 Slow 慢速
+          </button>
+          <button onclick="t1SetSpeed('average')" id="speed-btn-average" class="speed-btn btn-chunky px-5 sm:px-6 py-2.5 rounded-2xl font-black text-base sm:text-xl bg-yellow-400 text-slate-900 border-2 border-white ring-4 ring-white/70">
+            🐇 Average 中速
+          </button>
+          <button onclick="t1SetSpeed('fast')" id="speed-btn-fast" class="speed-btn btn-chunky px-5 sm:px-6 py-2.5 rounded-2xl font-black text-base sm:text-xl bg-rose-500 text-white border-2 border-white">
+            ⚡ Fast 快速
+          </button>
+
+          <button id="t1-shuffle-btn" onclick="t1StartShuffle()" class="btn-chunky ml-2 px-8 sm:px-10 py-2.5 sm:py-3 rounded-2xl font-black text-lg sm:text-2xl bg-gradient-to-b from-amber-300 to-orange-500 text-green-950 border-3 border-white">
+            🔀 Shuffle! / 洗牌！
+          </button>
+        </div>
+
+        <!-- Pokeball Arena -->
+        <div id="t1-arena" class="pokeball-arena my-1"></div>
+
+        <!-- Feedback & Next Round -->
+        <div class="min-h-[96px] flex flex-col items-center justify-center gap-3">
+          <div id="t1-feedback" class="font-black text-white drop-shadow-[0_4px_0_rgba(0,0,0,0.45)] text-center px-4" style="font-size: clamp(1.35rem, 2.6vw, 2.5rem);">
+            👀 Look carefully! Press Shuffle when ready! / 仔細看！準備好就按洗牌！
+          </div>
+          <div class="flex gap-4">
+            <button id="t1-next-btn" onclick="t1NextRound()" class="hidden btn-chunky bg-gradient-to-b from-lime-300 to-green-500 text-green-950 font-black text-2xl sm:text-3xl px-10 sm:px-14 py-4 rounded-full border-4 border-white">
+              Next Round / 下一題 ➡️
+            </button>
+            <button id="t1-replay-btn" onclick="t1Init()" class="hidden btn-chunky bg-gradient-to-b from-yellow-300 to-amber-500 text-green-950 font-black text-2xl sm:text-3xl px-10 sm:px-14 py-4 rounded-full border-4 border-white">
+              🔄 Play Again / 再玩一次
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: SEND IT BACK! ==================== -->
+      <section id="tab-2" class="tab-panel hidden w-full flex flex-col items-center gap-4 sm:gap-5">
+        <!-- Instruction Banner -->
+        <div class="w-full max-w-[1500px] bg-white/95 backdrop-blur rounded-[2rem] border-4 border-amber-400 shadow-2xl px-6 sm:px-10 py-3.5 sm:py-4 text-center">
+          <div class="flex items-center justify-between text-base sm:text-xl font-bold text-amber-700 mb-1">
+            <span>📦 Send It Back! / 把它送回去！</span>
+            <span id="t2-progress" class="bg-amber-100 px-4 py-0.5 rounded-full border-2 border-amber-300 text-base sm:text-xl">Animal 1 / 8</span>
+          </div>
+          <p class="font-black text-green-900 leading-snug" style="font-size: clamp(1.2rem, 2.2vw, 2.2rem);">
+            Look at the box! Put them in the correct box. Choose whether you "Send him back!" or "Keep him!"
+          </p>
+          <p class="font-bold text-amber-600 mt-0.5" style="font-size: clamp(1.05rem, 1.8vw, 1.8rem);">
+            看看這些箱子！把動物放進正確的箱子裡。選擇要「把它送回去！」還是「留下它！」
+          </p>
+        </div>
+
+        <!-- Draggable Animal Area -->
+        <div class="relative flex flex-col items-center justify-center min-h-[220px] sm:min-h-[260px] w-full">
+          <div id="t2-animal-holder" class="flex flex-col items-center">
+            <!-- Rendered by JS -->
+          </div>
+          <p id="t2-drag-hint" class="mt-2.5 text-base sm:text-xl font-bold text-white bg-black/40 px-6 py-1.5 rounded-full shadow">
+            👆 Drag the animal into the matching box! (Or tap animal then tap box) / 把動物拖進正確的箱子！
+          </p>
+        </div>
+
+        <!-- 3 Box Options (NO TEXT CLUES, LARGE FULL-WIDTH CARDS) -->
+        <div id="t2-boxes" class="grid grid-cols-3 gap-4 sm:gap-8 w-full max-w-[1600px]">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Send Back / Keep Action Buttons (Revealed after correct drop) -->
+        <div id="t2-decision-area" class="hidden flex flex-wrap items-center justify-center gap-5 sm:gap-8 mt-2">
+          <button onclick="t2MakeDecision('send')" class="btn-chunky bg-gradient-to-b from-rose-400 to-red-600 text-white font-black text-2xl sm:text-4xl px-9 sm:px-12 py-4 sm:py-5 rounded-3xl border-4 border-white">
+            🚚 Send him back! / 把它送回去！
+          </button>
+          <button onclick="t2MakeDecision('keep')" class="btn-chunky bg-gradient-to-b from-emerald-400 to-green-600 text-white font-black text-2xl sm:text-4xl px-9 sm:px-12 py-4 sm:py-5 rounded-3xl border-4 border-white">
+            ❤️ Keep him! / 留下它！
+          </button>
+        </div>
+
+        <!-- Feedback & Next -->
+        <div class="min-h-[80px] flex flex-col items-center justify-center gap-3">
+          <div id="t2-feedback" class="font-black text-white drop-shadow-[0_4px_0_rgba(0,0,0,0.45)] text-center px-4" style="font-size: clamp(1.35rem, 2.5vw, 2.4rem);"></div>
+          <div class="flex gap-4">
+            <button id="t2-next-btn" onclick="t2NextRound()" class="hidden btn-chunky bg-gradient-to-b from-yellow-300 to-amber-500 text-green-950 font-black text-2xl sm:text-3xl px-10 sm:px-14 py-4 rounded-full border-4 border-white">
+              Next Animal / 下一隻動物 ➡️
+            </button>
+            <button id="t2-replay-btn" onclick="t2Init()" class="hidden btn-chunky bg-gradient-to-b from-lime-300 to-green-500 text-green-950 font-black text-2xl sm:text-3xl px-10 sm:px-14 py-4 rounded-full border-4 border-white">
+              🔄 Play Again / 再玩一次
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: MYSTERY BOX ==================== -->
+      <section id="tab-3" class="tab-panel hidden w-full flex flex-col items-center gap-5 sm:gap-6">
+        <!-- Header -->
+        <div class="w-full max-w-[1400px] bg-white/95 backdrop-blur rounded-[2rem] border-4 border-orange-400 shadow-2xl px-6 sm:px-10 py-4 text-center">
+          <div class="flex items-center justify-between text-base sm:text-xl font-bold text-orange-700">
+            <span>🎁 Mystery Box / 神秘箱子</span>
+            <span id="t3-progress" class="bg-orange-100 px-4 py-0.5 rounded-full border-2 border-orange-300 text-base sm:text-xl">1 / 8</span>
+          </div>
+          <h2 class="font-black text-green-900 mt-1" style="font-size: clamp(1.8rem, 3.6vw, 3.5rem);">
+            What's inside the box? Tap to open!
+          </h2>
+          <p class="font-bold text-amber-600" style="font-size: clamp(1.3rem, 2.4vw, 2.3rem);">
+            箱子裡面是什麼動物？猜一猜，再點擊箱子打開它！
+          </p>
+        </div>
+
+        <!-- Center Stage: Huge Wobbling Wooden Crate OR Dramatic Revealed Animal -->
+        <div id="t3-stage" class="relative w-full max-w-[1200px] min-h-[380px] sm:min-h-[460px] flex flex-col items-center justify-center">
+          <!-- Wooden Crate (Closed) -->
+          <div id="t3-crate-wrapper" onclick="t3OpenCrate()" class="wooden-crate relative w-72 h-72 sm:w-96 sm:h-96 lg:w-[420px] lg:h-[420px] flex items-center justify-center">
+            <!-- Exclamation & Motion Lines -->
+            <span class="absolute -top-10 -left-6 text-6xl font-black text-yellow-300 drop-shadow-lg animate-bounce">?</span>
+            <span class="absolute -top-8 -right-6 text-6xl font-black text-amber-300 drop-shadow-lg animate-bounce" style="animation-delay: 0.3s;">!</span>
+
+            <!-- Detailed SVG Wooden Crate -->
+            <svg viewBox="0 0 240 240" class="w-full h-full drop-shadow-[0_22px_25px_rgba(0,0,0,0.45)]">
+              <!-- Outer Frame -->
+              <rect x="12" y="12" width="216" height="216" rx="16" fill="#92400e" stroke="#451a03" stroke-width="6"/>
+              <!-- Inner Planks -->
+              <rect x="30" y="30" width="180" height="180" rx="6" fill="#d97706"/>
+              <line x1="30" y1="75" x2="210" y2="75" stroke="#92400e" stroke-width="5"/>
+              <line x1="30" y1="120" x2="210" y2="120" stroke="#92400e" stroke-width="5"/>
+              <line x1="30" y1="165" x2="210" y2="165" stroke="#92400e" stroke-width="5"/>
+              <!-- Diagonal Brace -->
+              <polygon points="30,192 192,30 210,30 210,48 48,210 30,210" fill="#b45309" stroke="#78350f" stroke-width="3"/>
+              <!-- Corner Nails -->
+              <circle cx="24" cy="24" r="5" fill="#fde68a"/>
+              <circle cx="216" cy="24" r="5" fill="#fde68a"/>
+              <circle cx="24" cy="216" r="5" fill="#fde68a"/>
+              <circle cx="216" cy="216" r="5" fill="#fde68a"/>
+              <!-- Center Question Badge -->
+              <circle cx="120" cy="120" r="44" fill="#fef08a" stroke="#78350f" stroke-width="5"/>
+              <text x="120" y="140" text-anchor="middle" font-size="60" font-weight="900" fill="#92400e">?</text>
+            </svg>
+          </div>
+
+          <!-- Revealed Animal (Hidden until tapped) -->
+          <div id="t3-reveal-wrapper" class="hidden w-full max-w-3xl flex flex-col items-center pop-animal bg-white/95 rounded-[2.5rem] border-[6px] border-yellow-400 shadow-2xl px-8 sm:px-14 py-6 sm:py-8 text-center">
+            <div id="t3-animal-img-box" class="w-56 h-56 sm:w-72 sm:h-72 lg:w-80 lg:h-80 flex items-center justify-center"></div>
+            <h3 id="t3-animal-name" class="font-black text-green-900 mt-3" style="font-size: clamp(2.2rem, 4.5vw, 4.2rem);">Dog / 狗</h3>
+            <p id="t3-animal-desc" class="font-bold text-amber-600 mt-1" style="font-size: clamp(1.3rem, 2.6vw, 2.4rem);">This animal is perfect! 「這隻動物太完美了！」</p>
+          </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-5">
+          <button onclick="t3Prev()" class="btn-chunky bg-sky-500 text-white font-black text-xl sm:text-2xl px-8 py-4 rounded-2xl border-4 border-white">
+            ⬅️ Previous / 上一個
+          </button>
+          <button id="t3-toggle-btn" onclick="t3ToggleCrate()" class="btn-chunky bg-gradient-to-b from-yellow-300 to-amber-500 text-green-950 font-black text-xl sm:text-3xl px-10 py-4 rounded-2xl border-4 border-white">
+            💥 Open Box! / 打開箱子！
+          </button>
+          <button onclick="t3Next()" class="btn-chunky bg-emerald-500 text-white font-black text-xl sm:text-2xl px-8 py-4 rounded-2xl border-4 border-white">
+            Next / 下一個 ➡️
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: ZOO CONVEYOR BELT ==================== -->
+      <section id="tab-4" class="tab-panel hidden w-full flex flex-col items-center gap-5 sm:gap-6">
+        <!-- Header -->
+        <div class="w-full max-w-[1500px] bg-white/95 backdrop-blur rounded-[2rem] border-4 border-sky-400 shadow-2xl px-6 sm:px-10 py-4 text-center">
+          <h2 class="font-black text-green-900" style="font-size: clamp(1.8rem, 3.6vw, 3.4rem);">
+            🏭 Zoo Conveyor Belt / 動物園輸送帶
+          </h2>
+          <p class="font-bold text-sky-700 mt-0.5" style="font-size: clamp(1.2rem, 2.2vw, 2.1rem);">
+            Press STOP and read the sentence aloud! / 按下「停止」，然後大聲唸出句子！
+          </p>
+        </div>
+
+        <!-- Conveyor Belt Viewport (Full-Width) -->
+        <div class="relative w-full bg-slate-900/85 backdrop-blur rounded-[2rem] border-4 border-slate-700 p-4 sm:p-6 shadow-2xl overflow-hidden">
+          <!-- Center Glowing STOP ZONE Frame -->
+          <div class="pointer-events-none absolute top-3 bottom-16 left-1/2 -translate-x-1/2 w-60 sm:w-72 lg:w-80 rounded-3xl border-[6px] border-yellow-400 stop-zone-glow z-20 flex flex-col items-center justify-between py-1.5">
+            <span class="bg-yellow-400 text-slate-900 font-black text-sm sm:text-lg px-4 py-1 rounded-full shadow-lg">
+              ⭐ STOP ZONE 停止區 ⭐
+            </span>
+          </div>
+
+          <!-- Moving Track Container -->
+          <div id="t4-track-viewport" class="relative w-full h-64 sm:h-72 lg:h-80 overflow-hidden">
+            <div id="t4-belt-items" class="absolute top-0 left-0 h-full flex items-center">
+              <!-- Animal cards rendered by JS -->
+            </div>
+          </div>
+
+          <!-- Industrial Belt Surface & Rollers -->
+          <div class="relative w-full h-12 sm:h-14 bg-slate-800 rounded-full border-4 border-slate-600 overflow-hidden mt-2 flex items-center justify-around px-4">
+            <div id="t4-belt-tread" class="absolute inset-0 belt-surface belt-moving opacity-95"></div>
+            <!-- Rollers -->
+            <div class="roller relative z-10 w-8 h-8 rounded-full bg-amber-400 border-2 border-slate-900 roller-spin flex items-center justify-center"><div class="w-1.5 h-5 bg-slate-900"></div></div>
+            <div class="roller relative z-10 w-8 h-8 rounded-full bg-amber-400 border-2 border-slate-900 roller-spin flex items-center justify-center"><div class="w-1.5 h-5 bg-slate-900"></div></div>
+            <div class="roller relative z-10 w-8 h-8 rounded-full bg-amber-400 border-2 border-slate-900 roller-spin flex items-center justify-center"><div class="w-1.5 h-5 bg-slate-900"></div></div>
+            <div class="roller relative z-10 w-8 h-8 rounded-full bg-amber-400 border-2 border-slate-900 roller-spin flex items-center justify-center"><div class="w-1.5 h-5 bg-slate-900"></div></div>
+            <div class="roller relative z-10 w-8 h-8 rounded-full bg-amber-400 border-2 border-slate-900 roller-spin flex items-center justify-center"><div class="w-1.5 h-5 bg-slate-900"></div></div>
+            <div class="roller relative z-10 w-8 h-8 rounded-full bg-amber-400 border-2 border-slate-900 roller-spin flex items-center justify-center"><div class="w-1.5 h-5 bg-slate-900"></div></div>
+          </div>
+        </div>
+
+        <!-- Big STOP / GO Button -->
+        <div class="flex justify-center">
+          <button id="t4-stop-go-btn" onclick="t4ToggleBelt()" class="btn-chunky bg-gradient-to-b from-red-400 to-red-600 text-white font-black text-3xl sm:text-5xl px-14 sm:px-24 py-5 sm:py-6 rounded-full border-4 border-white tracking-wider shadow-2xl">
+            🛑 STOP / 停止
+          </button>
+        </div>
+
+        <!-- Large Reading Card (Shown when stopped) -->
+        <div id="t4-reading-card" class="hidden w-full max-w-4xl bg-white/95 rounded-[2.5rem] border-[6px] border-yellow-400 shadow-2xl px-8 py-6 text-center pop-animal">
+          <div class="text-base sm:text-xl font-bold text-emerald-700 uppercase tracking-wider mb-1">
+            🗣️ Read Aloud / 大聲唸出來！
+          </div>
+          <h3 id="t4-read-en" class="font-black text-green-900" style="font-size: clamp(2.4rem, 5vw, 4.8rem);">
+            Dog is perfect!
+          </h3>
+          <p id="t4-read-zh" class="font-bold text-amber-600 mt-1.5" style="font-size: clamp(1.8rem, 3.6vw, 3.2rem);">
+            「狗太完美了！」
+          </p>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    /* ==========================================================
+       1. MASTER DATA (Animals, Translations, Exact Filenames)
+       ========================================================== */
+    const ANIMALS = {
+      dog: {
+        id: 'dog',
+        en: 'Dog',
+        zh: '狗',
+        emoji: '🐶',
+        img: 'dog.png',
+        boxImg: 'box_dog.jpg',
+        clueEn: 'This animal is perfect!',
+        clueZh: '「這隻動物太完美了！」',
+        beltEn: 'Dog is perfect!',
+        beltZh: '「狗太完美了！」'
+      },
+      snake: {
+        id: 'snake',
+        en: 'Snake',
+        zh: '蛇',
+        emoji: '🐍',
+        img: 'snake.png',
+        boxImg: 'box_snake.jpg',
+        clueEn: 'This animal is scary!',
+        clueZh: '「這隻動物好可怕！」',
+        beltEn: 'Snake is scary!',
+        beltZh: '「蛇好可怕！」'
+      },
+      camel: {
+        id: 'camel',
+        en: 'Camel',
+        zh: '駱駝',
+        emoji: '🐪',
+        img: 'camel.png',
+        boxImg: 'box_camel.jpg',
+        clueEn: 'This animal is grumpy!',
+        clueZh: '「這隻動物脾氣好暴躁！」',
+        beltEn: 'Camel is grumpy!',
+        beltZh: '「駱駝脾氣好暴躁！」'
+      },
+      elephant: {
+        id: 'elephant',
+        en: 'Elephant',
+        zh: '大象',
+        emoji: '🐘',
+        img: 'elephant.png',
+        boxImg: 'box_elephant.jpg',
+        clueEn: 'This animal is big!',
+        clueZh: '「這隻動物好大！」',
+        beltEn: 'Elephant is big!',
+        beltZh: '「大象好大！」'
+      },
+      frog: {
+        id: 'frog',
+        en: 'Frog',
+        zh: '青蛙',
+        emoji: '🐸',
+        img: 'frog.png',
+        boxImg: 'box_frog.jpg',
+        clueEn: 'This animal is jumpy!',
+        clueZh: '「這隻動物好愛跳！」',
+        beltEn: 'Frog is jumpy!',
+        beltZh: '「青蛙好愛跳！」'
+      },
+      lion: {
+        id: 'lion',
+        en: 'Lion',
+        zh: '獅子',
+        emoji: '🦁',
+        img: 'lion.png',
+        boxImg: 'box_lion.jpg',
+        clueEn: 'This animal is fierce!',
+        clueZh: '「這隻動物好兇猛！」',
+        beltEn: 'Lion is fierce!',
+        beltZh: '「獅子好兇猛！」'
+      },
+      monkey: {
+        id: 'monkey',
+        en: 'Monkey',
+        zh: '猴子',
+        emoji: '🐒',
+        img: 'monkey.png',
+        boxImg: 'box_monkey.jpg',
+        clueEn: 'This animal is naughty!',
+        clueZh: '「這隻動物好調皮！」',
+        beltEn: 'Monkey is naughty!',
+        beltZh: '「猴子好調皮！」'
+      },
+      giraffe: {
+        id: 'giraffe',
+        en: 'Giraffe',
+        zh: '長頸鹿',
+        emoji: '🦒',
+        img: 'giraffe.png',
+        boxImg: 'box_giraffe.jpg',
+        clueEn: 'This animal is tall!',
+        clueZh: '「這隻動物好高！」',
+        beltEn: 'Giraffe is tall!',
+        beltZh: '「長頸鹿好高！」'
+      }
+    };
+
+    const ALL_ANIMAL_KEYS = ['dog', 'snake', 'camel', 'elephant', 'frog', 'lion', 'monkey', 'giraffe'];
+
+    /* ==========================================================
+       2. AUDIO ENGINE (Local MP3 with Web Audio API Fallback)
+       ========================================================== */
+    let audioCtx = null;
+
+    function playSynthFallback(type) {
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+
+        if (type === 'correct') {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.08);
+            gain.gain.setValueAtTime(0.22, now + i * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.35);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.08);
+            osc.stop(now + i * 0.08 + 0.36);
+          });
+        } else {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.linearRampToValueAtTime(130, now + 0.3);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.36);
+        }
+      } catch (e) {
+        // Ignore audio context errors if blocked
+      }
+    }
+
+    function playSound(type) {
+      const src = type === 'correct' ? 'correct.mp3' : 'wrong.mp3';
+      const audio = new Audio(src);
+      audio.play().catch(() => {
+        playSynthFallback(type);
+      });
+    }
+
+    /* ==========================================================
+       3. HELPER FUNCTIONS (Image Fallback, Confetti, Navigation)
+       ========================================================== */
+    function createAnimalImgHTML(animalKey, sizeClass = 'w-28 h-28 sm:w-32 sm:h-32') {
+      const a = ANIMALS[animalKey];
+      return `
+        <div class="relative ${sizeClass} flex items-center justify-center">
+          <img src="${a.img}" alt="${a.en}"
+               class="w-full h-full object-contain drop-shadow-md pointer-events-none"
+               onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+          <div class="hidden w-full h-full rounded-2xl bg-amber-100 border-4 border-amber-400 flex flex-col items-center justify-center shadow-inner">
+            <span class="text-5xl sm:text-6xl leading-none">${a.emoji}</span>
+            <span class="text-xs font-bold text-amber-900 mt-1">${a.en}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function createBoxImgHTML(animalKey) {
+      const a = ANIMALS[animalKey];
+      return `
+        <div class="relative w-full h-44 sm:h-60 lg:h-72 flex items-center justify-center mx-auto">
+          <img src="${a.boxImg}" alt="Animal Box"
+               class="w-full h-full object-contain drop-shadow-lg pointer-events-none"
+               onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+          <div class="hidden w-full h-full rounded-2xl bg-amber-700 border-4 border-amber-950 flex flex-col items-center justify-center text-white shadow-inner p-2">
+            <span class="text-6xl sm:text-7xl">📦</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function spawnConfetti(count = 36) {
+      const colors = ['#facc15', '#4ade80', '#38bdf8', '#fb7185', '#c084fc', '#fb923c'];
+      for (let i = 0; i < count; i++) {
+        const bit = document.createElement('div');
+        bit.className = 'confetti-bit';
+        bit.style.left = Math.random() * 100 + 'vw';
+        bit.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        bit.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        bit.style.animationDuration = (1.5 + Math.random() * 1.4) + 's';
+        bit.style.animationDelay = (Math.random() * 0.35) + 's';
+        document.body.appendChild(bit);
+        setTimeout(() => bit.remove(), 3000);
+      }
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function hideCover() {
+      document.getElementById('cover-screen').classList.add('hidden-cover');
+    }
+
+    function showCover() {
+      document.getElementById('cover-screen').classList.remove('hidden-cover');
+    }
+
+    let currentTab = 1;
+    function switchTab(tabNum) {
+      currentTab = tabNum;
+      for (let i = 1; i <= 4; i++) {
+        const panel = document.getElementById(`tab-${i}`);
+        const btn = document.getElementById(`nav-tab-${i}`);
+        if (i === tabNum) {
+          panel.classList.remove('hidden');
+          btn.classList.remove('bg-emerald-700', 'text-white', 'border-white/60');
+          btn.classList.add('bg-yellow-400', 'text-green-950', 'border-white');
+        } else {
+          panel.classList.add('hidden');
+          btn.classList.add('bg-emerald-700', 'text-white', 'border-white/60');
+          btn.classList.remove('bg-yellow-400', 'text-green-950', 'border-white');
+        }
+      }
+      if (tabNum === 4) {
+        t4EnsureRunning();
+      }
+    }
+
+    /* ==========================================================
+       4. TAB 1: FIND THE ANIMAL (Pokeball Shuffle)
+       ========================================================== */
+    const T1_SLOT_X = [12.5, 37.5, 62.5, 87.5]; // percentage positions
+    let t1Rounds = [];
+    let t1Index = 0;
+    let t1Speed = 'average'; // 'slow' | 'average' | 'fast'
+    let t1State = 'peek'; // 'peek' | 'shuffling' | 'guess' | 'won'
+    let t1Items = []; // [{ animalKey, slotIndex, opened }]
+
+    function t1Init() {
+      t1Rounds = shuffleArray(ALL_ANIMAL_KEYS);
+      t1Index = 0;
+      document.getElementById('t1-replay-btn').classList.add('hidden');
+      t1LoadRound();
+    }
+
+    function t1SetSpeed(speed) {
+      t1Speed = speed;
+      ['slow', 'average', 'fast'].forEach(s => {
+        const btn = document.getElementById(`speed-btn-${s}`);
+        if (s === speed) {
+          btn.classList.add('ring-4', 'ring-white/80', 'scale-105');
+        } else {
+          btn.classList.remove('ring-4', 'ring-white/80', 'scale-105');
+        }
+      });
+    }
+
+    function t1LoadRound() {
+      t1State = 'peek';
+      const targetKey = t1Rounds[t1Index];
+      const target = ANIMALS[targetKey];
+
+      document.getElementById('t1-progress').textContent = `Round ${t1Index + 1} / 8`;
+      document.getElementById('t1-clue-en').textContent = target.clueEn;
+      document.getElementById('t1-clue-zh').textContent = target.clueZh;
+      document.getElementById('t1-next-btn').classList.add('hidden');
+      document.getElementById('t1-shuffle-btn').disabled = false;
+      document.getElementById('t1-shuffle-btn').classList.remove('opacity-50', 'cursor-not-allowed');
+      document.getElementById('t1-feedback').textContent = '👀 Remember where the animal is! Press Shuffle! / 記住動物在哪裡！按洗牌！';
+
+      // Pick 3 random other animals + target
+      const others = shuffleArray(ALL_ANIMAL_KEYS.filter(k => k !== targetKey)).slice(0, 3);
+      const roundAnimals = shuffleArray([targetKey, ...others]);
+
+      t1Items = roundAnimals.map((key, idx) => ({
+        id: idx,
+        animalKey: key,
+        slotIndex: idx,
+        opened: true
+      }));
+
+      t1RenderArena();
+    }
+
+    function t1RenderArena() {
+      const arena = document.getElementById('t1-arena');
+      arena.innerHTML = '';
+
+      t1Items.forEach(item => {
+        const slot = document.createElement('div');
+        slot.id = `t1-item-${item.id}`;
+        slot.className = `pokeball-slot speed-${t1Speed} flex flex-col items-center justify-center`;
+        slot.style.left = `${T1_SLOT_X[item.slotIndex]}%`;
+        slot.onclick = () => t1OnPokeballClick(item.id);
+
+        const a = ANIMALS[item.animalKey];
+        const ballSrc = item.opened ? 'pokeball_close.jpg' : 'pokeball_close.png';
+
+        slot.innerHTML = `
+          <div class="relative w-40 h-40 sm:w-56 sm:h-56 lg:w-72 lg:h-72 flex items-center justify-center">
+            <!-- Pokeball Image with SVG Fallback -->
+            <img src="${ballSrc}" alt="Pokeball"
+                 class="pokeball-img w-full h-full object-contain drop-shadow-2xl rounded-full transition-transform duration-200 hover:scale-105"
+                 onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+            <div class="hidden w-36 h-36 sm:w-52 sm:h-52 lg:w-64 lg:h-64 rounded-full border-4 border-slate-900 overflow-hidden shadow-2xl flex flex-col relative ${item.opened ? 'opacity-40' : ''}">
+              <div class="flex-1 bg-red-500"></div>
+              <div class="h-4 bg-slate-900"></div>
+              <div class="flex-1 bg-white"></div>
+              <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white border-4 border-slate-900"></div>
+            </div>
+
+            <!-- Animal Pop-out Overlay when opened -->
+            <div class="animal-overlay absolute inset-0 flex flex-col items-center justify-center pointer-events-none ${item.opened ? 'pop-animal' : 'hidden'}">
+              ${createAnimalImgHTML(item.animalKey, 'w-32 h-32 sm:w-48 sm:h-48 lg:w-60 lg:h-60')}
+              <span class="bg-white/95 text-green-950 font-black text-base sm:text-xl lg:text-2xl px-4 py-1 rounded-full border-2 border-yellow-400 shadow-lg -mt-1 whitespace-nowrap">
+                ${a.en} ${a.zh}
+              </span>
+            </div>
+          </div>
+        `;
+        arena.appendChild(slot);
+      });
+    }
+
+    function t1UpdatePokeballVisual(item) {
+      const el = document.getElementById(`t1-item-${item.id}`);
+      if (!el) return;
+      el.className = `pokeball-slot speed-${t1Speed} flex flex-col items-center justify-center`;
+      el.style.left = `${T1_SLOT_X[item.slotIndex]}%`;
+
+      const img = el.querySelector('.pokeball-img');
+      const overlay = el.querySelector('.animal-overlay');
+      const fallback = img.nextElementSibling;
+
+      const newSrc = item.opened ? 'pokeball_close.jpg' : 'pokeball_close.png';
+      if (img.getAttribute('src') !== newSrc) {
+        img.style.display = '';
+        fallback.classList.add('hidden');
+        img.src = newSrc;
+      }
+
+      if (item.opened) {
+        overlay.classList.remove('hidden');
+        overlay.classList.add('pop-animal');
+        fallback.classList.add('opacity-40');
+      } else {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('pop-animal');
+        fallback.classList.remove('opacity-40');
+      }
+    }
+
+    async function t1StartShuffle() {
+      if (t1State === 'shuffling' || t1State === 'won') return;
+      t1State = 'shuffling';
+
+      const shuffleBtn = document.getElementById('t1-shuffle-btn');
+      shuffleBtn.disabled = true;
+      shuffleBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      document.getElementById('t1-feedback').textContent = '🌀 Shuffling... Watch closely! / 洗牌中... 眼睛盯緊喔！';
+
+      // Close all pokeballs
+      t1Items.forEach(item => {
+        item.opened = false;
+        t1UpdatePokeballVisual(item);
+      });
+
+      await new Promise(r => setTimeout(r, 420));
+
+      const config = {
+        slow: { swaps: 6, delay: 780 },
+        average: { swaps: 9, delay: 460 },
+        fast: { swaps: 14, delay: 250 }
+      }[t1Speed];
+
+      for (let step = 0; step < config.swaps; step++) {
+        // Pick two distinct items to swap
+        const idxA = Math.floor(Math.random() * 4);
+        let idxB = Math.floor(Math.random() * 4);
+        while (idxB === idxA) idxB = Math.floor(Math.random() * 4);
+
+        const tempSlot = t1Items[idxA].slotIndex;
+        t1Items[idxA].slotIndex = t1Items[idxB].slotIndex;
+        t1Items[idxB].slotIndex = tempSlot;
+
+        t1UpdatePokeballVisual(t1Items[idxA]);
+        t1UpdatePokeballVisual(t1Items[idxB]);
+
+        await new Promise(r => setTimeout(r, config.delay));
+      }
+
+      t1State = 'guess';
+      document.getElementById('t1-feedback').textContent = '👇 Tap a Pokeball to find the animal! / 點擊寶貝球找出動物！';
+    }
+
+    function t1OnPokeballClick(itemId) {
+      if (t1State !== 'guess') return;
+      const item = t1Items.find(i => i.id === itemId);
+      if (!item || item.opened) return;
+
+      const targetKey = t1Rounds[t1Index];
+      item.opened = true;
+      t1UpdatePokeballVisual(item);
+
+      if (item.animalKey === targetKey) {
+        t1State = 'won';
+        playSound('correct');
+        spawnConfetti(40);
+        const a = ANIMALS[targetKey];
+        document.getElementById('t1-feedback').innerHTML = `🎉 Correct! It's the <span class="text-yellow-300">${a.en} (${a.zh})</span>! / 答對了！是${a.zh}！`;
+
+        if (t1Index < t1Rounds.length - 1) {
+          document.getElementById('t1-next-btn').classList.remove('hidden');
+        } else {
+          document.getElementById('t1-replay-btn').classList.remove('hidden');
+        }
+      } else {
+        playSound('wrong');
+        const el = document.getElementById(`t1-item-${item.id}`);
+        el.classList.remove('shake-wrong');
+        void el.offsetWidth;
+        el.classList.add('shake-wrong');
+        document.getElementById('t1-feedback').textContent = '❌ Try again! / 再試一次！';
+      }
+    }
+
+    function t1NextRound() {
+      t1Index++;
+      t1LoadRound();
+    }
+
+    /* ==========================================================
+       5. TAB 2: SEND IT BACK! (Drag & Drop + Decision)
+       ========================================================== */
+    const T2_SEQUENCE = ['giraffe', 'monkey', 'lion', 'frog', 'elephant', 'camel', 'snake', 'dog'];
+    let t2Index = 0;
+    let t2Matched = false;
+    let t2SelectedForClick = false;
+
+    function t2Init() {
+      t2Index = 0;
+      document.getElementById('t2-replay-btn').classList.add('hidden');
+      t2LoadRound();
+    }
+
+    function t2LoadRound() {
+      t2Matched = false;
+      t2SelectedForClick = false;
+      const animalKey = T2_SEQUENCE[t2Index];
+      const a = ANIMALS[animalKey];
+
+      document.getElementById('t2-progress').textContent = `Animal ${t2Index + 1} / 8`;
+      document.getElementById('t2-decision-area').classList.add('hidden');
+      document.getElementById('t2-next-btn').classList.add('hidden');
+      document.getElementById('t2-feedback').textContent = '';
+      document.getElementById('t2-drag-hint').classList.remove('hidden');
+
+      // Render Draggable Animal
+      const holder = document.getElementById('t2-animal-holder');
+      holder.innerHTML = `
+        <div id="t2-draggable"
+             class="draggable-animal bg-white/95 rounded-[2rem] border-4 border-yellow-400 shadow-2xl p-4 sm:p-5 flex flex-col items-center">
+          ${createAnimalImgHTML(animalKey, 'w-36 h-36 sm:w-48 sm:h-48 lg:w-52 lg:h-52')}
+          <span class="mt-2 font-black text-xl sm:text-3xl text-green-900">${a.en} / ${a.zh}</span>
+        </div>
+      `;
+
+      const dragEl = document.getElementById('t2-draggable');
+      t2SetupPointerDrag(dragEl);
+
+      // Render 3 Box Options (1 correct + 2 random distractors, NO TEXT CLUES)
+      const distractors = shuffleArray(ALL_ANIMAL_KEYS.filter(k => k !== animalKey)).slice(0, 2);
+      const boxChoices = shuffleArray([animalKey, ...distractors]);
+
+      const boxesEl = document.getElementById('t2-boxes');
+      boxesEl.innerHTML = '';
+
+      boxChoices.forEach(bKey => {
+        const boxCard = document.createElement('div');
+        boxCard.className = 'drop-box bg-white/95 backdrop-blur rounded-[2rem] border-4 border-amber-700/60 shadow-2xl p-4 sm:p-6 flex flex-col items-center justify-center cursor-pointer relative';
+        boxCard.dataset.boxKey = bKey;
+        boxCard.onclick = () => {
+          if (t2SelectedForClick && !t2Matched) {
+            t2CheckDrop(bKey, boxCard);
+          }
+        };
+        boxCard.innerHTML = `
+          ${createBoxImgHTML(bKey)}
+        `;
+        boxesEl.appendChild(boxCard);
+      });
+    }
+
+    function t2SetupPointerDrag(el) {
+      let startX = 0, startY = 0;
+      let isDragging = false;
+      let moved = false;
+
+      el.addEventListener('pointerdown', (e) => {
+        if (t2Matched) return;
+        isDragging = true;
+        moved = false;
+        startX = e.clientX;
+        startY = e.clientY;
+        el.setPointerCapture(e.pointerId);
+        el.classList.add('dragging');
+      });
+
+      el.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
+        el.style.transform = `translate(${dx}px, ${dy}px) scale(1.08) rotate(-3deg)`;
+
+        // Highlight hovered box
+        const boxes = document.querySelectorAll('.drop-box');
+        boxes.forEach(box => {
+          const rect = box.getBoundingClientRect();
+          if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
+            box.classList.add('drag-over');
+          } else {
+            box.classList.remove('drag-over');
+          }
+        });
+      });
+
+      el.addEventListener('pointerup', (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        el.classList.remove('dragging');
+        el.releasePointerCapture(e.pointerId);
+
+        const boxes = document.querySelectorAll('.drop-box');
+        let droppedBox = null;
+        boxes.forEach(box => {
+          box.classList.remove('drag-over');
+          const rect = box.getBoundingClientRect();
+          if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
+            droppedBox = box;
+          }
+        });
+
+        if (!moved) {
+          // Click-to-select fallback
+          t2SelectedForClick = !t2SelectedForClick;
+          el.style.transform = t2SelectedForClick ? 'scale(1.08)' : '';
+          el.classList.toggle('ring-4', t2SelectedForClick);
+          el.classList.toggle('ring-yellow-300', t2SelectedForClick);
+          return;
+        }
+
+        el.style.transform = '';
+        if (droppedBox) {
+          t2CheckDrop(droppedBox.dataset.boxKey, droppedBox);
+        }
+      });
+    }
+
+    function t2CheckDrop(boxKey, boxEl) {
+      const targetKey = T2_SEQUENCE[t2Index];
+      if (boxKey === targetKey) {
+        t2Matched = true;
+        playSound('correct');
+        document.getElementById('t2-animal-holder').innerHTML = '';
+        document.getElementById('t2-drag-hint').classList.add('hidden');
+
+        // Snap animal badge onto the matched box
+        boxEl.classList.add('ring-4', 'ring-lime-400', 'bg-lime-50');
+        boxEl.id = 't2-matched-box';
+        const badge = document.createElement('div');
+        badge.className = 'absolute -top-4 -right-3 bg-lime-400 text-green-950 font-black px-3 py-1 rounded-full border-2 border-white shadow pop-animal text-sm';
+        badge.textContent = '✅ Matched! 配對成功！';
+        boxEl.appendChild(badge);
+
+        document.getElementById('t2-decision-area').classList.remove('hidden');
+        document.getElementById('t2-feedback').textContent = 'Great! Now choose: Send him back or Keep him? / 太棒了！現在選擇要送回去還是留下它？';
+      } else {
+        playSound('wrong');
+        document.getElementById('t2-feedback').textContent = '❌ Wrong box! Try another box! / 箱子不對喔！試試另一個！';
+      }
+    }
+
+    function t2MakeDecision(choice) {
+      const animalKey = T2_SEQUENCE[t2Index];
+      const isDog = animalKey === 'dog';
+      const isCorrect = (isDog && choice === 'keep') || (!isDog && choice === 'send');
+
+      if (isCorrect) {
+        playSound('correct');
+        spawnConfetti(35);
+        document.getElementById('t2-decision-area').classList.add('hidden');
+
+        const matchedBox = document.getElementById('t2-matched-box');
+        if (choice === 'send') {
+          if (matchedBox) matchedBox.classList.add('slide-away');
+          document.getElementById('t2-feedback').textContent = '🚚 Sent Back! / 已送回！';
+        } else {
+          document.getElementById('t2-feedback').textContent = '💖 He is perfect! Kept! / 太完美了！留下它！';
+        }
+
+        if (t2Index < T2_SEQUENCE.length - 1) {
+          document.getElementById('t2-next-btn').classList.remove('hidden');
+        } else {
+          document.getElementById('t2-replay-btn').classList.remove('hidden');
+        }
+      } else {
+        playSound('wrong');
+        if (isDog) {
+          document.getElementById('t2-feedback').textContent = '🤔 Hint: The dog is perfect! Should we keep him? / 提示：小狗太完美了！要留下它嗎？';
+        } else {
+          const a = ANIMALS[animalKey];
+          document.getElementById('t2-feedback').textContent = `🤔 Hint: ${a.clueEn} Should we send him back? / 提示：${a.clueZh} 要把它送回去嗎？`;
+        }
+      }
+    }
+
+    function t2NextRound() {
+      t2Index++;
+      t2LoadRound();
+    }
+
+    /* ==========================================================
+       6. TAB 3: MYSTERY BOX (Wobbling Crate -> Burst Reveal)
+       ========================================================== */
+    const T3_SEQUENCE = ['dog', 'snake', 'camel', 'elephant', 'frog', 'lion', 'monkey', 'giraffe'];
+    let t3Index = 0;
+    let t3Opened = false;
+
+    function t3Render() {
+      t3Opened = false;
+      document.getElementById('t3-progress').textContent = `${t3Index + 1} / 8`;
+      document.getElementById('t3-crate-wrapper').classList.remove('hidden');
+      document.getElementById('t3-reveal-wrapper').classList.add('hidden');
+      document.getElementById('t3-toggle-btn').textContent = '💥 Open Box! / 打開箱子！';
+    }
+
+    function t3SpawnCrateBurst() {
+      const stage = document.getElementById('t3-stage');
+      const emojis = ['✨', '⭐', '🪵', '🎉', '💥', '🌟'];
+      for (let i = 0; i < 16; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'burst-piece text-3xl sm:text-4xl';
+        piece.textContent = emojis[i % emojis.length];
+        const angle = (Math.PI * 2 * i) / 16;
+        const dist = 110 + Math.random() * 80;
+        piece.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+        piece.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
+        piece.style.setProperty('--rot', `${(Math.random() - 0.5) * 360}deg`);
+        stage.appendChild(piece);
+        setTimeout(() => piece.remove(), 900);
+      }
+    }
+
+    function t3OpenCrate() {
+      if (t3Opened) return;
+      t3Opened = true;
+      playSound('correct');
+      t3SpawnCrateBurst();
+
+      const key = T3_SEQUENCE[t3Index];
+      const a = ANIMALS[key];
+
+      document.getElementById('t3-crate-wrapper').classList.add('hidden');
+      const reveal = document.getElementById('t3-reveal-wrapper');
+      reveal.classList.remove('hidden');
+      document.getElementById('t3-animal-img-box').innerHTML = createAnimalImgHTML(key, 'w-56 h-56 sm:w-72 sm:h-72 lg:w-80 lg:h-80');
+      document.getElementById('t3-animal-name').textContent = `${a.en} / ${a.zh}`;
+      document.getElementById('t3-animal-desc').textContent = `${a.clueEn} ${a.clueZh}`;
+      document.getElementById('t3-toggle-btn').textContent = '📦 Close Again / 重新蓋上';
+    }
+
+    function t3ToggleCrate() {
+      if (t3Opened) {
+        t3Render();
+      } else {
+        t3OpenCrate();
+      }
+    }
+
+    function t3Next() {
+      t3Index = (t3Index + 1) % T3_SEQUENCE.length;
+      t3Render();
+    }
+
+    function t3Prev() {
+      t3Index = (t3Index - 1 + T3_SEQUENCE.length) % T3_SEQUENCE.length;
+      t3Render();
+    }
+
+    /* ==========================================================
+       7. TAB 4: ZOO CONVEYOR BELT (Bigger & Faster!)
+       ========================================================== */
+    const T4_SEQUENCE = ['dog', 'monkey', 'lion', 'elephant', 'giraffe', 'camel', 'snake', 'frog'];
+    const T4_CARD_WIDTH = 290; // px per item including gap
+    let t4Running = true;
+    let t4Offset = 0;
+    let t4AnimId = null;
+    let t4Initialized = false;
+
+    function t4Init() {
+      if (t4Initialized) return;
+      t4Initialized = true;
+
+      const container = document.getElementById('t4-belt-items');
+      container.innerHTML = '';
+
+      // Duplicate sequence twice for seamless infinite loop
+      const doubled = [...T4_SEQUENCE, ...T4_SEQUENCE];
+      doubled.forEach((key, idx) => {
+        const a = ANIMALS[key];
+        const card = document.createElement('div');
+        card.className = 'belt-card shrink-0 flex flex-col items-center justify-center transition-transform duration-300';
+        card.style.width = `${T4_CARD_WIDTH}px`;
+        card.dataset.animalKey = key;
+        card.dataset.index = idx;
+        card.innerHTML = `
+          <div class="bg-white/95 rounded-3xl border-4 border-amber-300 shadow-xl p-3 sm:p-4 flex flex-col items-center w-56 sm:w-64">
+            ${createAnimalImgHTML(key, 'w-36 h-36 sm:w-44 sm:h-44 lg:w-48 lg:h-48')}
+            <span class="font-black text-lg sm:text-2xl text-green-900 mt-1.5">${a.en} ${a.zh}</span>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      t4Loop();
+    }
+
+    function t4EnsureRunning() {
+      if (!t4Initialized) t4Init();
+    }
+
+    function t4Loop() {
+      if (t4Running) {
+        t4Offset += 7.8; // Fast & exciting speed (~3x faster!)
+        const totalLoopWidth = T4_SEQUENCE.length * T4_CARD_WIDTH;
+        if (t4Offset >= totalLoopWidth) {
+          t4Offset -= totalLoopWidth;
+        }
+        document.getElementById('t4-belt-items').style.transform = `translateX(-${t4Offset}px)`;
+      }
+      t4AnimId = requestAnimationFrame(t4Loop);
+    }
+
+    function t4ToggleBelt() {
+      const btn = document.getElementById('t4-stop-go-btn');
+      const tread = document.getElementById('t4-belt-tread');
+      const rollers = document.querySelectorAll('.roller');
+      const readingCard = document.getElementById('t4-reading-card');
+      const cards = document.querySelectorAll('.belt-card');
+
+      if (t4Running) {
+        // STOP THE BELT
+        t4Running = false;
+        tread.classList.remove('belt-moving');
+        rollers.forEach(r => r.classList.remove('roller-spin'));
+
+        // Find animal closest to center of viewport
+        const viewport = document.getElementById('t4-track-viewport');
+        const vpRect = viewport.getBoundingClientRect();
+        const centerX = vpRect.left + vpRect.width / 2;
+
+        let closestCard = null;
+        let minDiff = Infinity;
+        cards.forEach(card => {
+          card.classList.remove('scale-110', 'z-30');
+          const rect = card.getBoundingClientRect();
+          const cardCenter = rect.left + rect.width / 2;
+          const diff = Math.abs(cardCenter - centerX);
+          if (diff < minDiff) {
+            minDiff = diff;
+            closestCard = card;
+          }
+        });
+
+        if (closestCard) {
+          // Snap smoothly to exact center
+          const rect = closestCard.getBoundingClientRect();
+          const shift = (rect.left + rect.width / 2) - centerX;
+          t4Offset += shift;
+          document.getElementById('t4-belt-items').style.transform = `translateX(-${t4Offset}px)`;
+
+          closestCard.classList.add('scale-110', 'z-30');
+          const key = closestCard.dataset.animalKey;
+          const a = ANIMALS[key];
+
+          playSound('correct');
+          document.getElementById('t4-read-en').textContent = a.beltEn;
+          document.getElementById('t4-read-zh').textContent = a.beltZh;
+          readingCard.classList.remove('hidden');
+        }
+
+        btn.textContent = '▶️ GO / 繼續';
+        btn.classList.remove('from-red-400', 'to-red-600');
+        btn.classList.add('from-emerald-400', 'to-green-600');
+      } else {
+        // RESUME THE BELT
+        t4Running = true;
+        tread.classList.add('belt-moving');
+        rollers.forEach(r => r.classList.add('roller-spin'));
+        cards.forEach(c => c.classList.remove('scale-110', 'z-30'));
+        readingCard.classList.add('hidden');
+
+        btn.textContent = '🛑 STOP / 停止';
+        btn.classList.add('from-red-400', 'to-red-600');
+        btn.classList.remove('from-emerald-400', 'to-green-600');
+      }
+    }
+
+    /* ==========================================================
+       8. INITIALIZE ON WINDOW LOAD
+       ========================================================== */
+    window.onload = function () {
+      t1Init();
+      t2Init();
+      t3Render();
+      t4Init();
+    };
+  </script>
+</body>
+</html>
