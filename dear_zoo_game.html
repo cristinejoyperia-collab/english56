@@ -335,6 +335,24 @@
 
   <!-- ==================== FULL-SCREEN COVER SCREEN ==================== -->
   <div id="cover-screen">
+    <!-- Top-Right Cover Utility Buttons (Music & Full Screen) -->
+    <div class="absolute top-4 right-4 z-20 flex items-center gap-2">
+      <button
+        onclick="toggleMusic()"
+        class="music-toggle-btn btn-chunky bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3.5 py-2 rounded-xl border-2 border-white text-sm sm:text-base flex items-center gap-1.5"
+      >
+        <span>🎵</span>
+        <span class="music-label">Music ON / 音樂開</span>
+      </button>
+      <button
+        onclick="toggleFullscreen()"
+        class="fs-toggle-btn btn-chunky bg-sky-500 hover:bg-sky-400 text-white font-bold px-3.5 py-2 rounded-xl border-2 border-white text-sm sm:text-base flex items-center gap-1.5"
+      >
+        <span class="fs-icon">⛶</span>
+        <span class="fs-label">Full Screen / 全螢幕</span>
+      </button>
+    </div>
+
     <!-- Vibrant illustrated fallback if cover.gif is not uploaded yet -->
     <div id="cover-fallback">
       <div class="text-7xl sm:text-8xl mb-4 drop-shadow-lg">🦁🐘🦒🐒🐸🐪🐍🐶</div>
@@ -442,6 +460,26 @@
             4. Zoo Belt <span class="hidden sm:inline">動物園輸送帶</span>
           </button>
         </nav>
+
+        <!-- Right Utility Controls: Zoo Music & Full Screen -->
+        <div class="flex items-center gap-2">
+          <button
+            onclick="toggleMusic()"
+            class="music-toggle-btn btn-chunky bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3 py-1.5 rounded-xl border-2 border-white text-sm sm:text-base flex items-center gap-1.5"
+            title="Toggle Zoo Theme Music"
+          >
+            <span>🎵</span>
+            <span class="music-label hidden md:inline">Music ON</span>
+          </button>
+          <button
+            onclick="toggleFullscreen()"
+            class="fs-toggle-btn btn-chunky bg-sky-500 hover:bg-sky-400 text-white font-bold px-3 py-1.5 rounded-xl border-2 border-white text-sm sm:text-base flex items-center gap-1.5"
+            title="Toggle Full Screen"
+          >
+            <span class="fs-icon">⛶</span>
+            <span class="fs-label hidden md:inline">Full Screen</span>
+          </button>
+        </div>
       </div>
     </header>
 
@@ -796,43 +834,109 @@
     const ALL_ANIMAL_KEYS = ['dog', 'snake', 'camel', 'elephant', 'frog', 'lion', 'monkey', 'giraffe'];
 
     /* ==========================================================
-       2. AUDIO ENGINE (Local MP3 with Web Audio API Fallback)
+       2. FULL SCREEN CONTROLLER
+       ========================================================== */
+    function isFullscreen() {
+      return !!(
+        document.fullscreenElement ||
+        document.webkitFullscreenElement ||
+        document.msFullscreenElement
+      );
+    }
+
+    function toggleFullscreen() {
+      if (!isFullscreen()) {
+        const el = document.documentElement;
+        if (el.requestFullscreen) {
+          el.requestFullscreen().catch(() => {});
+        } else if (el.webkitRequestFullscreen) {
+          el.webkitRequestFullscreen();
+        } else if (el.msRequestFullscreen) {
+          el.msRequestFullscreen();
+        }
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        } else if (document.msExitFullscreen) {
+          document.msExitFullscreen();
+        }
+      }
+    }
+
+    function updateFullscreenButtons() {
+      const active = isFullscreen();
+      document.querySelectorAll('.fs-toggle-btn').forEach(btn => {
+        const icon = btn.querySelector('.fs-icon');
+        const label = btn.querySelector('.fs-label');
+        if (active) {
+          icon.textContent = '✕';
+          if (label) {
+            label.textContent = label.classList.contains('hidden') ? 'Exit Full' : 'Exit Full / 退出全螢幕';
+          }
+          btn.classList.remove('bg-sky-500', 'hover:bg-sky-400');
+          btn.classList.add('bg-rose-500', 'hover:bg-rose-400');
+        } else {
+          icon.textContent = '⛶';
+          if (label) {
+            label.textContent = label.classList.contains('hidden') ? 'Full Screen' : 'Full Screen / 全螢幕';
+          }
+          btn.classList.add('bg-sky-500', 'hover:bg-sky-400');
+          btn.classList.remove('bg-rose-500', 'hover:bg-rose-400');
+        }
+      });
+    }
+
+    document.addEventListener('fullscreenchange', updateFullscreenButtons);
+    document.addEventListener('webkitfullscreenchange', updateFullscreenButtons);
+    document.addEventListener('msfullscreenchange', updateFullscreenButtons);
+
+    /* ==========================================================
+       3. AUDIO ENGINE (SFX + ZOO THEME SONG)
        ========================================================== */
     let audioCtx = null;
 
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
     function playSynthFallback(type) {
       try {
-        if (!audioCtx) {
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          audioCtx = new AudioContextClass();
-        }
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const now = audioCtx.currentTime;
+        const ctx = getAudioCtx();
+        const now = ctx.currentTime;
 
         if (type === 'correct') {
           const notes = [523.25, 659.25, 783.99, 1046.5];
           notes.forEach((freq, i) => {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
             osc.type = 'triangle';
             osc.frequency.setValueAtTime(freq, now + i * 0.08);
             gain.gain.setValueAtTime(0.22, now + i * 0.08);
             gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.35);
             osc.connect(gain);
-            gain.connect(audioCtx.destination);
+            gain.connect(ctx.destination);
             osc.start(now + i * 0.08);
             osc.stop(now + i * 0.08 + 0.36);
           });
         } else {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
           osc.type = 'sawtooth';
           osc.frequency.setValueAtTime(190, now);
           osc.frequency.linearRampToValueAtTime(130, now + 0.3);
           gain.gain.setValueAtTime(0.18, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
           osc.connect(gain);
-          gain.connect(audioCtx.destination);
+          gain.connect(ctx.destination);
           osc.start(now);
           osc.stop(now + 0.36);
         }
@@ -849,8 +953,159 @@
       });
     }
 
+    /* ---------- ZOO THEME SONG (zoo_theme.mp3 or Cheerful Synth Loop) ---------- */
+    let musicEnabled = true;
+    let musicPlaying = false;
+    let bgmAudioEl = null;
+    let bgmTimer = null;
+    let bgmStep = 0;
+
+    // 32-step cheerful Zoo / Jungle Adventure melody (in Hz, null = rest)
+    const ZOO_MELODY = [
+      523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, null,
+      587.33, 659.25, 698.46, 587.33, 783.99, null,   659.25, null,
+      523.25, 659.25, 783.99, 1046.5, 880.00, 783.99, 698.46, 659.25,
+      587.33, 698.46, 659.25, 587.33, 523.25, null,   523.25, null
+    ];
+
+    // Bouncy oom-pah bass line
+    const ZOO_BASS = [
+      130.81, null, 196.00, null, 174.61, null, 196.00, null,
+      146.83, null, 196.00, null, 196.00, null, 146.83, null,
+      130.81, null, 196.00, null, 174.61, null, 164.81, null,
+      146.83, null, 196.00, null, 130.81, null, 130.81, null
+    ];
+
+    function playZooSynthStep() {
+      if (!musicPlaying || !musicEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        const now = ctx.currentTime;
+        const idx = bgmStep % ZOO_MELODY.length;
+
+        // 1. Marimba-style cheerful lead
+        const leadFreq = ZOO_MELODY[idx];
+        if (leadFreq) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(leadFreq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.085, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        }
+
+        // 2. Soft bouncy bass
+        const bassFreq = ZOO_BASS[idx];
+        if (bassFreq) {
+          const bOsc = ctx.createOscillator();
+          const bGain = ctx.createGain();
+          bOsc.type = 'sine';
+          bOsc.frequency.setValueAtTime(bassFreq, now);
+          bGain.gain.setValueAtTime(0.001, now);
+          bGain.gain.linearRampToValueAtTime(0.09, now + 0.02);
+          bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.23);
+          bOsc.connect(bGain);
+          bGain.connect(ctx.destination);
+          bOsc.start(now);
+          bOsc.stop(now + 0.24);
+        }
+
+        // 3. Light wooden-block jungle percussion on off-beats
+        if (idx % 2 === 1) {
+          const pOsc = ctx.createOscillator();
+          const pGain = ctx.createGain();
+          pOsc.type = 'sine';
+          pOsc.frequency.setValueAtTime(idx % 4 === 3 ? 980 : 720, now);
+          pOsc.frequency.exponentialRampToValueAtTime(320, now + 0.045);
+          pGain.gain.setValueAtTime(0.032, now);
+          pGain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          pOsc.connect(pGain);
+          pGain.connect(ctx.destination);
+          pOsc.start(now);
+          pOsc.stop(now + 0.055);
+        }
+
+        bgmStep++;
+      } catch (e) {
+        // Ignore if audio context is unavailable
+      }
+    }
+
+    function startSynthZooMusic() {
+      if (bgmTimer) clearInterval(bgmTimer);
+      musicPlaying = true;
+      bgmStep = 0;
+      playZooSynthStep();
+      bgmTimer = setInterval(playZooSynthStep, 235); // ~128 BPM eighth notes
+    }
+
+    function startZooMusic() {
+      if (!musicEnabled || musicPlaying) return;
+
+      // Try local zoo_theme.mp3 first; fall back to built-in Zoo Synth Theme
+      if (!bgmAudioEl) {
+        bgmAudioEl = new Audio('zoo_theme.mp3');
+        bgmAudioEl.loop = true;
+        bgmAudioEl.volume = 0.32;
+      }
+
+      bgmAudioEl.play().then(() => {
+        musicPlaying = true;
+      }).catch(() => {
+        startSynthZooMusic();
+      });
+    }
+
+    function stopZooMusic() {
+      musicPlaying = false;
+      if (bgmAudioEl) {
+        bgmAudioEl.pause();
+      }
+      if (bgmTimer) {
+        clearInterval(bgmTimer);
+        bgmTimer = null;
+      }
+    }
+
+    function updateMusicButtons() {
+      document.querySelectorAll('.music-toggle-btn').forEach(btn => {
+        const icon = btn.querySelector('span:first-child');
+        const label = btn.querySelector('.music-label');
+        if (musicEnabled) {
+          icon.textContent = '🎵';
+          if (label) {
+            label.textContent = label.classList.contains('hidden') ? 'Music ON' : 'Music ON / 音樂開';
+          }
+          btn.classList.remove('bg-slate-600', 'hover:bg-slate-500');
+          btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+        } else {
+          icon.textContent = '🔇';
+          if (label) {
+            label.textContent = label.classList.contains('hidden') ? 'Music OFF' : 'Music OFF / 音樂關';
+          }
+          btn.classList.add('bg-slate-600', 'hover:bg-slate-500');
+          btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+        }
+      });
+    }
+
+    function toggleMusic() {
+      musicEnabled = !musicEnabled;
+      updateMusicButtons();
+      if (musicEnabled) {
+        startZooMusic();
+      } else {
+        stopZooMusic();
+      }
+    }
+
     /* ==========================================================
-       3. HELPER FUNCTIONS (Image Fallback, Confetti, Navigation)
+       4. HELPER FUNCTIONS (Image Fallback, Confetti, Navigation)
        ========================================================== */
     function createAnimalImgHTML(animalKey, sizeClass = 'w-28 h-28 sm:w-32 sm:h-32') {
       const a = ANIMALS[animalKey];
@@ -907,6 +1162,9 @@
 
     function hideCover() {
       document.getElementById('cover-screen').classList.add('hidden-cover');
+      if (musicEnabled) {
+        startZooMusic();
+      }
     }
 
     function showCover() {
@@ -935,7 +1193,7 @@
     }
 
     /* ==========================================================
-       4. TAB 1: FIND THE ANIMAL (Pokeball Shuffle)
+       5. TAB 1: FIND THE ANIMAL (Pokeball Shuffle)
        ========================================================== */
     const T1_SLOT_X = [12.5, 37.5, 62.5, 87.5]; // percentage positions
     let t1Rounds = [];
@@ -1138,7 +1396,7 @@
     }
 
     /* ==========================================================
-       5. TAB 2: SEND IT BACK! (Drag & Drop + Decision)
+       6. TAB 2: SEND IT BACK! (Drag & Drop + Decision)
        ========================================================== */
     const T2_SEQUENCE = ['giraffe', 'monkey', 'lion', 'frog', 'elephant', 'camel', 'snake', 'dog'];
     let t2Index = 0;
@@ -1329,7 +1587,7 @@
     }
 
     /* ==========================================================
-       6. TAB 3: MYSTERY BOX (Wobbling Crate -> Burst Reveal)
+       7. TAB 3: MYSTERY BOX (Wobbling Crate -> Burst Reveal)
        ========================================================== */
     const T3_SEQUENCE = ['dog', 'snake', 'camel', 'elephant', 'frog', 'lion', 'monkey', 'giraffe'];
     let t3Index = 0;
@@ -1397,7 +1655,7 @@
     }
 
     /* ==========================================================
-       7. TAB 4: ZOO CONVEYOR BELT (Bigger & Faster!)
+       8. TAB 4: ZOO CONVEYOR BELT (Bigger & Faster!)
        ========================================================== */
     const T4_SEQUENCE = ['dog', 'monkey', 'lion', 'elephant', 'giraffe', 'camel', 'snake', 'frog'];
     const T4_CARD_WIDTH = 290; // px per item including gap
@@ -1516,7 +1774,7 @@
     }
 
     /* ==========================================================
-       8. INITIALIZE ON WINDOW LOAD
+       9. INITIALIZE ON WINDOW LOAD
        ========================================================== */
     window.onload = function () {
       t1Init();
