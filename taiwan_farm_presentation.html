@@ -754,21 +754,39 @@
           </div>
         </div>
 
-        <!-- Hidden-by-default Organic vs Non-Organic Tally Banner -->
-        <div id="summaryOrganicBanner" class="hidden bg-white/95 backdrop-blur rounded-2xl px-4 py-3 shadow-md border-2 border-farm-300 shrink-0">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <span class="font-black text-farm-800 text-sm sm:text-base flex items-center gap-1.5">
-              <i class="fa-solid fa-leaf text-farm-600"></i>
-              Organic Votes / 有機產品：<span id="summaryOrgCount" class="text-lg">0</span> 票 (<span id="summaryOrgPct">0%</span>)
-            </span>
-            <span class="font-black text-amber-800 text-sm sm:text-base flex items-center gap-1.5">
-              <i class="fa-solid fa-box text-sun-500"></i>
-              Non-Organic Votes / 非有機產品：<span id="summaryRegCount" class="text-lg">0</span> 票 (<span id="summaryRegPct">0%</span>)
-            </span>
+        <!-- Hidden-by-default Organic vs Non-Organic Tally & Analysis Banner -->
+        <div id="summaryOrganicBanner" class="hidden bg-white/95 backdrop-blur rounded-2xl px-4 py-3 shadow-md border-2 border-farm-300 shrink-0 space-y-2.5">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <span class="font-black text-farm-800 text-sm sm:text-base flex items-center gap-1.5">
+                <i class="fa-solid fa-leaf text-farm-600"></i>
+                Organic Votes / 有機產品：<span id="summaryOrgCount" class="text-lg">0</span> 票 (<span id="summaryOrgPct">0%</span>)
+              </span>
+              <span class="font-black text-amber-800 text-sm sm:text-base flex items-center gap-1.5">
+                <i class="fa-solid fa-box text-sun-500"></i>
+                Non-Organic Votes / 非有機產品：<span id="summaryRegCount" class="text-lg">0</span> 票 (<span id="summaryRegPct">0%</span>)
+              </span>
+            </div>
+            <div class="w-full h-4 bg-gray-200 rounded-full overflow-hidden flex">
+              <div id="summaryOrgBar" class="h-full bg-farm-500 transition-all duration-500" style="width: 50%;"></div>
+              <div id="summaryRegBar" class="h-full bg-sun-500 transition-all duration-500" style="width: 50%;"></div>
+            </div>
           </div>
-          <div class="w-full h-4 bg-gray-200 rounded-full overflow-hidden flex">
-            <div id="summaryOrgBar" class="h-full bg-farm-500 transition-all duration-500" style="width: 50%;"></div>
-            <div id="summaryRegBar" class="h-full bg-sun-500 transition-all duration-500" style="width: 50%;"></div>
+
+          <!-- Class Organic Support Analysis -->
+          <div id="summaryAnalysisBox" class="rounded-xl p-3 border-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition-colors">
+            <div class="flex items-start sm:items-center gap-3">
+              <span id="summaryAnalysisIcon" class="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0 shadow-xs"></span>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="summaryAnalysisBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wide"></span>
+                  <span id="summaryCategoryStats" class="text-xs font-extrabold text-gray-600"></span>
+                </div>
+                <p id="summaryAnalysisEn" class="font-black text-sm sm:text-base leading-snug mt-0.5"></p>
+                <p id="summaryAnalysisZh" class="font-extrabold text-xs sm:text-sm leading-snug"></p>
+              </div>
+            </div>
+            <div id="summaryTopPickBox" class="hidden text-xs font-bold bg-white/85 rounded-xl px-3 py-2 border border-black/10 shrink-0 sm:text-right"></div>
           </div>
         </div>
 
@@ -2227,11 +2245,18 @@
         let grandTotal = 0;
         let totalOrganicVotes = 0;
         let totalRegularVotes = 0;
+        let orgCategoryWins = 0;
+        let regCategoryWins = 0;
+        let tieCategories = 0;
+        let topOrgItem = null;
+        let topRegItem = null;
 
         PRODUCT_PAIRS.forEach(p => {
           const st = votesState[p.slide] || { left: 0, right: 0 };
           const leftItem = p.flip ? p.regular : p.organic;
           const rightItem = p.flip ? p.organic : p.regular;
+          const leftIsOrganic = !p.flip;
+          const rightIsOrganic = p.flip;
 
           const orgVotes = p.flip ? st.right : st.left;
           const regVotes = p.flip ? st.left : st.right;
@@ -2240,6 +2265,19 @@
           grandTotal += pairTotal;
           totalOrganicVotes += orgVotes;
           totalRegularVotes += regVotes;
+
+          if (pairTotal > 0) {
+            if (orgVotes > regVotes) orgCategoryWins += 1;
+            else if (regVotes > orgVotes) regCategoryWins += 1;
+            else tieCategories += 1;
+          }
+
+          if (orgVotes > 0 && (!topOrgItem || orgVotes > topOrgItem.votes)) {
+            topOrgItem = { zh: p.organic.zh, en: p.organic.en, votes: orgVotes };
+          }
+          if (regVotes > 0 && (!topRegItem || regVotes > topRegItem.votes)) {
+            topRegItem = { zh: p.regular.zh, en: p.regular.en, votes: regVotes };
+          }
 
           const leftPct = pairTotal === 0 ? 0 : Math.round((st.left / pairTotal) * 100);
           const rightPct = pairTotal === 0 ? 0 : (100 - leftPct);
@@ -2255,6 +2293,18 @@
             }
           }
 
+          const leftTagHtml = summaryOrganicRevealed
+            ? (leftIsOrganic
+                ? '<span class="mb-0.5 px-1.5 py-0.2 rounded-full bg-farm-600 text-white text-[9px] font-black">🌿 有機</span>'
+                : '<span class="mb-0.5 px-1.5 py-0.2 rounded-full bg-amber-500 text-white text-[9px] font-black">📦 非有機</span>')
+            : '';
+
+          const rightTagHtml = summaryOrganicRevealed
+            ? (rightIsOrganic
+                ? '<span class="mb-0.5 px-1.5 py-0.2 rounded-full bg-farm-600 text-white text-[9px] font-black">🌿 有機</span>'
+                : '<span class="mb-0.5 px-1.5 py-0.2 rounded-full bg-amber-500 text-white text-[9px] font-black">📦 非有機</span>')
+            : '';
+
           const card = document.createElement('div');
           card.className = 'bg-white/95 backdrop-blur rounded-2xl p-3 shadow-md border border-white flex flex-col justify-between gap-2';
 
@@ -2265,6 +2315,7 @@
             '</div>' +
             '<div class="grid grid-cols-2 gap-1.5">' +
               '<div class="rounded-xl bg-farm-50/80 p-1.5 border ' + (st.left > st.right && pairTotal > 0 ? 'border-farm-500 ring-1 ring-farm-300' : 'border-farm-100') + ' flex flex-col items-center text-center">' +
+                leftTagHtml +
                 '<div class="w-full h-12 rounded-lg overflow-hidden bg-white mb-1 flex items-center justify-center">' +
                   '<img data-base="' + leftItem.base + '" data-label="' + escapeXml(leftItem.zh) + '" alt="' + escapeXml(leftItem.zh) + '" class="w-full h-full object-contain p-0.5" />' +
                 '</div>' +
@@ -2272,6 +2323,7 @@
                 '<p class="text-xs font-black text-farm-700">' + st.left + ' 票 <span class="text-[10px] font-bold text-gray-500">(' + leftPct + '%)</span></p>' +
               '</div>' +
               '<div class="rounded-xl bg-sun-50/80 p-1.5 border ' + (st.right > st.left && pairTotal > 0 ? 'border-sun-500 ring-1 ring-sun-300' : 'border-sun-100') + ' flex flex-col items-center text-center">' +
+                rightTagHtml +
                 '<div class="w-full h-12 rounded-lg overflow-hidden bg-white mb-1 flex items-center justify-center">' +
                   '<img data-base="' + rightItem.base + '" data-label="' + escapeXml(rightItem.zh) + '" alt="' + escapeXml(rightItem.zh) + '" class="w-full h-full object-contain p-0.5" />' +
                 '</div>' +
@@ -2303,6 +2355,89 @@
         document.getElementById('summaryRegPct').textContent = regPct + '%';
         document.getElementById('summaryOrgBar').style.width = (grandTotal === 0 ? 50 : orgPct) + '%';
         document.getElementById('summaryRegBar').style.width = (grandTotal === 0 ? 50 : regPct) + '%';
+
+        // Update Class Organic Support Analysis
+        const analysisBox = document.getElementById('summaryAnalysisBox');
+        const analysisIcon = document.getElementById('summaryAnalysisIcon');
+        const analysisBadge = document.getElementById('summaryAnalysisBadge');
+        const categoryStats = document.getElementById('summaryCategoryStats');
+        const analysisEn = document.getElementById('summaryAnalysisEn');
+        const analysisZh = document.getElementById('summaryAnalysisZh');
+        const topPickBox = document.getElementById('summaryTopPickBox');
+
+        if (grandTotal === 0) {
+          analysisBox.className = 'rounded-xl p-3 border-2 border-gray-200 bg-gray-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition-colors';
+          analysisIcon.className = 'w-10 h-10 rounded-xl bg-gray-200 text-gray-600 flex items-center justify-center text-xl shrink-0 shadow-xs';
+          analysisIcon.innerHTML = '<i class="fa-solid fa-clipboard-question"></i>';
+          analysisBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wide bg-gray-200 text-gray-700';
+          analysisBadge.textContent = 'Waiting for Votes • 尚無資料';
+          categoryStats.textContent = '';
+          analysisEn.className = 'font-black text-sm sm:text-base leading-snug mt-0.5 text-gray-800';
+          analysisEn.textContent = 'No votes recorded yet — vote on Slides 9–18 to see whether the class supports organic food!';
+          analysisZh.className = 'font-extrabold text-xs sm:text-sm leading-snug text-gray-600';
+          analysisZh.textContent = '目前還沒有投票紀錄——請先在第 9–18 頁投票，即可分析全班是否支持有機產品！';
+          topPickBox.classList.add('hidden');
+        } else {
+          categoryStats.textContent =
+            'Categories Won / 勝出項目：🌿 ' + orgCategoryWins + ' vs. 📦 ' + regCategoryWins +
+            (tieCategories > 0 ? ' (Tie 平手: ' + tieCategories + ')' : '');
+
+          if (totalOrganicVotes > totalRegularVotes) {
+            const isStrong = orgPct >= 60;
+            analysisBox.className = 'rounded-xl p-3 border-2 border-farm-300 bg-farm-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition-colors';
+            analysisIcon.className = 'w-10 h-10 rounded-xl bg-farm-600 text-white flex items-center justify-center text-xl shrink-0 shadow-xs';
+            analysisIcon.innerHTML = isStrong ? '<i class="fa-solid fa-award"></i>' : '<i class="fa-solid fa-seedling"></i>';
+            analysisBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wide bg-farm-600 text-white';
+            analysisBadge.textContent = isStrong ? 'Supports Organic • 非常支持有機' : 'Leans Organic • 偏向支持有機';
+            analysisEn.className = 'font-black text-sm sm:text-base leading-snug mt-0.5 text-farm-900';
+            analysisEn.textContent = isStrong
+              ? 'Yes! Our class strongly supports organic products (' + orgPct + '% organic votes)!'
+              : 'Yes! Our class leans toward supporting organic products (' + orgPct + '% organic votes).';
+            analysisZh.className = 'font-extrabold text-xs sm:text-sm leading-snug text-farm-700';
+            analysisZh.textContent = isStrong
+              ? '是的！我們班非常支持有機產品（有機得票率 ' + orgPct + '%），很棒的環保小尖兵！'
+              : '是的！我們班偏向支持有機產品（有機得票率 ' + orgPct + '%），繼續加油！';
+          } else if (totalRegularVotes > totalOrganicVotes) {
+            const isStrongReg = regPct >= 60;
+            analysisBox.className = 'rounded-xl p-3 border-2 border-sun-300 bg-sun-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition-colors';
+            analysisIcon.className = 'w-10 h-10 rounded-xl bg-sun-500 text-white flex items-center justify-center text-xl shrink-0 shadow-xs';
+            analysisIcon.innerHTML = '<i class="fa-solid fa-cart-shopping"></i>';
+            analysisBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wide bg-amber-600 text-white';
+            analysisBadge.textContent = isStrongReg ? 'Prefers Non-Organic • 偏向非有機' : 'Slightly Non-Organic • 略偏非有機';
+            analysisEn.className = 'font-black text-sm sm:text-base leading-snug mt-0.5 text-amber-950';
+            analysisEn.textContent = isStrongReg
+              ? 'Not yet! Our class mostly chose non-organic products (' + regPct + '% non-organic vs. ' + orgPct + '% organic).'
+              : 'Not quite! Our class slightly prefers non-organic products (' + regPct + '% non-organic vs. ' + orgPct + '% organic).';
+            analysisZh.className = 'font-extrabold text-xs sm:text-sm leading-snug text-amber-800';
+            analysisZh.textContent = isStrongReg
+              ? '還沒有喔！我們班目前大多選擇非有機產品（非有機 ' + regPct + '%，有機 ' + orgPct + '%）——一起來認識為什麼要選有機吧！'
+              : '差一點！我們班稍微偏向非有機產品（非有機 ' + regPct + '%，有機 ' + orgPct + '%）——下一頁一起學習辨認有機標章！';
+          } else {
+            analysisBox.className = 'rounded-xl p-3 border-2 border-indigo-300 bg-indigo-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition-colors';
+            analysisIcon.className = 'w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-xl shrink-0 shadow-xs';
+            analysisIcon.innerHTML = '<i class="fa-solid fa-scale-balanced"></i>';
+            analysisBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wide bg-indigo-600 text-white';
+            analysisBadge.textContent = 'Evenly Split • 支持度平手';
+            analysisEn.className = 'font-black text-sm sm:text-base leading-snug mt-0.5 text-indigo-950';
+            analysisEn.textContent = "It's a tie! Our class is evenly split (50% organic vs. 50% non-organic).";
+            analysisZh.className = 'font-extrabold text-xs sm:text-sm leading-snug text-indigo-800';
+            analysisZh.textContent = '平手！我們班對有機與非有機產品的支持度剛好各佔 50%！';
+          }
+
+          const topLines = [];
+          if (topOrgItem) {
+            topLines.push('<div class="text-farm-800">🌿 Top Organic / 最人氣有機：<strong>' + escapeXml(topOrgItem.zh) + '</strong> (' + topOrgItem.votes + ' 票)</div>');
+          }
+          if (topRegItem) {
+            topLines.push('<div class="text-amber-800">📦 Top Non-Organic / 最人氣非有機：<strong>' + escapeXml(topRegItem.zh) + '</strong> (' + topRegItem.votes + ' 票)</div>');
+          }
+          if (topLines.length > 0) {
+            topPickBox.innerHTML = topLines.join('');
+            topPickBox.classList.remove('hidden');
+          } else {
+            topPickBox.classList.add('hidden');
+          }
+        }
 
         const banner = document.getElementById('summaryOrganicBanner');
         const toggleBtn = document.getElementById('btnSummaryToggleOrganic');
