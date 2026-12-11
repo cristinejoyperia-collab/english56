@@ -757,8 +757,8 @@
         <button class="nav-icon-btn bg-amber-500/25 border-amber-400/50 text-amber-200" onclick="openInstructions(currentTab)">
           📖 Instructions / 說明
         </button>
-        <select id="voice-select" onchange="PhonicsAudio.setVoiceByName(this.value)" class="hidden md:block bg-slate-800/90 text-slate-100 text-xs font-bold rounded-lg px-2 py-1.5 border border-white/20 max-w-[150px] cursor-pointer" title="AI Voice Selector">
-          <option value="">🎙️ Auto Bubbly Voice</option>
+        <select id="voice-select" onchange="PhonicsAudio.setVoiceByName(this.value)" class="hidden md:block bg-slate-800/90 text-slate-100 text-xs font-bold rounded-lg px-2 py-1.5 border border-white/20 max-w-[170px] cursor-pointer" title="AI Voice Selector">
+          <option value="">🎙️ Auto Natural Voice</option>
         </select>
         <button id="music-toggle-btn" class="nav-icon-btn" onclick="toggleMusic()">🔊 Music</button>
         <input id="music-vol" type="range" min="0" max="1" step="0.05" value="0.35" class="w-16 accent-amber-400 cursor-pointer hidden sm:block" oninput="setMusicVolume(this.value)" title="Music Volume" />
@@ -1124,6 +1124,34 @@
     const PhonicsAudio = (() => {
       let audioCtx = null;
       let preferredVoice = null;
+      let userSelectedVoice = false;
+
+      // Filter out robotic/novelty system voices
+      const NOVELTY_VOICE_RE = /Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Fred|Good News|Jester|Junior|Organ|Ralph|Superstar|Trinoids|Whisper|Wobble|Zarvox|eSpeak/i;
+
+      // Clean declarative formatting so TTS engines articulate initial & final consonants clearly
+      const NATURAL_WORD_MAP = {
+        cube: 'Cube.',
+        cute: 'Cute.',
+        mule: 'Mule.',
+        mute: 'Mute.',
+        dune: 'Dune.',
+        flute: 'Flute.',
+        rule: 'Rule.',
+        tune: 'Tune.',
+        cruise: 'Cruise.',
+        fruit: 'Fruit.',
+        juice: 'Juice.',
+        suit: 'Suit.',
+        june: 'June.',
+        true: 'True.',
+        glue: 'Glue.',
+        huge: 'Huge.',
+        duke: 'Duke.',
+        blue: 'Blue.',
+        fuse: 'Fuse.',
+        cue: 'Cue.'
+      };
 
       function ensureCtx() {
         if (!audioCtx) {
@@ -1136,36 +1164,48 @@
         return audioCtx;
       }
 
+      function scoreVoice(v) {
+        if (!v || !v.lang || !v.lang.toLowerCase().startsWith('en')) return -1000;
+        if (NOVELTY_VOICE_RE.test(v.name)) return -500;
+
+        let score = 0;
+        const name = v.name;
+        const lang = v.lang.toLowerCase();
+
+        // Prefer clear US English for phonics consistency
+        if (lang === 'en-us' || lang === 'en_us') score += 40;
+        else if (lang.startsWith('en-gb') || lang.startsWith('en-au') || lang.startsWith('en-ca')) score += 20;
+
+        // Highest priority: Neural / Natural / Enhanced / Premium voices
+        if (/Online \(Natural\)/i.test(name)) score += 120;
+        else if (/Natural/i.test(name)) score += 100;
+        else if (/Premium|Enhanced/i.test(name)) score += 95;
+
+        // Top clear teacher-friendly voices across Edge, Chrome, macOS, Windows
+        if (/Microsoft (Jenny|Aria|Ana)/i.test(name)) score += 60;
+        else if (/Google US English/i.test(name)) score += 85;
+        else if (/Samantha|Ava|Zoe|Nicky|Allison/i.test(name)) score += 55;
+        else if (/Microsoft (Guy|Michelle|Steffan|Christopher)/i.test(name)) score += 45;
+        else if (/Microsoft Zira/i.test(name)) score += 15;
+
+        return score;
+      }
+
       function loadVoices() {
         if (!('speechSynthesis' in window)) return;
         const voices = window.speechSynthesis.getVoices();
         if (!voices.length) return;
 
-        const priorityPatterns = [
-          /Microsoft Ana/i,
-          /Microsoft Aria/i,
-          /Microsoft Jenny/i,
-          /Google US English/i,
-          /Samantha/i,
-          /Nicky/i,
-          /Allison/i,
-          /Ava/i,
-          /Microsoft Zira/i
-        ];
+        const enVoices = voices
+          .filter(v => v.lang && v.lang.toLowerCase().startsWith('en') && !NOVELTY_VOICE_RE.test(v.name))
+          .sort((a, b) => scoreVoice(b) - scoreVoice(a));
 
-        let chosen = null;
-        for (const pat of priorityPatterns) {
-          chosen = voices.find(v => pat.test(v.name) && v.lang.startsWith('en'));
-          if (chosen) break;
+        if (!userSelectedVoice || !preferredVoice) {
+          preferredVoice = enVoices[0] || voices.find(v => v.lang.startsWith('en')) || null;
         }
-        if (!chosen) {
-          chosen = voices.find(v => v.lang === 'en-US') || voices.find(v => v.lang.startsWith('en')) || null;
-        }
-        if (!preferredVoice) preferredVoice = chosen;
 
         const sel = document.getElementById('voice-select');
-        if (sel) {
-          const enVoices = voices.filter(v => v.lang.startsWith('en'));
+        if (sel && enVoices.length) {
           sel.innerHTML = enVoices.map(v =>
             `<option value="${v.name}" ${preferredVoice && v.name === preferredVoice.name ? 'selected' : ''}>🎙️ ${v.name}</option>`
           ).join('');
@@ -1175,7 +1215,10 @@
       function setVoiceByName(name) {
         if (!('speechSynthesis' in window)) return;
         const found = window.speechSynthesis.getVoices().find(v => v.name === name);
-        if (found) preferredVoice = found;
+        if (found) {
+          preferredVoice = found;
+          userSelectedVoice = true;
+        }
       }
 
       if ('speechSynthesis' in window) {
@@ -1256,15 +1299,17 @@
         });
       }
 
-      function speakText(text, rate = 0.9, pitch = 1.35, volume = 1.0) {
-        return new Promise(resolve => {
-          if (!('speechSynthesis' in window)) {
-            resolve();
-            return;
-          }
+      async function speakText(text, rate = 0.9, pitch = 1.35, volume = 1.0) {
+        if (!('speechSynthesis' in window)) return;
+        // Brief pause after cancel() prevents clipping the first consonant in Chrome/Edge
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
           window.speechSynthesis.cancel();
+          await new Promise(r => setTimeout(r, 60));
+        }
+
+        return new Promise(resolve => {
           const u = new SpeechSynthesisUtterance(text);
-          u.lang = 'en-US';
+          u.lang = preferredVoice ? preferredVoice.lang : 'en-US';
           u.rate = rate;
           u.pitch = pitch;
           u.volume = Math.max(0, Math.min(1, volume));
@@ -1282,6 +1327,15 @@
           u.onerror = finish;
           window.speechSynthesis.speak(u);
         });
+      }
+
+      // Dedicated natural, unclipped pronunciation for Tab 4 Block Race
+      async function speakNaturalWord(word, isSlowRepeat = false) {
+        const key = String(word || '').trim().toLowerCase();
+        const spokenText = NATURAL_WORD_MAP[key] || (key.charAt(0).toUpperCase() + key.slice(1) + '.');
+        // Keep pitch at 1.0 so neural/natural voices stay completely natural and clear
+        const rate = isSlowRepeat ? 0.78 : 0.88;
+        await speakText(spokenText, rate, 1.0, 1.0);
       }
 
       function stopSpeech() {
@@ -1373,7 +1427,7 @@
         }
       }
 
-      return { ensureCtx, setVoiceByName, speakText, stopSpeech, playPhoneme, soundOutAndSpeak, playSFX };
+      return { ensureCtx, setVoiceByName, speakText, speakNaturalWord, stopSpeech, playPhoneme, soundOutAndSpeak, playSFX };
     })();
 
     /* ============================================================
@@ -1540,7 +1594,7 @@
         titleZh: '第四關：雙人分屏方塊競速賽（限時 1 分 30 秒）',
         steps: [
           ['Two teams compete side-by-side! Group 1 (Left, keys A/S) vs. Group 2 (Right, keys K/L).', '兩組同場分屏對決！第一組（左側，鍵盤 A/S）對戰 第二組（右側，鍵盤 K/L）。'],
-          ['Click "START RACE" when both teams are ready. All 20 words are shuffled every round, and the AI repeats each word loudly until a team picks the right answer!', '兩隊準備好後點擊「START RACE」開始，每回合 20 個單字都會重新隨機洗牌，AI 會大聲重複唸出題目直到有人答對！'],
+          ['Click "START RACE" when both teams are ready. All 20 words are shuffled every round, and the AI repeats each word clearly until a team picks the right answer!', '兩隊準備好後點擊「START RACE」開始，每回合 20 個單字都會重新隨機洗牌，AI 會清晰重複唸出題目直到有人答對！'],
           ['Be careful! Choosing a wrong answer FREEZES that player for 3 seconds ❄️!', '注意！選錯答案該隊伍將被「冰凍 3 秒」無法作答 ❄️！'],
           ['Win by building a 4-point lead OR having the higher score when all 20 questions finish or the 1:30 timer runs out!', '率先拉開 4 分差距，或在全部 20 題完成／1 分 30 秒時間到時得分較高者獲勝！']
         ],
@@ -2208,7 +2262,7 @@
     }
 
     /* ============================================================
-       8. TAB 4: SPLIT-SCREEN BLOCK RACE (LOUDER REPEATING VOICE)
+       8. TAB 4: SPLIT-SCREEN BLOCK RACE (NATURAL CLEAR VOICE)
        ============================================================ */
     const TAB4_BASE_QUESTIONS = [
       { target: 'cube',   choices: ['cube', 'cure'] },
@@ -2235,7 +2289,7 @@
 
     const TAB4_ROUND_SECONDS = 90;     // 1:30 per round
     const TAB4_FREEZE_MS = 3000;       // 3-second freeze penalty
-    const TAB4_REPEAT_DELAY_MS = 1100; // Pause between word repetitions
+    const TAB4_REPEAT_DELAY_MS = 1300; // Natural breathing room between word repetitions
 
     let tab4Initialized = false;
     let tab4Started = false;
@@ -2316,6 +2370,8 @@
       if (document.getElementById('instructions-overlay').style.display === 'flex') return;
 
       const myRepeatId = ++tab4RepeatId;
+      let repeatCount = 0;
+
       const runLoop = async () => {
         if (
           myRepeatId !== tab4RepeatId ||
@@ -2331,8 +2387,10 @@
         const q = tab4Questions[tab4Index];
         if (!q) return;
 
-        // Max TTS volume (1.0) + fuller natural pitch (1.05) + ducked BGM for clear classroom projection
-        await PhonicsAudio.speakText(q.target, 0.86, 1.05, 1.0);
+        // Alternate between natural speed (0.88) and slightly slower crystal-clear speed (0.78) at pitch 1.0
+        const isSlowRepeat = repeatCount % 2 === 1;
+        repeatCount++;
+        await PhonicsAudio.speakNaturalWord(q.target, isSlowRepeat);
 
         if (
           myRepeatId !== tab4RepeatId ||
