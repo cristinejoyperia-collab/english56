@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Merry Mission: Taiwan to the North Pole</title>
-  <!-- Christmassy Display Font & Kid-Friendly UI Font -->
+  <title>Merry Mission: Taiwan to the North Pole 聖誕大冒險</title>
+  <!-- Christmassy Display Font & Kid-Friendly UI Font (with Traditional Chinese support) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Mountains+of+Christmas:wght@700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --red: #d62828;
@@ -20,8 +20,18 @@
       --navy: #091b34;
       --navy-panel: rgba(9, 24, 46, 0.9);
       --white: #ffffff;
-      --font-festive: 'Mountains of Christmas', cursive;
-      --font-ui: 'Fredoka', sans-serif;
+      --font-festive: 'Mountains of Christmas', 'Noto Sans TC', cursive;
+      --font-ui: 'Fredoka', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    }
+
+    .zh-sub {
+      display: block;
+      font-family: var(--font-ui);
+      font-size: 0.78em;
+      font-weight: 600;
+      opacity: 0.92;
+      margin-top: 2px;
+      letter-spacing: 0.3px;
     }
 
     * {
@@ -1283,6 +1293,10 @@
     .cert-box.has-custom-bg {
       border-width: 4px;
       background: transparent;
+      padding: 0;
+      aspect-ratio: 1000 / 728;
+      min-height: 0;
+      width: 100%;
     }
 
     #certBgImg {
@@ -1290,7 +1304,7 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: fill;
       z-index: 0;
       display: none;
     }
@@ -1304,80 +1318,98 @@
     }
 
     .cert-box.has-custom-bg .cert-inner {
-      background: rgba(255, 253, 245, 0.82);
-      backdrop-filter: blur(2px);
-      max-width: 86%;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+      display: none;
+    }
+
+    /* Custom Certificate Overlay: Photo inside upper-left wreath frame & Name on the red line */
+    .cert-custom-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      display: none;
+      pointer-events: none;
+    }
+
+    .cert-box.has-custom-bg .cert-custom-overlay {
+      display: block;
+    }
+
+    .cert-custom-photo {
+      position: absolute;
+      top: 13.2%;
+      left: 9.0%;
+      width: 14.3%;
+      height: 20.6%;
+      object-fit: cover;
+      border-radius: 2px;
+      display: none;
+    }
+
+    .cert-custom-name {
+      position: absolute;
+      top: 51.8%;
+      left: 20%;
+      width: 62%;
+      text-align: center;
+      font-family: var(--font-festive);
+      font-size: clamp(1.6rem, 4.2vw, 3.3rem);
+      font-weight: 700;
+      color: #b5121b;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+      line-height: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .cert-photo-frame {
-      position: relative;
       width: 148px;
       height: 148px;
-      margin: 6px auto 10px;
+      margin: 10px auto;
       border-radius: 50%;
-      padding: 8px;
-      background: repeating-linear-gradient(
-        45deg,
-        #d62828,
-        #d62828 10px,
-        #ffffff 10px,
-        #ffffff 18px,
-        #1b7a43 18px,
-        #1b7a43 28px
-      );
-      box-shadow: 0 0 0 4px #f7b731, 0 8px 20px rgba(0, 0, 0, 0.35);
+      border: 6px solid #d62828;
+      box-shadow: 0 0 0 5px #1b7a43, 0 8px 18px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
       display: none;
       align-items: center;
       justify-content: center;
-    }
-
-    .cert-photo-frame::before {
-      content: '🎄';
-      position: absolute;
-      top: -12px;
-      left: -8px;
-      font-size: 1.9rem;
-      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4));
-    }
-
-    .cert-photo-frame::after {
-      content: '🎀';
-      position: absolute;
-      bottom: -10px;
-      right: -8px;
-      font-size: 1.9rem;
-      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4));
+      background: #fff;
     }
 
     .cert-photo-frame img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      border-radius: 50%;
-      border: 3px solid #fffdf5;
     }
 
     .cert-wish-note {
       margin: 10px auto 4px;
       padding: 10px 16px;
-      max-width: 560px;
-      border-radius: 12px;
-      background: rgba(214, 40, 40, 0.08);
+      max-width: 600px;
+      border-radius: 14px;
+      background: rgba(247, 183, 49, 0.16);
       border: 2px dashed #c89228;
-      font-size: 0.98rem;
-      color: #3d2412;
-      font-style: italic;
+      color: #5c3211;
+      font-size: 1rem;
+      font-weight: 600;
       display: none;
     }
 
     @media print {
+      @page { size: landscape; margin: 0; }
       body * { visibility: hidden; }
-      #certPrintable, #certPrintable * { visibility: visible; }
+      #certPrintable, #certPrintable * {
+        visibility: visible;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
       #certPrintable {
         position: fixed;
         inset: 0;
         margin: 0;
+        width: 100vw;
+        height: auto;
+        border-radius: 0;
       }
     }
   </style>
@@ -1390,17 +1422,17 @@
   <!-- ==================== PERSISTENT TOP HUD ==================== -->
   <header id="topHud" class="top-hud">
     <div class="hud-group">
-      <button id="hudBackBtn" class="btn btn-sm" style="display:none;" onclick="exitMissionToMap()">⬅ Map</button>
+      <button id="hudBackBtn" class="btn btn-sm" style="display:none;" onclick="exitMissionToMap()">⬅ Map 地圖</button>
       <span class="hud-badge">🎅 <span id="hudName">Explorer</span></span>
-      <span class="hud-badge">🎓 Grades <span id="hudGrade">1-2</span></span>
+      <span class="hud-badge">🎓 Grades <span id="hudGrade">1-2</span> 年級</span>
       <span class="hud-badge gold">⭐ <span id="hudScore">0</span></span>
-      <span id="hudMissionStatus" class="hud-badge gold" style="display:none;">Ready</span>
+      <span id="hudMissionStatus" class="hud-badge gold" style="display:none;">準備好了</span>
     </div>
     <div class="hud-group">
-      <button id="hudLoadFolderBtn" class="btn btn-sm" onclick="document.getElementById('localFolderInput').click()" title="Select your image folder">📂 Load Folder</button>
+      <button id="hudLoadFolderBtn" class="btn btn-sm" onclick="document.getElementById('localFolderInput').click()" title="選擇圖片資料夾">📂 Load Folder 載入圖片</button>
       <input type="file" id="localFolderInput" webkitdirectory multiple style="display:none;" />
-      <button class="btn btn-sm btn-green" onclick="openPassportModal()">📘 Passport</button>
-      <button class="btn btn-sm btn-gold" onclick="openLeaderboardModal()">🏆 Leaderboard</button>
+      <button class="btn btn-sm btn-green" onclick="openPassportModal()">📘 Passport 護照</button>
+      <button class="btn btn-sm btn-gold" onclick="openLeaderboardModal()">🏆 Leaderboard 排行榜</button>
       <button id="hudSoundBtn" class="btn btn-sm" onclick="toggleSound()">🔊</button>
     </div>
   </header>
@@ -1409,27 +1441,32 @@
   <section id="titleScreen" class="screen active">
     <div class="title-aurora"></div>
     <img id="titleCoverImg" alt="" />
-    <button class="btn btn-sm" style="position:absolute; top:14px; right:16px; z-index:10; opacity:0.9;" onclick="document.getElementById('localFolderInput').click()" title="Load your local image folder">📂 Load Folder</button>
+    <button class="btn btn-sm" style="position:absolute; top:14px; right:16px; z-index:10; opacity:0.9;" onclick="document.getElementById('localFolderInput').click()" title="選擇本地圖片資料夾">📂 Load Folder 載入圖片</button>
     <div class="title-card" id="titleCard">
-      <div style="font-size:2.8rem; margin-bottom:4px;">🎄🛷🎅</div>
+      <div style="font-size:2.6rem; margin-bottom:4px;">🎄🛷🎅</div>
       <h1 class="festive-title">Merry Mission:<br>Taiwan to the North Pole</h1>
-      <p style="font-size:1.1rem; color:#cbe7ff; margin:0 0 18px;">
-        Accomplish 7 festive missions, stamp your North Pole Passport, and top your grade leaderboard!
+      <div style="font-size:1.3rem; font-weight:700; color:#ffe28a; margin-bottom:8px;">
+        聖誕大冒險：從台灣出發到北極！
+      </div>
+      <p style="font-size:1.02rem; color:#cbe7ff; margin:0 0 16px; line-height:1.45;">
+        Accomplish 7 festive missions, stamp your North Pole Passport, and top your grade leaderboard!<br>
+        <span style="color:#d8f3ff;">完成 7 個好玩的聖誕任務、收集北極護照印章，一起登上年級排行榜吧！</span>
       </p>
 
-      <label class="reg-label" for="playerNameInput">Explorer Name</label>
-      <input id="playerNameInput" class="reg-input" type="text" maxlength="20" placeholder="Type your name here..." autocomplete="off" />
+      <label class="reg-label" for="playerNameInput">Explorer Name 探險家名字</label>
+      <input id="playerNameInput" class="reg-input" type="text" maxlength="20" placeholder="Type your name here... 請輸入你的名字" autocomplete="off" />
 
-      <label class="reg-label">Choose Your Grade Level</label>
+      <label class="reg-label">Choose Your Grade Level 選擇你的年級</label>
       <div class="grade-grid" id="gradeGrid">
-        <button type="button" class="grade-btn" data-grade="1-2">Grades 1–2</button>
-        <button type="button" class="grade-btn" data-grade="3-4">Grades 3–4</button>
-        <button type="button" class="grade-btn" data-grade="5-6">Grades 5–6</button>
+        <button type="button" class="grade-btn" data-grade="1-2">Grades 1–2<span class="zh-sub">一～二年級</span></button>
+        <button type="button" class="grade-btn" data-grade="3-4">Grades 3–4<span class="zh-sub">三～四年級</span></button>
+        <button type="button" class="grade-btn" data-grade="5-6">Grades 5–6<span class="zh-sub">五～六年級</span></button>
       </div>
 
       <div id="regErrorMsg"></div>
-      <button id="startMissionBtn" class="btn glow-pulse" style="width:100%;">
-        Start Your Merry Mission Now! 🎁
+      <button id="startMissionBtn" class="btn glow-pulse" style="width:100%; flex-direction:column; gap:2px; padding:12px 24px;">
+        <span>Start Your Merry Mission Now! 🎁</span>
+        <span style="font-family:var(--font-ui); font-size:1.05rem; font-weight:700;">馬上開始你的聖誕任務！</span>
       </button>
     </div>
   </section>
@@ -1458,18 +1495,18 @@
 
   <!-- ==================== ELF GUIDE ==================== -->
   <div id="elfGuide">
-    <div id="elfAvatar" class="elf-avatar" onclick="toggleElfBubble()" title="Click to toggle Elf Guide"></div>
-    <div id="elfBubble" class="elf-bubble">Welcome! Enter your name and grade level to start your Merry Mission!</div>
+    <div id="elfAvatar" class="elf-avatar" onclick="toggleElfBubble()" title="點擊顯示或隱藏小精靈提示"></div>
+    <div id="elfBubble" class="elf-bubble">Welcome! Enter your name and grade level to start your Merry Mission!<br>歡迎！輸入你的名字並選擇年級，一起開始聖誕任務吧！</div>
   </div>
 
   <!-- ==================== NORTH POLE PASSPORT MODAL ==================== -->
   <div id="passportModal" class="modal-backdrop">
     <div class="modal-card passport-card">
       <button class="modal-close" onclick="closeModal('passportModal')">✕</button>
-      <h2 class="festive-title" style="font-size:clamp(2.2rem, 4.5vw, 3.2rem); margin:0 0 6px; color:var(--gold-light);">📘 North Pole Passport</h2>
-      <p style="margin:0 0 12px; color:#cbe7ff; font-size:1.05rem;">Collect all 7 country stamps from Taiwan to the North Pole!</p>
+      <h2 class="festive-title" style="font-size:clamp(2.1rem, 4.5vw, 3.1rem); margin:0 0 4px; color:var(--gold-light);">📘 North Pole Passport 北極探險護照</h2>
+      <p style="margin:0 0 12px; color:#cbe7ff; font-size:1.05rem;">Collect all 7 country stamps from Taiwan to the North Pole! 收集從台灣到北極的 7 個國家印章！</p>
       <div id="passportGrid" class="passport-grid"></div>
-      <button class="btn btn-green" onclick="closeModal('passportModal')">Continue Adventure 🛷</button>
+      <button class="btn btn-green" onclick="closeModal('passportModal')">Continue Adventure 繼續冒險 🛷</button>
     </div>
   </div>
 
@@ -1478,44 +1515,50 @@
     <div class="modal-card lb-fullscreen-card">
       <button class="modal-close" style="top:18px; right:20px; width:46px; height:46px; font-size:1.35rem;" onclick="closeModal('leaderboardModal')">✕</button>
       <div class="lb-header">
-        <h2 class="festive-title" style="font-size:clamp(2.2rem, 4.5vw, 3.4rem); margin:0; color:var(--gold-light);">🏆 Merry Mission Live Leaderboard</h2>
+        <h2 class="festive-title" style="font-size:clamp(2.1rem, 4.2vw, 3.2rem); margin:0; color:var(--gold-light);">🏆 Live Leaderboard 即時英雄榜</h2>
         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-          <span id="lbSyncStatus" class="lb-status-pill">🔄 Connecting...</span>
-          <button class="btn btn-sm btn-gold" onclick="refreshCurrentLeaderboard()">🔄 Refresh</button>
+          <span id="lbSyncStatus" class="lb-status-pill">🔄 連線中...</span>
+          <button class="btn btn-sm btn-gold" onclick="refreshCurrentLeaderboard()">🔄 Refresh 重新整理</button>
         </div>
       </div>
       <div class="lb-tabs">
-        <button class="lb-tab" data-grade="1-2" onclick="renderLeaderboard('1-2')">Grades 1–2</button>
-        <button class="lb-tab" data-grade="3-4" onclick="renderLeaderboard('3-4')">Grades 3–4</button>
-        <button class="lb-tab" data-grade="5-6" onclick="renderLeaderboard('5-6')">Grades 5–6</button>
+        <button class="lb-tab" data-grade="1-2" onclick="renderLeaderboard('1-2')">Grades 1–2（低年級）</button>
+        <button class="lb-tab" data-grade="3-4" onclick="renderLeaderboard('3-4')">Grades 3–4（中年級）</button>
+        <button class="lb-tab" data-grade="5-6" onclick="renderLeaderboard('5-6')">Grades 5–6（高年級）</button>
       </div>
       <div class="lb-table-scroll">
         <table class="lb-table">
           <thead>
-            <tr><th>Rank</th><th>Explorer</th><th>Score</th><th>Stars</th><th>Time</th></tr>
+            <tr>
+              <th>Rank<br><span style="font-size:0.78em;">名次</span></th>
+              <th>Explorer<br><span style="font-size:0.78em;">探險家</span></th>
+              <th>Score<br><span style="font-size:0.78em;">分數</span></th>
+              <th>Stars<br><span style="font-size:0.78em;">星星</span></th>
+              <th>Time<br><span style="font-size:0.78em;">花費時間</span></th>
+            </tr>
           </thead>
           <tbody id="lbTableBody"></tbody>
         </table>
       </div>
       <div class="lb-footer">
-        <button class="btn btn-sm" style="background:#5a2323;" onclick="openTeacherResetModal()">🔒 Teacher Reset</button>
-        <button class="btn btn-green" style="font-size:1.45rem; padding:10px 28px;" onclick="closeModal('leaderboardModal')">⬅ Back to Game</button>
+        <button class="btn btn-sm" style="background:#5a2323;" onclick="openTeacherResetModal()">🔒 Teacher Reset 老師重設</button>
+        <button class="btn btn-green" style="font-size:1.45rem; padding:10px 28px;" onclick="closeModal('leaderboardModal')">⬅ Back 返回遊戲</button>
       </div>
     </div>
   </div>
 
   <!-- ==================== TEACHER-ONLY RESET MODAL ==================== -->
   <div id="teacherResetModal" class="modal-backdrop" style="z-index:1100;">
-    <div class="modal-card" style="max-width:480px;">
+    <div class="modal-card" style="max-width:500px;">
       <button class="modal-close" onclick="closeModal('teacherResetModal')">✕</button>
-      <h3 class="festive-title" style="font-size:2.3rem; margin:0 0 8px; color:var(--gold-light);">🔒 Teacher Access Only</h3>
-      <p style="margin:0 0 14px; color:#cbe7ff;">Enter the Teacher PIN to clear leaderboard scores.</p>
-      <input id="teacherPinInput" class="reg-input" type="password" inputmode="numeric" maxlength="10" placeholder="Enter Teacher PIN..." autocomplete="off" style="text-align:center; letter-spacing:4px;" />
+      <h3 class="festive-title" style="font-size:2.2rem; margin:0 0 8px; color:var(--gold-light);">🔒 Teacher Access Only 老師專用</h3>
+      <p style="margin:0 0 14px; color:#cbe7ff;">Enter the Teacher PIN to clear leaderboard scores.<br>請輸入老師密碼以清除排行榜紀錄。</p>
+      <input id="teacherPinInput" class="reg-input" type="password" inputmode="numeric" maxlength="10" placeholder="Enter PIN 請輸入密碼..." autocomplete="off" style="text-align:center; letter-spacing:4px;" />
       <div id="teacherPinError" style="min-height:24px; color:#ff9c9c; font-weight:600; margin:10px 0;"></div>
       <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
-        <button class="btn btn-sm" onclick="closeModal('teacherResetModal')">Cancel</button>
-        <button class="btn btn-sm btn-gold" onclick="verifyAndResetLeaderboard('current')">Clear Current Grade</button>
-        <button class="btn btn-sm" style="background:#961616;" onclick="verifyAndResetLeaderboard('all')">Clear All Grades</button>
+        <button class="btn btn-sm" onclick="closeModal('teacherResetModal')">Cancel 取消</button>
+        <button class="btn btn-sm btn-gold" onclick="verifyAndResetLeaderboard('current')">清除目前年級</button>
+        <button class="btn btn-sm" style="background:#961616;" onclick="verifyAndResetLeaderboard('all')">清除全部年級</button>
       </div>
     </div>
   </div>
@@ -1527,29 +1570,39 @@
 
   <!-- ==================== GRAND FINALE & CERTIFICATE MODAL ==================== -->
   <div id="finaleModal" class="modal-backdrop">
-    <div class="modal-card" style="max-width:920px;">
+    <div class="modal-card" style="max-width:940px;">
       <button class="modal-close" onclick="closeFinale()">✕</button>
-      <h2 class="festive-title" style="font-size:2.8rem; margin:0; color:var(--gold-light);">🎉 Mission Accomplished! 🎉</h2>
+      <h2 class="festive-title" style="font-size:2.6rem; margin:0; color:var(--gold-light);">🎉 Mission Accomplished! 任務全部完成！🎉</h2>
       <div id="certPrintable" class="cert-box">
         <img id="certBgImg" alt="" />
+        <!-- Custom Canva "Santa's Nice List" Overlay -->
+        <div class="cert-custom-overlay">
+          <img id="certCustomPhoto" class="cert-custom-photo" alt="Explorer Photo" />
+          <div id="certCustomName" class="cert-custom-name">Explorer</div>
+        </div>
+        <!-- Default Built-in Bilingual Certificate -->
         <div class="cert-inner">
           <div style="font-size:2.2rem;">🎅⭐🎄</div>
-          <h3 class="festive-title" style="font-size:2.7rem; margin:4px 0; color:#961616; text-shadow:none;">
-            Certified North Pole Explorer
+          <h3 class="festive-title" style="font-size:2.5rem; margin:4px 0; color:#961616; text-shadow:none;">
+            Certified North Pole Explorer<br>
+            <span style="font-family:var(--font-ui); font-size:1.35rem;">北極聖誕小探險家榮譽證書</span>
           </h3>
           <div id="certPhotoFrame" class="cert-photo-frame">
             <img id="certPhotoImg" alt="Explorer Photo" />
           </div>
-          <p style="margin:4px 0; font-size:1.08rem;">This proudly certifies that</p>
-          <div id="certName" class="festive-title" style="font-size:2.9rem; color:#1b7a43; text-shadow:none; margin:2px 0;">Explorer</div>
-          <p id="certDetails" style="margin:6px 0; font-weight:700; font-size:1.1rem; color:#3d2b1f;"></p>
+          <p style="margin:4px 0; font-size:1.05rem;">This proudly certifies that 茲表揚</p>
+          <div id="certName" class="festive-title" style="font-size:2.8rem; color:#1b7a43; text-shadow:none; margin:2px 0;">Explorer</div>
+          <p id="certDetails" style="margin:6px 0; font-weight:700; font-size:1.08rem; color:#3d2b1f;"></p>
           <div id="certWishNote" class="cert-wish-note"></div>
           <p id="certDate" style="margin:8px 0 0; font-size:0.95rem; color:#6b5542;"></p>
         </div>
       </div>
-      <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:12px;">
-        <button class="btn btn-gold" onclick="window.print()">🖨️ Print Certificate</button>
-        <button class="btn btn-green" onclick="closeFinale(); openLeaderboardModal();">🏆 View Leaderboard</button>
+      <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:12px;">
+        <button class="btn btn-sm" onclick="document.getElementById('customCertInput').click()">🖼️ 載入證書底圖</button>
+        <input type="file" id="customCertInput" accept="image/*" style="display:none;" />
+        <button class="btn btn-sm btn-gold" onclick="downloadCertificatePng()">💾 下載證書圖片</button>
+        <button class="btn btn-sm btn-gold" onclick="window.print()">🖨️ Print 列印證書</button>
+        <button class="btn btn-sm btn-green" onclick="closeFinale(); openLeaderboardModal();">🏆 View Leaderboard 排行榜</button>
       </div>
     </div>
   </div>
@@ -1630,13 +1683,13 @@
     };
 
     const STOPS = [
-      { id: 1, name: 'Taiwan', title: 'Midnight Santa Search', icon: '🏮', x: 15.8, y: 84.5, color: '#d62828' },
-      { id: 2, name: 'Japan', title: 'Snowy Word Scramble', icon: '🗻', x: 29.0, y: 77.5, color: '#e63946' },
-      { id: 3, name: 'South Korea', title: 'Blizzard Match Blitz', icon: '❄️', x: 22.3, y: 74.0, color: '#2a9d8f' },
-      { id: 4, name: 'Alaska', title: 'Sleigh Catch Frenzy', icon: '🛷', x: 65.5, y: 56.5, color: '#457b9d' },
-      { id: 5, name: 'The Arctic Ocean', title: 'Super Santa Ice Run', icon: '🧊', x: 60.5, y: 42.5, color: '#1d3557' },
-      { id: 6, name: 'Svalbard, Norway', title: 'Northern Lights Cipher', icon: '🌌', x: 74.5, y: 36.2, color: '#6a4c93' },
-      { id: 7, name: 'The North Pole', title: "Santa's Voice Greeting", icon: '🎅', x: 50.0, y: 34.2, color: '#1b7a43' }
+      { id: 1, name: 'Taiwan', zh: '台灣', title: 'Midnight Santa Search', titleZh: '午夜尋找聖誕老公公', icon: '🏮', x: 15.8, y: 84.5, color: '#d62828' },
+      { id: 2, name: 'Japan', zh: '日本', title: 'Snowy Word Scramble', titleZh: '冰雪單字拼拼樂', icon: '🗻', x: 29.0, y: 77.5, color: '#e63946' },
+      { id: 3, name: 'South Korea', zh: '韓國', title: 'Blizzard Match Blitz', titleZh: '暴風雪極速配對', icon: '❄️', x: 22.3, y: 74.0, color: '#2a9d8f' },
+      { id: 4, name: 'Alaska', zh: '阿拉斯加', title: 'Sleigh Catch Frenzy', titleZh: '雪橇接禮物大挑戰', icon: '🛷', x: 65.5, y: 56.5, color: '#457b9d' },
+      { id: 5, name: 'The Arctic Ocean', zh: '北極海', title: 'Super Santa Ice Run', titleZh: '超級聖誕跳跳樂', icon: '🧊', x: 60.5, y: 42.5, color: '#1d3557' },
+      { id: 6, name: 'Svalbard, Norway', zh: '挪威斯瓦巴', title: 'Northern Lights Cipher', titleZh: '極光密碼大解密', icon: '🌌', x: 74.5, y: 36.2, color: '#6a4c93' },
+      { id: 7, name: 'The North Pole', zh: '北極', title: "Santa's Voice Greeting", titleZh: '給聖誕老公公的祝福', icon: '🎅', x: 50.0, y: 34.2, color: '#1b7a43' }
     ];
 
     /* Inline SVG Fallbacks */
@@ -1830,7 +1883,20 @@
           );
         }
         playSound('chime');
-        elfSay(`Awesome! Loaded ${count} custom images from your folder!`);
+        elfSay(`Awesome! Loaded ${count} custom images! 太棒了！已成功載入 ${count} 張圖片！`);
+      });
+    }
+
+    function bindCustomCertLoader() {
+      const certInput = document.getElementById('customCertInput');
+      if (!certInput) return;
+      certInput.addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const url = URL.createObjectURL(f);
+        localAssetMap['certificate_bg.png'] = url;
+        openFinale();
+        playSound('chime');
       });
     }
 
@@ -2122,7 +2188,7 @@
        ========================================================================= */
     function elfSay(text) {
       const bubble = document.getElementById('elfBubble');
-      bubble.textContent = text;
+      bubble.innerHTML = text;
       bubble.classList.remove('hidden');
     }
 
@@ -2169,15 +2235,15 @@
 
           const label = document.createElement('div');
           label.innerHTML = `
-            <div style="font-weight:700;font-size:1.1rem;">${stop.name}</div>
+            <div style="font-weight:700;font-size:1.05rem;">${stop.name}<br><span style="color:#8a4f00;font-size:0.95rem;">${stop.zh}</span></div>
             <div style="font-size:1.25rem;color:#e09a00;">${'⭐'.repeat(rec.stars)}</div>
           `;
           slot.appendChild(label);
         } else {
           slot.innerHTML = `
             <div style="font-size:2.6rem;opacity:0.45;margin-bottom:6px;">${stop.icon}</div>
-            <div style="font-weight:700;font-size:1.05rem;color:#6e5b48;">${stop.name}</div>
-            <div style="font-size:0.9rem;color:#9c8873;">Locked</div>
+            <div style="font-weight:700;font-size:1.05rem;color:#6e5b48;">${stop.name} ${stop.zh}</div>
+            <div style="font-size:0.9rem;color:#9c8873;">🔒 尚未解鎖 (Locked)</div>
           `;
         }
         grid.appendChild(slot);
@@ -2216,10 +2282,10 @@
         const data = await res.json();
         const entries = normalizeLbEntries(data);
         memoryLeaderboard[gradeKey] = entries;
-        setLbSyncStatus('🟢 Live Firebase Sync', true);
+        setLbSyncStatus('🟢 Firebase 即時同步中', true);
         return entries;
       } catch (err) {
-        setLbSyncStatus('🟡 Offline Mode', false);
+        setLbSyncStatus('🟡 離線模式', false);
         return normalizeLbEntries(memoryLeaderboard[gradeKey]);
       }
     }
@@ -2249,9 +2315,9 @@
           body: JSON.stringify(entry)
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        setLbSyncStatus('🟢 Live Firebase Sync', true);
+        setLbSyncStatus('🟢 Firebase 即時同步中', true);
       } catch (err) {
-        setLbSyncStatus('🟡 Saved Locally (Offline)', false);
+        setLbSyncStatus('🟡 已暫存於本機（離線）', false);
       }
     }
 
@@ -2277,13 +2343,13 @@
         btn.classList.toggle('active', btn.dataset.grade === gradeKey);
       });
       const tbody = document.getElementById('lbTableBody');
-      tbody.innerHTML = `<tr><td colspan="5" style="padding:28px;color:#cbe7ff;">⏳ Loading Grades ${gradeKey} leaderboard...</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="5" style="padding:28px;color:#cbe7ff;">⏳ 正在載入 Grades ${gradeKey} 排行榜...</td></tr>`;
 
       const entries = await fetchGradeLeaderboard(gradeKey);
       if (activeLeaderboardGrade !== gradeKey) return;
 
       if (!entries.length) {
-        tbody.innerHTML = `<tr><td colspan="5" style="padding:28px;color:#a9c8e8;">No explorers recorded for Grades ${gradeKey} yet!</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" style="padding:28px;color:#a9c8e8;">目前還沒有 Grades ${gradeKey} 的探險家紀錄喔！快來當第一名吧！</td></tr>`;
         return;
       }
       const medals = ['🥇', '🥈', '🥉'];
@@ -2309,12 +2375,12 @@
       const pinVal = document.getElementById('teacherPinInput').value.trim();
       const errEl = document.getElementById('teacherPinError');
       if (pinVal !== TEACHER_PIN) {
-        errEl.textContent = 'Incorrect Teacher PIN! Access denied.';
+        errEl.textContent = '密碼錯誤喔！僅限老師操作。(Incorrect PIN)';
         playSound('buzzer');
         return;
       }
 
-      errEl.textContent = 'Clearing leaderboard...';
+      errEl.textContent = '正在清除排行榜...';
       try {
         const endpoint = scope === 'all'
           ? `${FIREBASE_DB_URL}/leaderboard.json`
@@ -2333,10 +2399,10 @@
         closeModal('teacherResetModal');
         renderLeaderboard(activeLeaderboardGrade);
         elfSay(scope === 'all'
-          ? 'Teacher reset complete! All grade leaderboards cleared!'
-          : `Teacher reset complete! Grades ${activeLeaderboardGrade} leaderboard cleared!`);
+          ? 'Teacher reset complete! 老師已清除全部年級的排行榜！'
+          : `Teacher reset complete! 老師已清除 Grades ${activeLeaderboardGrade} 的排行榜！`);
       } catch (err) {
-        errEl.textContent = 'Could not reach Firebase to clear. Check internet or database rules.';
+        errEl.textContent = '無法連線到 Firebase，請檢查網路設定。';
         playSound('buzzer');
       }
     }
@@ -2360,14 +2426,14 @@
         const nameVal = document.getElementById('playerNameInput').value.trim();
         const err = document.getElementById('regErrorMsg');
         if (!nameVal) {
-          err.textContent = 'Please type your Explorer Name first!';
+          err.textContent = 'Please type your name! 請先輸入你的探險家名字喔！';
           document.getElementById('titleCard').classList.add('shake-el');
           setTimeout(() => document.getElementById('titleCard').classList.remove('shake-el'), 400);
           playSound('buzzer');
           return;
         }
         if (!state.grade) {
-          err.textContent = 'Please choose your Grade Level (1–2, 3–4, or 5–6)!';
+          err.textContent = 'Please choose your grade! 請先選擇你的年級喔！';
           document.getElementById('titleCard').classList.add('shake-el');
           setTimeout(() => document.getElementById('titleCard').classList.remove('shake-el'), 400);
           playSound('buzzer');
@@ -2381,7 +2447,7 @@
         showScreen('mapScreen');
         renderMapPins();
         positionSleigh(1, false);
-        elfSay(`Welcome, ${state.playerName}! Click Stop 1 (Taiwan) to start your Merry Mission!`);
+        elfSay(`Welcome, ${escapeHtml(state.playerName)}! Click Stop 1 (Taiwan) to start!<br>歡迎 ${escapeHtml(state.playerName)}！點擊第 1 站「台灣」開始聖誕任務吧！`);
       });
     })();
 
@@ -2414,7 +2480,7 @@
         pin.className = `map-hotspot ${isCompleted ? 'completed' : isCurrent ? 'current' : isUnlocked ? '' : 'locked'}`;
         pin.style.left = `${stop.x}%`;
         pin.style.top = `${stop.y}%`;
-        pin.title = `${stop.id}. ${stop.name} — ${stop.title}`;
+        pin.title = `${stop.id}. ${stop.name} (${stop.zh}) — ${stop.title} ${stop.titleZh}`;
 
         pin.innerHTML = `
           <div class="hotspot-ring">
@@ -2428,7 +2494,7 @@
             setTimeout(() => pin.classList.remove('shake-el'), 400);
             playSound('buzzer');
             const reqStop = STOPS[state.unlockedStop - 1];
-            elfSay(`Oops! Stop ${stop.id} (${stop.name}) is locked. Finish Stop ${reqStop.id} (${reqStop.name}) first!`);
+            elfSay(`Stop ${stop.id} (${stop.name}) is locked! Finish ${reqStop.name} first!<br>第 ${stop.id} 站「${stop.zh}」還沒解鎖喔！請先完成第 ${reqStop.id} 站「${reqStop.zh}」！`);
             return;
           }
           startMission(stop.id);
@@ -2480,7 +2546,8 @@
       state.currentMissionId = null;
       showScreen('mapScreen');
       renderMapPins();
-      elfSay(`Back on the map! Next stop: ${STOPS[Math.min(state.unlockedStop - 1, 6)].name}!`);
+      const nextStop = STOPS[Math.min(state.unlockedStop - 1, 6)];
+      elfSay(`Back on the map! Next stop: ${nextStop.name}!<br>回到地圖囉！下一站是：${nextStop.zh}！`);
     }
 
     function startMission(stopId) {
@@ -2543,8 +2610,9 @@
         setTimeout(() => {
           positionSleigh(Math.min(stopId + 1, 7), true);
         }, 350);
+        const curStop = STOPS[stopId - 1];
         const nextStop = STOPS[Math.min(stopId, 6)];
-        elfSay(`Bravo, ${state.playerName}! You earned the ${STOPS[stopId - 1].name} stamp! Next stop: ${nextStop.name}!`);
+        elfSay(`Bravo, ${escapeHtml(state.playerName)}! You got the ${curStop.name} stamp!<br>太棒了 ${escapeHtml(state.playerName)}！你拿到「${curStop.zh}」印章了！下一站出發去「${nextStop.zh}」！`);
       }
     }
 
@@ -2567,30 +2635,127 @@
         }
       );
 
+      // Default certificate photo + Custom "Santa's Nice List" upper-left wreath frame photo
       const photoFrame = document.getElementById('certPhotoFrame');
       const photoImg = document.getElementById('certPhotoImg');
+      const customPhoto = document.getElementById('certCustomPhoto');
       if (state.playerPhoto) {
         photoImg.src = state.playerPhoto;
         photoFrame.style.display = 'flex';
+        customPhoto.src = state.playerPhoto;
+        customPhoto.style.display = 'block';
       } else {
         photoFrame.style.display = 'none';
+        customPhoto.style.display = 'none';
       }
 
       const totalStars = Object.values(state.completed).reduce((s, r) => s + (r.stars || 0), 0);
       document.getElementById('certName').textContent = state.playerName;
+      document.getElementById('certCustomName').textContent = state.playerName;
       document.getElementById('certDetails').textContent =
-        `Grades ${state.grade} • Completed all 7 Stops from ${state.playerFrom || 'Taiwan'} to the North Pole! • Score: ${state.score} • ⭐ ${totalStars}/21`;
+        `Grades ${state.grade} 年級 • 完成從 ${state.playerFrom || '台灣'} 到北極的 7 大聖誕任務！ • 總分：${state.score} • ⭐ ${totalStars}/21`;
 
       const wishNote = document.getElementById('certWishNote');
       if (state.santaWish) {
-        wishNote.textContent = `“Dear Santa Claus! All I want for Christmas is/are: ${state.santaWish}”`;
+        wishNote.textContent = `「Dear Santa Claus! 親愛的聖誕老公公，我最想要的聖誕禮物是：${state.santaWish}」`;
         wishNote.style.display = 'block';
       } else {
         wishNote.style.display = 'none';
       }
 
-      document.getElementById('certDate').textContent = `Awarded on ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}`;
+      document.getElementById('certDate').textContent = `頒發日期：${new Date().toLocaleDateString('zh-TW', { year: 'numeric', month: 'long', day: 'numeric' })}`;
       openModal('finaleModal');
+    }
+
+    function downloadCertificatePng() {
+      const certBg = document.getElementById('certBgImg');
+      const hasCustom = document.getElementById('certPrintable').classList.contains('has-custom-bg') && certBg.complete && certBg.naturalWidth > 0;
+      const c = document.createElement('canvas');
+      c.width = hasCustom ? certBg.naturalWidth : 1200;
+      c.height = hasCustom ? certBg.naturalHeight : 850;
+      const ctx = c.getContext('2d');
+
+      const finishSave = () => {
+        try {
+          const a = document.createElement('a');
+          a.download = `MerryMission_Certificate_${(state.playerName || 'Explorer').replace(/\s+/g, '_')}.png`;
+          a.href = c.toDataURL('image/png');
+          a.click();
+          playSound('chime');
+        } catch (err) {
+          elfSay('請使用「列印證書」或直接截圖保存你的證書喔！');
+        }
+      };
+
+      const drawPhotoAndName = () => {
+        if (hasCustom) {
+          ctx.drawImage(certBg, 0, 0, c.width, c.height);
+          // Name centered on the red horizontal line
+          ctx.fillStyle = '#b5121b';
+          ctx.font = `700 ${Math.round(c.height * 0.082)}px "Mountains of Christmas", "Noto Sans TC", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(state.playerName || 'Explorer', c.width * 0.51, c.height * 0.555);
+        } else {
+          ctx.fillStyle = '#fffdf5';
+          ctx.fillRect(0, 0, c.width, c.height);
+          ctx.strokeStyle = '#c89228';
+          ctx.lineWidth = 18;
+          ctx.strokeRect(24, 24, c.width - 48, c.height - 48);
+          ctx.fillStyle = '#961616';
+          ctx.font = 'bold 62px "Mountains of Christmas", "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Certified North Pole Explorer', c.width / 2, 130);
+          ctx.font = 'bold 34px "Noto Sans TC", sans-serif';
+          ctx.fillText('北極聖誕小探險家榮譽證書', c.width / 2, 185);
+          ctx.fillStyle = '#1b7a43';
+          ctx.font = 'bold 76px "Mountains of Christmas", "Noto Sans TC", sans-serif';
+          ctx.fillText(state.playerName || 'Explorer', c.width / 2, 520);
+          ctx.fillStyle = '#3d2b1f';
+          ctx.font = 'bold 28px "Noto Sans TC", sans-serif';
+          ctx.fillText(document.getElementById('certDetails').textContent, c.width / 2, 600);
+        }
+
+        if (state.playerPhoto) {
+          const pImg = new Image();
+          pImg.onload = () => {
+            if (hasCustom) {
+              // Upper-left wreath frame center-cropped
+              const fx = c.width * 0.090;
+              const fy = c.height * 0.132;
+              const fw = c.width * 0.143;
+              const fh = c.height * 0.206;
+              const scale = Math.max(fw / pImg.width, fh / pImg.height);
+              const sw = fw / scale;
+              const sh = fh / scale;
+              const sx = (pImg.width - sw) / 2;
+              const sy = (pImg.height - sh) / 2;
+              ctx.drawImage(pImg, sx, sy, sw, sh, fx, fy, fw, fh);
+            } else {
+              const r = 95;
+              ctx.save();
+              ctx.beginPath();
+              ctx.arc(c.width / 2, 330, r, 0, Math.PI * 2);
+              ctx.closePath();
+              ctx.clip();
+              ctx.drawImage(pImg, c.width / 2 - r, 330 - r, r * 2, r * 2);
+              ctx.restore();
+              ctx.strokeStyle = '#d62828';
+              ctx.lineWidth = 8;
+              ctx.beginPath();
+              ctx.arc(c.width / 2, 330, r, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+            finishSave();
+          };
+          pImg.onerror = finishSave;
+          pImg.src = state.playerPhoto;
+        } else {
+          finishSave();
+        }
+      };
+
+      drawPhotoAndName();
     }
 
     function closeFinale() {
@@ -2602,7 +2767,7 @@
        MISSION 1: TAIWAN — MIDNIGHT SANTA SEARCH (CLASSIC SMALLER FLASHLIGHT)
        ========================================================================= */
     function runMission1(container) {
-      elfSay('Taiwan Stop! Shine your flashlight to find 10 hidden Santas and avoid 5 bombs!');
+      elfSay('Taiwan Stop! Find 10 hidden Santas and avoid 5 bombs!<br>第一站台灣！用手電筒找出躲起來的 10 個聖誕老公公，小心不要點到 5 顆炸彈喔！');
       let santasFound = 0, hearts = 3, timeLeft = 60, ended = false, popupTimer = null;
 
       container.innerHTML = `
@@ -2631,7 +2796,7 @@
       );
 
       function showSantaSleighPopup() {
-        popupText.textContent = `Merry Christmas, ${state.playerName}!`;
+        popupText.textContent = `Merry Christmas, ${state.playerName}! 聖誕快樂！`;
         popup.classList.remove('show');
         void popup.offsetWidth;
         popup.classList.add('show');
@@ -2642,7 +2807,7 @@
       }
 
       function updateHud() {
-        document.getElementById('hudMissionStatus').textContent = `🎅 ${santasFound}/10 | ${'❤️'.repeat(hearts)} | ⏱️ ${timeLeft}s`;
+        document.getElementById('hudMissionStatus').textContent = `🎅 找到 ${santasFound}/10 | ${'❤️'.repeat(hearts)} | ⏱️ ${timeLeft}秒`;
       }
       updateHud();
 
@@ -2674,7 +2839,7 @@
             playSound('chime');
             updateHud();
             showSantaSleighPopup();
-            if (santasFound === 7) elfSay('Only 3 Santas left! Your flashlight beam just got smaller!');
+            if (santasFound === 7) elfSay('Only 3 Santas left! Flashlight beam got smaller!<br>只剩最後 3 個聖誕老公公！手電筒光圈變小囉，加油！');
             if (santasFound >= 10) {
               ended = true;
               const finalScore = 100 + timeLeft * 2 + hearts * 15;
@@ -2690,7 +2855,7 @@
             updateHud();
             if (hearts <= 0) {
               ended = true;
-              elfSay('Boom! Out of hearts—let’s search Taiwan again!');
+              elfSay('Boom! Out of hearts—let’s try again!<br>碰！愛心用完了，沒關係，我們再挑戰一次台灣站！');
               setTimeout(() => runMission1(container), 850);
             }
           }
@@ -2719,7 +2884,7 @@
         if (timeLeft <= 0) {
           ended = true;
           playSound('buzzer');
-          elfSay('Time is up! Let’s try Taiwan again!');
+          elfSay('Time is up! Let’s try Taiwan again!<br>時間到囉！再試一次吧！');
           setTimeout(() => runMission1(container), 850);
         }
       }, 1000);
@@ -2741,22 +2906,22 @@
       let roundTimer = null;
       let timeLeft = 20;
 
-      elfSay('Japan Stop! Listen carefully and click the ice blocks to spell each Christmas word before the snowman melts!');
+      elfSay('Japan Stop! Listen and click the ice blocks to spell each word before the snowman melts!<br>第二站日本！仔細聽發音，在雪人融化前點選冰塊拼出正確的英文單字！');
 
       container.innerHTML = `
         <div class="m2-wrap">
           <div class="m2-board">
             <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-bottom:10px;">
-              <button class="btn btn-sm btn-gold" id="m2SpeakBtn">🔊 Listen Again</button>
-              <button class="btn btn-sm btn-green" id="m2ShuffleBtn">🔀 Shuffle</button>
+              <button class="btn btn-sm btn-gold" id="m2SpeakBtn">🔊 Listen Again 再聽一次</button>
+              <button class="btn btn-sm btn-green" id="m2ShuffleBtn">🔀 Shuffle 重新洗牌</button>
             </div>
             <div class="m2-slots" id="m2Slots"></div>
             <div class="m2-tiles" id="m2Tiles"></div>
           </div>
           <div class="snowman-panel">
-            <div style="font-weight:700; color:#9be2ff; font-size:1.1rem; margin-bottom:8px;">Melting Timer</div>
+            <div style="font-weight:700; color:#9be2ff; font-size:1.05rem; margin-bottom:8px;">Melting Timer<br>雪人融化倒數</div>
             <div id="m2SnowmanGraphic" style="height:150px; display:flex; align-items:flex-end; justify-content:center;"></div>
-            <div id="m2TimeText" style="font-size:1.45rem; font-weight:700; color:var(--gold-light); margin-top:8px;">20s</div>
+            <div id="m2TimeText" style="font-size:1.45rem; font-weight:700; color:var(--gold-light); margin-top:8px;">20秒</div>
           </div>
         </div>
       `;
@@ -2766,14 +2931,14 @@
       let slots = [];
 
       function updateHud() {
-        document.getElementById('hudMissionStatus').textContent = `⛄ Word ${wordIdx + 1}/${words.length} | 🔥 Streak: ${streak}`;
+        document.getElementById('hudMissionStatus').textContent = `⛄ 第 ${wordIdx + 1}/${words.length} 題 | 🔥 連續答對: ${streak}`;
       }
 
       function renderSnowman(sec) {
         const ratio = Math.max(0, sec / 20);
         const scaleY = 0.22 + ratio * 0.78;
         const puddleW = 40 + (1 - ratio) * 90;
-        document.getElementById('m2TimeText').textContent = `${sec}s`;
+        document.getElementById('m2TimeText').textContent = `${sec}秒`;
         document.getElementById('m2SnowmanGraphic').innerHTML = `
           <svg viewBox="0 0 140 150" width="136" height="145">
             <ellipse cx="70" cy="138" rx="${puddleW / 2}" ry="9" fill="#5ec8ff" opacity="0.75"/>
@@ -2859,7 +3024,7 @@
           if (wordIdx >= words.length) {
             completeMission(2, 130 + streak * 20, streak >= words.length - 1 ? 3 : 2);
           } else {
-            elfSay(`Great spelling! "${currentWord}"! Next word coming up!`);
+            elfSay(`Great spelling! "${currentWord}"!<br>拼對了！「${currentWord}」！準備挑戰下一題！`);
             setTimeout(() => startWordRound(true), 650);
           }
         } else {
@@ -2867,10 +3032,11 @@
           firstTry = false;
           streak = 0;
           updateHud();
-          const board = document.querySelector('.m2-board');
-          board.classList.add('shake-el');
+          elfSay('Almost! Listen again and check the letters!<br>差一點點！按「再聽一次」檢查看看字母順序喔！');
+          const board = container.querySelector('.m2-board');
+          if (board) board.classList.add('shake-el');
           setTimeout(() => {
-            board.classList.remove('shake-el');
+            if (board) board.classList.remove('shake-el');
             slots.forEach((s) => { if (!s.isSpace) s.tileIdx = null; });
             tiles.forEach((t) => { t.used = false; });
             renderRoundBoard();
@@ -2906,7 +3072,7 @@
             playSound('buzzer');
             firstTry = false;
             streak = 0;
-            elfSay('Splash! The snowman melted! Let’s restart this word!');
+            elfSay('Splash! The snowman melted! Restarting this word!<br>哎呀！雪人融化了！這一題重新挑戰一次喔！');
             setTimeout(() => startWordRound(false), 750);
           }
         }, 1000);
@@ -2936,12 +3102,12 @@
       let selectedCard = null;
       let rafId = null;
 
-      elfSay('South Korea Stop! Click a flying PHOTO and its matching WORD card to clear the blizzard!');
+      elfSay('South Korea Stop! Click a flying PHOTO and its matching WORD!<br>第三站韓國！快速點擊飛來飛去的「圖片」和對應的「英文單字」配對起來！');
       container.innerHTML = `<div class="m3-arena" id="m3Arena"></div>`;
       const arena = document.getElementById('m3Arena');
 
       function updateHud() {
-        document.getElementById('hudMissionStatus').textContent = `❄️ Matched: ${matched}/${words.length} | ⚡ Combo x${Math.max(1, combo)}`;
+        document.getElementById('hudMissionStatus').textContent = `❄️ 配對: ${matched}/${words.length} | ⚡ 連擊 x${Math.max(1, combo)}`;
       }
       updateHud();
 
@@ -3081,13 +3247,13 @@
       let lvlIdx = 0;
       let score = 0;
       let stunFrames = 0;
-      let bannerText = 'Level 1: Reach 50 Points!';
+      let bannerText = 'Level 1 第一關：獲得 50 分！';
       let bannerTimer = 95;
       let rafId = null;
       let lastSpawn = 0;
       let ended = false;
 
-      elfSay('Alaska Stop! Steer your sleigh to catch Christmas items (+5) & Golden Gifts (+10) across all 3 levels! Avoid Halloween/Thanksgiving (-1) and Bombs (-10)!');
+      elfSay('Alaska Stop! Catch Christmas items (+5) & Stars (+10) across all 3 levels! Avoid 🎃🦃 (-1) & 💣 (-10)!<br>第四站阿拉斯加！移動雪橇接住聖誕禮物 (+5) 和星星 (+10)，閃開萬聖節/感恩節圖案 (-1) 和炸彈 (-10)！');
       container.innerHTML = `<div class="canvas-stage"><canvas id="m4Canvas"></canvas></div>`;
 
       const canvas = document.getElementById('m4Canvas');
@@ -3119,7 +3285,7 @@
 
       function updateHud() {
         const lv = LEVELS[lvlIdx];
-        document.getElementById('hudMissionStatus').textContent = `🛷 Level ${lv.num}/3 | Score: ${score}/${lv.target}`;
+        document.getElementById('hudMissionStatus').textContent = `🛷 第 ${lv.num}/3 關 | 分數: ${score}/${lv.target}`;
       }
       updateHud();
 
@@ -3257,10 +3423,10 @@
                 lvlIdx++;
                 score = 0;
                 items.length = 0;
-                bannerText = `🎉 Level ${LEVELS[lvlIdx].num}: Reach ${LEVELS[lvlIdx].target} Points!`;
+                bannerText = `🎉 Level ${LEVELS[lvlIdx].num} 第 ${LEVELS[lvlIdx].num} 關：獲得 ${LEVELS[lvlIdx].target} 分！`;
                 bannerTimer = 110;
                 playSound('fanfare');
-                elfSay(`Level ${LEVELS[lvlIdx - 1].num} cleared! Get ready for Level ${LEVELS[lvlIdx].num} (${LEVELS[lvlIdx].target} points)!`);
+                elfSay(`Level ${LEVELS[lvlIdx - 1].num} cleared! Next: Level ${LEVELS[lvlIdx].num}!<br>第 ${LEVELS[lvlIdx - 1].num} 關過關！準備挑戰第 ${LEVELS[lvlIdx].num} 關（目標 ${LEVELS[lvlIdx].target} 分）！`);
                 updateHud();
               } else {
                 ended = true;
@@ -3303,13 +3469,13 @@
 
         // Level Banner Overlay
         if (bannerTimer > 0) {
-          ctx.fillStyle = 'rgba(9, 24, 46, 0.85)';
-          ctx.fillRect(canvas.width / 2 - 260, canvas.height / 2 - 48, 520, 96);
+          ctx.fillStyle = 'rgba(9, 24, 46, 0.88)';
+          ctx.fillRect(canvas.width / 2 - 280, canvas.height / 2 - 50, 560, 100);
           ctx.strokeStyle = '#ffe28a';
           ctx.lineWidth = 4;
-          ctx.strokeRect(canvas.width / 2 - 260, canvas.height / 2 - 48, 520, 96);
+          ctx.strokeRect(canvas.width / 2 - 280, canvas.height / 2 - 50, 560, 100);
           ctx.fillStyle = '#ffe28a';
-          ctx.font = 'bold 34px "Mountains of Christmas", cursive';
+          ctx.font = 'bold 28px "Fredoka", "Noto Sans TC", sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(bannerText, canvas.width / 2, canvas.height / 2);
@@ -3409,16 +3575,16 @@
         return img;
       });
 
-      elfSay('Arctic Ocean! Climb upward like Super Mario! Jump across the green blocks and hit all 5 scattered Ice Question Blocks!');
+      elfSay('Arctic Ocean! Climb upward like Super Mario and hit all 5 Ice Question Blocks!<br>第五站北極海！像超級瑪利歐一樣往上跳（可以二段跳喔！），頂破 5 個冰塊題目！');
       container.innerHTML = `
         <div class="canvas-stage">
           <canvas id="m5Canvas"></canvas>
           <div class="touch-dpad">
             <div style="display:flex; gap:12px;">
-              <button class="dpad-btn" id="m5L">◀ Left</button>
-              <button class="dpad-btn" id="m5R">Right ▶</button>
+              <button class="dpad-btn" id="m5L">◀ 左 Left</button>
+              <button class="dpad-btn" id="m5R">右 Right ▶</button>
             </div>
-            <button class="dpad-btn" id="m5J" style="background:rgba(247,183,49,0.45);">⬆ JUMP</button>
+            <button class="dpad-btn" id="m5J" style="background:rgba(247,183,49,0.45);">⬆ 跳 JUMP</button>
           </div>
         </div>
       `;
@@ -3483,7 +3649,7 @@
 
       function updateHud() {
         const altPct = Math.min(100, Math.max(0, Math.round(((worldH - 125 - player.y) / (worldH - 260)) * 100)));
-        document.getElementById('hudMissionStatus').textContent = `🧊 Ice Questions: ${solved}/${totalBlocks} | ⬆️ Climb: ${altPct}%`;
+        document.getElementById('hudMissionStatus').textContent = `🧊 冰塊題目: ${solved}/${totalBlocks} | ⬆️ 高度: ${altPct}%`;
       }
       updateHud();
 
@@ -3528,38 +3694,6 @@
 
       function openQuiz(block) {
         paused = true;
-        keys['ArrowLeft'] = false;
-        keys['ArrowRight'] = false;
-        const card = document.getElementById('m5QuizCard');
-        openModal('m5QuizModal');
-
-        const pass = () => {
-          block.solved = true;
-          solved++;
-          // Save checkpoint on the safe platform beneath this Ice Question Block
-          const cpPlat = greenPlatforms[block.cpPlatIdx];
-          if (cpPlat) {
-            checkpoint = { rx: cpPlat.rx + cpPlat.rw * 0.45, y: cpPlat.y - player.h - 4 };
-          }
-          playSound('chime');
-          closeModal('m5QuizModal');
-          updateHud();
-          paused = false;
-          if (solved >= totalBlocks) {
-            completeMission(5, 220, 3);
-          } else {
-            elfSay(`Checkpoint saved! ${totalBlocks - solved} Ice Block${totalBlocks - solved > 1 ? 's' : ''} left—keep climbing!`);
-          }
-        };
-        el.addEventListener('pointerdown', press);
-        el.addEventListener('pointerup', release);
-        el.addEventListener('pointercancel', release);
-        el.addEventListener('pointerleave', release);
-      }
-      bindBtn('m5L', 'ArrowLeft'); bindBtn('m5R', 'ArrowRight'); bindBtn('m5J', 'Space', true);
-
-      function openQuiz(block) {
-        paused = true;
         // Release movement keys so Santa doesn't keep sliding after modal closes
         keys['ArrowLeft'] = false;
         keys['ArrowRight'] = false;
@@ -3583,7 +3717,7 @@
           if (solved >= totalBlocks) {
             completeMission(5, 220, 3);
           } else {
-            elfSay(`Checkpoint saved! ${totalBlocks - solved} Ice Block${totalBlocks - solved > 1 ? 's' : ''} left—keep climbing!`);
+            elfSay(`Checkpoint saved! ${totalBlocks - solved} left—keep climbing!<br>答對了！已存檔！還剩 ${totalBlocks - solved} 個冰塊題目，繼續往上跳！`);
           }
         };
 
@@ -3594,16 +3728,17 @@
           let chosen = [];
           function renderG12() {
             card.innerHTML = `
-              <h3 class="festive-title" style="font-size:2.3rem; color:var(--gold-light); margin:0 0 12px;">
-                Ice Block #${block.id + 1}: Unscramble the Sentence!
+              <h3 class="festive-title" style="font-size:2.1rem; color:var(--gold-light); margin:0 0 12px;">
+                Ice Block #${block.id + 1}: Unscramble!<br>
+                <span style="font-family:var(--font-ui); font-size:1.15rem;">冰塊題目 #${block.id + 1}：按順序點選單字排成正確句子！</span>
               </h3>
               <div style="min-height:58px; padding:12px; border:3px dashed var(--gold); border-radius:16px; margin-bottom:16px; font-size:1.4rem; font-weight:700;">
-                ${chosen.join(' ') || '<span style="opacity:0.5;">Tap words in order...</span>'}
+                ${chosen.join(' ') || '<span style="opacity:0.6; font-size:1.1rem;">Tap words in order... 請依序點選下面的單字</span>'}
               </div>
               <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-bottom:14px;">
                 ${shuf.map((w, i) => `<button class="btn btn-sm btn-gold" onclick="pickG12(${i})">${w}</button>`).join('')}
               </div>
-              <button class="btn btn-sm" onclick="clearG12()">Clear</button>
+              <button class="btn btn-sm" onclick="clearG12()">Clear 清除重排</button>
             `;
           }
           window.pickG12 = i => {
@@ -3612,7 +3747,7 @@
             renderG12();
             if (chosen.length === words.length) {
               if (chosen.join(' ') === sentence) pass();
-              else { playSound('buzzer'); chosen = []; renderG12(); }
+              else { playSound('buzzer'); elfSay('Try again! 順序不太對喔，再試一次！'); chosen = []; renderG12(); }
             }
           };
           window.clearG12 = () => { chosen = []; renderG12(); };
@@ -3623,8 +3758,9 @@
           const opts = [q, ...M5_G34_DISTRACTORS.filter(x => x.word !== q.word).sort(() => Math.random() - 0.5).slice(0, 3)]
             .sort(() => Math.random() - 0.5);
           card.innerHTML = `
-            <h3 class="festive-title" style="font-size:2.3rem; color:var(--gold-light); margin:0 0 10px;">
-              Ice Block #${block.id + 1}: Complete the Sentence!
+            <h3 class="festive-title" style="font-size:2.1rem; color:var(--gold-light); margin:0 0 10px;">
+              Ice Block #${block.id + 1}: Complete the Sentence!<br>
+              <span style="font-family:var(--font-ui); font-size:1.15rem;">冰塊題目 #${block.id + 1}：看圖片選出正確的單字！</span>
             </h3>
             <div id="m5G34PhotoWrap"></div>
             <p style="font-size:1.4rem; font-weight:700; margin:10px 0;">
@@ -3643,19 +3779,20 @@
           photoWrap.appendChild(g34Img);
           window.checkG34 = ans => {
             if (ans === q.word) pass();
-            else { playSound('buzzer'); elfSay('Not quite—look closely at the photo and try again!'); }
+            else { playSound('buzzer'); elfSay('Not quite—look closely at the photo!<br>差一點點！仔細看圖片再選一次喔！'); }
           };
         } else {
           const q = MISSION5_QUESTIONS['5-6'][block.id];
           const fb = `<div style="width:220px;height:120px;margin:0 auto;border-radius:14px;background:#1d3b5c;border:2px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;"><div style="font-size:3rem;">${q.emoji}</div><div style="color:#ffe28a;font-size:0.95rem;">${q.zh} — ${q.locZh}</div></div>`;
           card.innerHTML = `
-            <h3 class="festive-title" style="font-size:2.2rem; color:var(--gold-light); margin:0 0 10px;">
-              Ice Block #${block.id + 1}: Q & A Grammar!
+            <h3 class="festive-title" style="font-size:2.05rem; color:var(--gold-light); margin:0 0 10px;">
+              Ice Block #${block.id + 1}: Q & A Grammar!<br>
+              <span style="font-family:var(--font-ui); font-size:1.1rem;">冰塊題目 #${block.id + 1}：看圖完成問答句子！</span>
             </h3>
             <div id="m5G56PhotoWrap"></div>
-            <div style="text-align:left; margin:14px 0; background:rgba(255,255,255,0.09); padding:14px; border-radius:16px; font-size:1.08rem;">
-              <div style="margin-bottom:10px;">
-                <strong>Q:</strong> Where
+            <div style="text-align:left; margin:14px 0; background:rgba(255,255,255,0.09); padding:14px; border-radius:16px; font-size:1.08rem; line-height:1.9;">
+              <div style="margin-bottom:8px;">
+                <strong>Q (問):</strong> Where
                 <select id="g56V" style="padding:5px 8px; border-radius:8px; font-weight:700;">
                   <option value="is">is</option>
                   <option value="are">are</option>
@@ -3664,19 +3801,20 @@
                 <select id="g56N" style="padding:5px 8px; border-radius:8px; font-weight:700;">
                   ${M5_G56_NOUNS.map(n => `<option value="${n.en}">${n.en} (${n.zh})</option>`).join('')}
                 </select>?
+                <div style="font-size:0.9rem; color:#cbe7ff;">（___ 在哪裡？）</div>
               </div>
               <div>
-                <strong>A:</strong>
+                <strong>A (答):</strong>
                 <select id="g56S" style="padding:5px 8px; border-radius:8px; font-weight:700;">
-                  <option value="It is">It is</option>
-                  <option value="They are">They are</option>
+                  <option value="It is">It is (它在)</option>
+                  <option value="They are">They are (它們在)</option>
                 </select>
                 <select id="g56L" style="padding:5px 8px; border-radius:8px; font-weight:700;">
                   ${M5_G56_LOCATIONS.map(l => `<option value="${l.en}">${l.en} (${l.zh})</option>`).join('')}
                 </select>.
               </div>
             </div>
-            <button class="btn btn-green" onclick="checkG56()">Check Answer ✔</button>
+            <button class="btn btn-green" onclick="checkG56()">Check Answer 檢查答案 ✔</button>
           `;
           const p56Wrap = document.getElementById('m5G56PhotoWrap');
           const g56Img = document.createElement('img');
@@ -3693,7 +3831,7 @@
             const verbOk = q.plural ? v === 'are' : v === 'is';
             const subjOk = q.plural ? s === 'They are' : s === 'It is';
             if (verbOk && subjOk && n === q.item && l === q.loc) pass();
-            else { playSound('buzzer'); elfSay('Check singular (is/It is) vs plural (are/They are), noun, and location!'); }
+            else { playSound('buzzer'); elfSay('Check singular (is/It is) vs plural (are/They are)!<br>請檢查單數 (is/It is) 還是複數 (are/They are)，還有物品和位置喔！'); }
           };
         }
       }
@@ -3873,10 +4011,10 @@
             ctx.lineWidth = 2.5;
             ctx.stroke();
             ctx.fillStyle = '#ffe28a';
-            ctx.font = 'bold 16px Fredoka';
+            ctx.font = 'bold 15px "Fredoka", "Noto Sans TC", sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText(`⬆️ Next Ice Block #${nextBlock.id + 1}`, targetX, 30);
+            ctx.fillText(`⬆️ 冰塊題目 #${nextBlock.id + 1}`, targetX, 30);
           }
         }
 
@@ -3905,18 +4043,18 @@
       const chars = TARGET.split('');
       const inputs = chars.map(c => (/[A-Z]/.test(c) ? '' : c));
       let activeIdx = chars.findIndex(c => /[A-Z]/.test(c));
-
-      elfSay('Svalbard Stop! Click the matching letter in the top Christmas key (or type) to decode the secret message!');
+      elfSay('Svalbard Stop! Click the matching letter in the top Christmas key to decode the secret message!<br>第六站挪威斯瓦巴！對照上方聖誕密碼表，點選字母解開神秘祝福吧！');
       container.innerHTML = `
         <div class="cipher-wrap">
           <p style="margin:0 0 10px; color:#ffe28a; font-weight:600; font-size:1.05rem;">
-            👆 Tap a letter in the Christmas Cipher Key below (or use your keyboard) to fill the highlighted box!
+            👆 Tap a letter in the Christmas Cipher Key below (or use your keyboard)!<br>
+            <span style="color:#d8f3ff;">請點擊下方「聖誕密碼表」中的字母（或用鍵盤打字）填入發光的格子！</span>
           </p>
           <div class="cipher-key" id="m6KeyGrid"></div>
           <div class="cipher-msg" id="m6Msg"></div>
           <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin:10px 0 4px;">
-            <button class="btn btn-sm btn-green" id="m6Check">✔ Check Code</button>
-            <button class="btn btn-sm btn-gold" id="m6Hint">💡 Elf Hint (3)</button>
+            <button class="btn btn-sm btn-green" id="m6Check">✔ Check Code 檢查密碼</button>
+            <button class="btn btn-sm btn-gold" id="m6Hint">💡 Elf Hint 小精靈提示 (3)</button>
           </div>
         </div>
       `;
@@ -3994,7 +4132,7 @@
           else { cell.classList.add('wrong'); cell.classList.remove('correct'); ok = false; }
         });
         if (ok) completeMission(6, 140 + Math.max(20, 140 - elapsed), hints >= 2 ? 3 : 2);
-        else { playSound('buzzer'); elfSay('Red letters need another look!'); }
+        else { playSound('buzzer'); elfSay('Red letters need another look!<br>紅色的格子有錯喔，再對照上面的圖案檢查一下！'); }
       };
 
       document.getElementById('m6Hint').onclick = () => {
@@ -4003,14 +4141,14 @@
         if (wIdx === -1) return;
         inputs[wIdx] = chars[wIdx];
         hints--;
-        document.getElementById('m6Hint').textContent = `💡 Elf Hint (${hints})`;
+        document.getElementById('m6Hint').textContent = `💡 Elf Hint 小精靈提示 (${hints})`;
         playSound('chime');
         renderMsg();
       };
 
       const timer = setInterval(() => {
         elapsed++;
-        document.getElementById('hudMissionStatus').textContent = `⏱️ ${elapsed}s | Hints: ${hints}`;
+        document.getElementById('hudMissionStatus').textContent = `⏱️ ${elapsed}秒 | 💡 提示剩餘: ${hints}`;
       }, 1000);
 
       renderMsg();
@@ -4034,33 +4172,33 @@
 
       function renderStep() {
         stopStreams();
-        document.getElementById('hudMissionStatus').textContent = `🎅 North Pole — Step ${step}/3`;
+        document.getElementById('hudMissionStatus').textContent = `🎅 北極終點站 — 第 ${step}/3 步`;
 
         const pills = `
           <div class="m7-steps">
-            <span class="m7-step-pill ${step === 1 ? 'active' : 'done'}">1. 📸 Explorer Photo</span>
-            <span class="m7-step-pill ${step === 2 ? 'active' : step > 2 ? 'done' : ''}">2. ✉️ Letter to Santa</span>
-            <span class="m7-step-pill ${step === 3 ? 'active' : ''}">3. 🎤 Voice Greeting</span>
+            <span class="m7-step-pill ${step === 1 ? 'active' : 'done'}">1. 📸 拍張探險照</span>
+            <span class="m7-step-pill ${step === 2 ? 'active' : step > 2 ? 'done' : ''}">2. ✉️ 寫信給聖誕老公公</span>
+            <span class="m7-step-pill ${step === 3 ? 'active' : ''}">3. 🎤 錄下聖誕祝福</span>
           </div>
         `;
 
         if (step === 1) {
-          elfSay('Final Stop: The North Pole! Step 1: Smile and capture your photo for your Christmas certificate!');
+          elfSay('Final Stop: The North Pole! Step 1: Smile and capture your photo!<br>最後一站北極！第一步：笑一個，拍下你的探險照片放到證書上吧！');
           container.innerHTML = `
             <div class="m7-card">
               ${pills}
-              <h3 class="festive-title" style="font-size:2.5rem; margin:4px 0; color:var(--gold-light);">📸 Capture Your Explorer Photo</h3>
-              <p style="margin:4px 0 10px; color:#cbe7ff;">Your photo will appear inside a festive Christmas border on your certificate!</p>
+              <h3 class="festive-title" style="font-size:2.35rem; margin:4px 0; color:var(--gold-light);">📸 Capture Your Photo 拍張探險照</h3>
+              <p style="margin:4px 0 10px; color:#cbe7ff;">Your photo will appear inside a festive Christmas border on your certificate!<br>你的照片會放進漂亮的聖誕證書相框裡喔！</p>
               <div class="cam-frame" id="m7CamFrame">
                 <video id="m7Video" autoplay playsinline muted style="display:none;"></video>
                 <img id="m7PhotoPreview" alt="Captured Photo" style="display:none;" />
-                <div id="m7CamPlaceholder" style="padding:14px; color:#9be2ff;">Starting camera...</div>
+                <div id="m7CamPlaceholder" style="padding:14px; color:#9be2ff;">正在開啟相機...</div>
               </div>
               <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:14px;">
-                <button class="btn btn-sm btn-gold" id="m7SnapBtn">📸 Capture Photo</button>
-                <button class="btn btn-sm" id="m7UploadBtn" onclick="document.getElementById('m7PhotoFile').click()">🖼️ Upload Photo</button>
+                <button class="btn btn-sm btn-gold" id="m7SnapBtn">📸 Capture 拍照</button>
+                <button class="btn btn-sm" id="m7UploadBtn" onclick="document.getElementById('m7PhotoFile').click()">🖼️ Upload 上傳照片</button>
                 <input type="file" id="m7PhotoFile" accept="image/*" style="display:none;" />
-                <button class="btn btn-sm btn-green" id="m7NextStep1">Next: Write Letter to Santa ➡</button>
+                <button class="btn btn-sm btn-green" id="m7NextStep1">下一步：寫信給聖誕老公公 ➡</button>
               </div>
             </div>
           `;
@@ -4074,7 +4212,7 @@
             preview.src = state.playerPhoto;
             preview.style.display = 'block';
             placeholder.style.display = 'none';
-            snapBtn.textContent = '🔄 Retake Photo';
+            snapBtn.textContent = '🔄 Retake 重拍';
           }
 
           async function startCamera() {
@@ -4088,7 +4226,7 @@
               }
             } catch (err) {
               if (!state.playerPhoto) {
-                placeholder.textContent = 'Camera unavailable — tap "Upload Photo" or continue!';
+                placeholder.textContent = '無法使用相機 — 可以按「上傳照片」或直接進入下一步喔！';
               }
             }
           }
@@ -4098,7 +4236,7 @@
             if (preview.style.display === 'block' && camStream) {
               preview.style.display = 'none';
               video.style.display = 'block';
-              snapBtn.textContent = '📸 Capture Photo';
+              snapBtn.textContent = '📸 Capture 拍照';
               return;
             }
             if (camStream && video.videoWidth > 0) {
@@ -4110,9 +4248,9 @@
               preview.src = state.playerPhoto;
               preview.style.display = 'block';
               video.style.display = 'none';
-              snapBtn.textContent = '🔄 Retake Photo';
+              snapBtn.textContent = '🔄 Retake 重拍';
               playSound('chime');
-              elfSay('Looking great! Tap Next to write your Christmas wishes to Santa!');
+              elfSay('Looking great! Tap Next to write your wishes!<br>拍得真棒！點「下一步」寫下你的聖誕願望給聖誕老公公吧！');
             } else {
               document.getElementById('m7PhotoFile').click();
             }
@@ -4128,7 +4266,7 @@
               preview.style.display = 'block';
               video.style.display = 'none';
               placeholder.style.display = 'none';
-              snapBtn.textContent = '🔄 Retake Photo';
+              snapBtn.textContent = '🔄 Retake 重拍';
               playSound('chime');
             };
             reader.readAsDataURL(f);
@@ -4140,26 +4278,28 @@
             renderStep();
           };
         } else if (step === 2) {
-          elfSay('Step 2: Write your Christmas wishes to Santa Claus!');
+          elfSay('Step 2: Write your Christmas wishes to Santa Claus!<br>第二步：寫一封信告訴聖誕老公公你的聖誕願望！');
           container.innerHTML = `
             <div class="m7-card">
               ${pills}
-              <h3 class="festive-title" style="font-size:2.5rem; margin:4px 0; color:var(--gold-light);">✉️ Write Your Christmas Wishes</h3>
+              <h3 class="festive-title" style="font-size:2.35rem; margin:4px 0; color:var(--gold-light);">✉️ Write Your Wishes 寫給聖誕老公公</h3>
               <div class="santa-letter-box">
-                <div class="festive-title" style="font-size:2rem; color:#c0392b; text-shadow:none; margin-bottom:6px;">Dear Santa Claus!</div>
-                <div>
-                  My name is
-                  <input id="m7LetterName" class="letter-inline-input" type="text" value="${escapeHtml(state.playerName)}" placeholder="your name" />.
-                  I am from
-                  <input id="m7LetterFrom" class="letter-inline-input" type="text" value="${escapeHtml(state.playerFrom || 'Taiwan')}" placeholder="your city/country" />.
+                <div class="festive-title" style="font-size:1.95rem; color:#c0392b; text-shadow:none; margin-bottom:6px;">
+                  Dear Santa Claus! <span style="font-family:var(--font-ui); font-size:1.15rem;">親愛的聖誕老公公：</span>
                 </div>
-                <div style="margin-top:10px; font-weight:700;">All I want for Christmas is/are:</div>
-                <textarea id="m7LetterWish" class="letter-textarea" placeholder="Write your Christmas wishes to Santa here...">${escapeHtml(state.santaWish)}</textarea>
+                <div>
+                  My name is (我的名字是)
+                  <input id="m7LetterName" class="letter-inline-input" type="text" value="${escapeHtml(state.playerName)}" placeholder="你的名字" />.
+                  I am from (我來自)
+                  <input id="m7LetterFrom" class="letter-inline-input" type="text" value="${escapeHtml(state.playerFrom || 'Taiwan')}" placeholder="你的城市/國家" />.
+                </div>
+                <div style="margin-top:10px; font-weight:700;">All I want for Christmas is/are (我最想要的聖誕禮物是)：</div>
+                <textarea id="m7LetterWish" class="letter-textarea" placeholder="Write your Christmas wishes here... 在這裡寫下你的聖誕願望！">${escapeHtml(state.santaWish)}</textarea>
               </div>
               <div id="m7LetterErr" style="min-height:22px; color:#ff9c9c; font-weight:600; margin-bottom:8px;"></div>
               <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
-                <button class="btn btn-sm" id="m7BackStep2">⬅ Back</button>
-                <button class="btn btn-green" id="m7NextStep2">Next: Record Voice Greeting 🎤</button>
+                <button class="btn btn-sm" id="m7BackStep2">⬅ 上一步</button>
+                <button class="btn btn-green" id="m7NextStep2">下一步：錄下聖誕祝福 🎤</button>
               </div>
             </div>
           `;
@@ -4170,7 +4310,7 @@
             const fVal = document.getElementById('m7LetterFrom').value.trim();
             const wVal = document.getElementById('m7LetterWish').value.trim();
             if (!wVal) {
-              document.getElementById('m7LetterErr').textContent = 'Please write at least one Christmas wish to Santa!';
+              document.getElementById('m7LetterErr').textContent = '請至少寫下一個聖誕願望給聖誕老公公喔！';
               playSound('buzzer');
               return;
             }
@@ -4182,24 +4322,25 @@
             renderStep();
           };
         } else {
-          elfSay('Step 3: Record yourself saying "Merry Christmas and Happy New Year!" and send it to Santa!');
+          elfSay('Step 3: Record "Merry Christmas and Happy New Year!" and send it to Santa!<br>第三步：大聲唸出「Merry Christmas and Happy New Year!」並送給聖誕老公公！');
           container.innerHTML = `
             <div class="m7-card">
               ${pills}
-              <div style="font-size:2.8rem;">🎅🎤🎄</div>
-              <h3 class="festive-title" style="font-size:2.5rem; margin:4px 0; color:var(--gold-light);">Say to Santa:</h3>
-              <p style="font-size:1.45rem; font-weight:700; color:#ffe28a; margin:6px 0 10px;">
+              <div style="font-size:2.6rem;">🎅🎤🎄</div>
+              <h3 class="festive-title" style="font-size:2.35rem; margin:4px 0; color:var(--gold-light);">Say to Santa 大聲對聖誕老公公說：</h3>
+              <p style="font-size:1.45rem; font-weight:700; color:#ffe28a; margin:6px 0 4px;">
                 "Merry Christmas and Happy New Year!"
               </p>
+              <p style="font-size:1.05rem; color:#d8f3ff; margin:0 0 10px;">（聖誕快樂，新年快樂！）</p>
               <canvas id="waveCanvas" width="700" height="140"></canvas>
               <div id="m7Status" style="font-size:1.05rem; color:#cbe7ff; margin-bottom:14px;">
-                Tap Record when you are ready!
+                準備好就按下「開始錄音」喔！
               </div>
               <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
-                <button class="btn btn-sm" id="m7BackStep3">⬅ Back</button>
-                <button class="btn btn-sm" id="m7Rec">🔴 Record</button>
-                <button class="btn btn-sm btn-gold" id="m7Play" disabled>▶ Play Back</button>
-                <button class="btn btn-green glow-pulse" id="m7Send">Send Greeting to Santa! 🎁</button>
+                <button class="btn btn-sm" id="m7BackStep3">⬅ 上一步</button>
+                <button class="btn btn-sm" id="m7Rec">🔴 Record 開始錄音</button>
+                <button class="btn btn-sm btn-gold" id="m7Play" disabled>▶ Play 聽聽看</button>
+                <button class="btn btn-green glow-pulse" id="m7Send">Send to Santa! 送出祝福領證書 🎁</button>
               </div>
             </div>
           `;
@@ -4265,18 +4406,18 @@
                   if (audioUrl) URL.revokeObjectURL(audioUrl);
                   audioUrl = URL.createObjectURL(new Blob(chunks, { type: blobType }));
                   playBtn.disabled = false;
-                  statusEl.textContent = 'Recording saved! Play it back or send it to Santa!';
+                  statusEl.textContent = '錄音完成！可以按「聽聽看」或直接送給聖誕老公公領取證書！';
                 };
                 recorder.start();
                 recording = true;
-                recBtn.textContent = '⏹ Stop';
-                statusEl.textContent = 'Recording... Speak loudly and clearly!';
+                recBtn.textContent = '⏹ Stop 停止錄音';
+                statusEl.textContent = '錄音中... 請大聲又清楚地唸出來喔！';
               } catch (err) {
-                statusEl.textContent = 'Mic-free mode active! Say it out loud in class and click "Send Greeting to Santa!"';
+                statusEl.textContent = '免麥克風模式！直接大聲唸出來，再按「送出祝福領證書」吧！';
               }
             } else {
               recording = false;
-              recBtn.textContent = '🔴 Re-record';
+              recBtn.textContent = '🔴 Re-record 重新錄音';
               if (recorder && recorder.state !== 'inactive') recorder.stop();
               if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
             }
@@ -4298,6 +4439,7 @@
       unlockAudioForMobile();
       initSnowCanvas();
       bindFolderLoader();
+      bindCustomCertLoader();
       initAssets();
     };
   </script>
