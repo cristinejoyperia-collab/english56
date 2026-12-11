@@ -2768,7 +2768,7 @@
        ========================================================================= */
     function runMission1(container) {
       elfSay('Taiwan Stop! Find 10 hidden Santas and avoid 5 bombs!<br>第一站台灣！用手電筒找出躲起來的 10 個聖誕老公公，小心不要點到 5 顆炸彈喔！');
-      let santasFound = 0, hearts = 3, timeLeft = 60, ended = false, popupTimer = null;
+      let santasFound = 0, hearts = 3, timeLeft = 120, ended = false, popupTimer = null;
 
       container.innerHTML = `
         <div class="m1-arena" id="m1Arena">
@@ -2807,7 +2807,7 @@
       }
 
       function updateHud() {
-        document.getElementById('hudMissionStatus').textContent = `🎅 找到 ${santasFound}/10 | ${'❤️'.repeat(hearts)} | ⏱️ ${timeLeft}秒`;
+        document.getElementById('hudMissionStatus').textContent = `🎅 找到 ${santasFound}/10 | ${'❤️'.repeat(hearts)} | ⏱️ ${formatTimeSec(timeLeft)}`;
       }
       updateHud();
 
