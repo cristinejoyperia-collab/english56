@@ -1,0 +1,4305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Merry Mission: Taiwan to the North Pole</title>
+  <!-- Christmassy Display Font & Kid-Friendly UI Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --red: #d62828;
+      --red-dark: #961616;
+      --green: #1b7a43;
+      --green-dark: #104f2a;
+      --gold: #f7b731;
+      --gold-light: #ffe28a;
+      --ice: #d8f3ff;
+      --navy: #091b34;
+      --navy-panel: rgba(9, 24, 46, 0.9);
+      --white: #ffffff;
+      --font-festive: 'Mountains of Christmas', cursive;
+      --font-ui: 'Fredoka', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    input, textarea, select {
+      user-select: text;
+      -webkit-user-select: text;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: var(--font-ui);
+      background: var(--navy);
+      color: var(--white);
+      overscroll-behavior: none;
+    }
+
+    /* Full-Screen Confetti-Snow Overlay */
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      pointer-events: none;
+      z-index: 900;
+    }
+
+    /* Full-Screen Fireworks Canvas (Finale) */
+    #fireworksCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      pointer-events: none;
+      z-index: 1200;
+      display: none;
+    }
+
+    .festive-title {
+      font-family: var(--font-festive);
+      letter-spacing: 1px;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: var(--font-festive);
+      font-size: 1.8rem;
+      font-weight: 700;
+      padding: 14px 32px;
+      border: 3px solid var(--gold-light);
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ef3b3b 0%, var(--red-dark) 100%);
+      color: var(--white);
+      cursor: pointer;
+      box-shadow: 0 6px 0 #5e0c0c, 0 10px 22px rgba(0, 0, 0, 0.45);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      touch-action: manipulation;
+    }
+
+    .btn:hover:not(:disabled) {
+      filter: brightness(1.1);
+      transform: translateY(-2px);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #5e0c0c, 0 4px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      filter: grayscale(0.4);
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #27a85d 0%, var(--green-dark) 100%);
+      box-shadow: 0 6px 0 #08331a, 0 10px 22px rgba(0, 0, 0, 0.45);
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #ffd15c 0%, #d98c00 100%);
+      color: #3d1e00;
+      border-color: #fff3c4;
+      box-shadow: 0 6px 0 #8a5500, 0 10px 22px rgba(0, 0, 0, 0.45);
+    }
+
+    .btn-sm {
+      font-family: var(--font-ui);
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-width: 2px;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    .glow-pulse {
+      animation: glowPulse 2s infinite;
+    }
+
+    @keyframes glowPulse {
+      0%, 100% { box-shadow: 0 6px 0 #5e0c0c, 0 0 18px rgba(255, 226, 138, 0.65); }
+      50% { box-shadow: 0 6px 0 #5e0c0c, 0 0 36px rgba(255, 226, 138, 1); }
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .shake-el {
+      animation: shakeX 0.38s ease;
+    }
+
+    /* Screens */
+    .screen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* ================= TOP FROSTED HUD ================= */
+    .top-hud {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 58px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      background: rgba(7, 18, 36, 0.82);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid rgba(247, 183, 49, 0.55);
+      z-index: 800;
+      gap: 10px;
+    }
+
+    .top-hud.visible {
+      display: flex;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+    }
+
+    .hud-badge {
+      background: rgba(255, 255, 255, 0.13);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hud-badge.gold {
+      background: rgba(247, 183, 49, 0.22);
+      border-color: var(--gold);
+      color: var(--gold-light);
+    }
+
+    /* ================= SCREEN 1: TITLE & REGISTRATION ================= */
+    #titleScreen {
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 20%, #194878 0%, #091b34 75%);
+    }
+
+    #titleCoverImg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.72;
+      z-index: 0;
+      display: none;
+    }
+
+    .title-aurora {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 20%, rgba(46, 232, 165, 0.35), transparent 55%),
+        radial-gradient(ellipse at 80% 15%, rgba(84, 179, 255, 0.35), transparent 55%),
+        radial-gradient(ellipse at 50% 90%, rgba(255, 255, 255, 0.16), transparent 60%);
+      z-index: 0;
+    }
+
+    .title-card {
+      position: relative;
+      z-index: 2;
+      background: rgba(9, 24, 46, 0.88);
+      backdrop-filter: blur(12px);
+      border: 4px solid var(--gold);
+      border-radius: 32px;
+      padding: 34px 40px;
+      max-width: 640px;
+      width: 94vw;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    .title-card h1 {
+      font-size: clamp(2.4rem, 5vw, 3.8rem);
+      margin: 0 0 8px;
+      color: var(--gold-light);
+      line-height: 1.05;
+    }
+
+    .reg-label {
+      display: block;
+      text-align: left;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--gold-light);
+      margin: 14px 0 6px;
+    }
+
+    .reg-input {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 16px;
+      border: 3px solid #5a89ba;
+      background: #ffffff;
+      color: #0b192c;
+      font-family: var(--font-ui);
+      font-size: 1.2rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .reg-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 4px rgba(247, 183, 49, 0.35);
+    }
+
+    .grade-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .grade-btn {
+      padding: 14px 10px;
+      border-radius: 16px;
+      border: 3px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-family: var(--font-ui);
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .grade-btn.selected {
+      background: linear-gradient(180deg, #27a85d, #136334);
+      border-color: var(--gold-light);
+      box-shadow: 0 0 18px rgba(39, 168, 93, 0.7);
+      transform: scale(1.04);
+    }
+
+    #regErrorMsg {
+      min-height: 24px;
+      color: #ff9c9c;
+      font-weight: 600;
+      font-size: 0.98rem;
+      margin-bottom: 8px;
+    }
+
+    /* ================= SCREEN 2: INTERACTIVE WORLD MAP (16:9 CENTERED STAGE) ================= */
+    #mapScreen {
+      background: #091b34;
+      align-items: center;
+      justify-content: center;
+      padding-top: 58px;
+    }
+
+    .map-viewport {
+      width: 100vw;
+      height: calc(100vh - 58px);
+      height: calc(100dvh - 58px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #091b34;
+      overflow: hidden;
+    }
+
+    .map-stage-16x9 {
+      position: relative;
+      width: min(100vw, calc((100dvh - 58px) * 16 / 9));
+      height: min(calc(100dvh - 58px), calc(100vw * 9 / 16));
+      background: radial-gradient(circle at 50% 35%, #1d5180 0%, #0b2240 100%);
+      box-shadow: 0 0 50px rgba(0, 0, 0, 0.75);
+      overflow: hidden;
+    }
+
+    #worldMapImg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .map-hotspot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      z-index: 5;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.18s ease;
+    }
+
+    .map-hotspot:hover:not(.locked) {
+      transform: translate(-50%, -50%) scale(1.14);
+    }
+
+    .hotspot-ring {
+      width: clamp(44px, 4.5vw, 66px);
+      height: clamp(44px, 4.5vw, 66px);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1.3rem, 2vw, 1.9rem);
+      border: 4px solid var(--gold-light);
+      background: rgba(214, 40, 40, 0.85);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+    }
+
+    .map-hotspot.current .hotspot-ring {
+      background: rgba(247, 183, 49, 0.92);
+      border-color: #ffffff;
+      animation: hotspotPulse 1.3s infinite;
+    }
+
+    .map-hotspot.completed .hotspot-ring {
+      background: rgba(27, 122, 67, 0.94);
+      border-color: #a6ffcb;
+    }
+
+    .map-hotspot.locked .hotspot-ring {
+      background: rgba(58, 74, 94, 0.88);
+      border-color: #9cb0c7;
+      filter: grayscale(0.7);
+    }
+
+    @keyframes hotspotPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 226, 138, 0.95); }
+      50% { transform: scale(1.14); box-shadow: 0 0 26px 10px rgba(255, 226, 138, 0.7); }
+    }
+
+    #sleighMarker {
+      position: absolute;
+      width: clamp(58px, 6.5vw, 92px);
+      height: clamp(42px, 4.8vw, 68px);
+      transform: translate(-50%, -115%);
+      z-index: 8;
+      pointer-events: none;
+      transition: left 1.25s cubic-bezier(0.45, 0.05, 0.55, 0.95), top 1.25s cubic-bezier(0.45, 0.05, 0.55, 0.95);
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.7));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sparkle-dot {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ffe28a;
+      box-shadow: 0 0 12px #ffe28a;
+      pointer-events: none;
+      z-index: 7;
+      animation: sparkleFade 0.8s forwards;
+    }
+
+    @keyframes sparkleFade {
+      0% { transform: scale(1.2); opacity: 1; }
+      100% { transform: scale(0.1); opacity: 0; }
+    }
+
+    /* ================= SCREEN 3: FULL-SCREEN MISSION STAGE ================= */
+    #missionScreen {
+      padding-top: 58px;
+      background: #091b34;
+    }
+
+    .mission-stage {
+      position: relative;
+      width: 100vw;
+      height: calc(100vh - 58px);
+      height: calc(100dvh - 58px);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #missionBgImg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.45;
+      z-index: 0;
+      pointer-events: none;
+      display: none;
+    }
+
+    #missionContent {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* ================= ELF GUIDE (BOTTOM-RIGHT) ================= */
+    #elfGuide {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 850;
+      display: flex;
+      flex-direction: row-reverse;
+      align-items: flex-end;
+      gap: 10px;
+      pointer-events: none;
+      max-width: min(440px, 90vw);
+    }
+
+    .elf-avatar {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #2ecc71 0%, #145a32 100%);
+      border: 3px solid var(--gold-light);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      flex-shrink: 0;
+      pointer-events: auto;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: elfBob 2.4s ease-in-out infinite;
+    }
+
+    @keyframes elfBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .elf-bubble {
+      background: rgba(255, 255, 255, 0.97);
+      color: #0e223d;
+      border: 3px solid var(--gold);
+      border-radius: 20px 20px 4px 20px;
+      padding: 12px 16px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      line-height: 1.35;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      pointer-events: auto;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .elf-bubble.hidden {
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+    }
+
+    /* ================= MODALS & PASSPORT ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 10, 22, 0.82);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      position: relative;
+      background: linear-gradient(180deg, #102a4d 0%, #071529 100%);
+      border: 4px solid var(--gold);
+      border-radius: 28px;
+      padding: 28px 32px;
+      width: 95vw;
+      max-width: 780px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid var(--gold-light);
+      background: var(--red);
+      color: #fff;
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+    }
+
+    /* Enlarged Passport & Stamps */
+    .passport-card {
+      max-width: 1120px;
+    }
+
+    .passport-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin: 18px 0 22px;
+    }
+
+    .passport-slot {
+      min-height: 215px;
+      background: #fff8e7;
+      color: #2c1e12;
+      border: 3px dashed #c79a4b;
+      border-radius: 20px;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 18px rgba(199, 154, 75, 0.2);
+    }
+
+    .stamp-anim {
+      animation: stampDrop 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes stampDrop {
+      0% { transform: scale(2.4) rotate(-25deg); opacity: 0; }
+      70% { transform: scale(0.92) rotate(-6deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-8deg); opacity: 1; }
+    }
+
+    /* Full-Screen Classroom Leaderboard */
+    #leaderboardModal {
+      padding: 0;
+      background: #061326;
+    }
+
+    .lb-fullscreen-card {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      max-width: 100vw;
+      max-height: 100dvh;
+      border-radius: 0;
+      border: none;
+      border-top: 5px solid var(--gold);
+      padding: 22px clamp(16px, 4vw, 48px);
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(circle at 50% 0%, #173b69 0%, #071529 75%);
+    }
+
+    .lb-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-right: 54px;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .lb-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      color: #cbe7ff;
+    }
+
+    .lb-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 10px 0 16px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .lb-tab {
+      padding: 12px 26px;
+      border-radius: 999px;
+      border: 2.5px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-weight: 700;
+      font-size: 1.12rem;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .lb-tab.active {
+      background: var(--gold);
+      color: #3d1e00;
+      border-color: #fff3c4;
+      transform: scale(1.04);
+      box-shadow: 0 0 18px rgba(247, 183, 49, 0.55);
+    }
+
+    .lb-table-scroll {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: rgba(5, 16, 32, 0.65);
+      border: 3px solid rgba(247, 183, 49, 0.5);
+      border-radius: 22px;
+      padding: 8px 16px;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .lb-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: clamp(1rem, 1.8vw, 1.3rem);
+    }
+
+    .lb-table th, .lb-table td {
+      padding: 14px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      text-align: center;
+    }
+
+    .lb-table th {
+      color: var(--gold-light);
+      position: sticky;
+      top: 0;
+      background: rgba(9, 24, 46, 0.96);
+      z-index: 2;
+    }
+
+    .lb-row-top1 { background: rgba(255, 215, 0, 0.16); }
+    .lb-row-top2 { background: rgba(192, 192, 192, 0.13); }
+    .lb-row-top3 { background: rgba(205, 127, 50, 0.14); }
+
+    .lb-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      width: 100%;
+      max-width: 1200px;
+      margin: 16px auto 0;
+      flex-shrink: 0;
+    }
+
+    /* ================= MISSION 1: FLASHLIGHT (FULL-SCREEN) ================= */
+    .m1-arena {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .m1-item {
+      position: absolute;
+      width: 72px;
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.85rem;
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      z-index: 3;
+      opacity: 1;
+      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.7));
+      transition: transform 0.15s ease, opacity 0.25s ease;
+    }
+
+    .m1-item.found {
+      transform: translate(-50%, -50%) scale(1.45);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .m1-darkness {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      background: radial-gradient(circle 62px at 50% 50%, transparent 0%, rgba(2, 6, 16, 0.22) 65%, rgba(2, 6, 16, 0.98) 100%);
+    }
+
+    .m1-santa-popup {
+      position: absolute;
+      top: 16%;
+      left: 50%;
+      transform: translate(-50%, -30px) scale(0.85);
+      z-index: 12;
+      pointer-events: none;
+      opacity: 0;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 28px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(150, 22, 22, 0.96) 0%, rgba(16, 79, 42, 0.96) 100%);
+      border: 4px solid var(--gold-light);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75), 0 0 28px rgba(255, 226, 138, 0.65);
+      transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      max-width: 92vw;
+    }
+
+    .m1-santa-popup.show {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+
+    .m1-santa-popup-sleigh {
+      width: 96px;
+      height: 64px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: sleighFloat 0.9s ease-in-out infinite alternate;
+    }
+
+    @keyframes sleighFloat {
+      0% { transform: translateY(3px) rotate(-3deg); }
+      100% { transform: translateY(-5px) rotate(3deg); }
+    }
+
+    .m1-santa-popup-text {
+      font-family: var(--font-festive);
+      font-size: clamp(1.7rem, 3.2vw, 2.5rem);
+      font-weight: 700;
+      color: var(--gold-light);
+      text-shadow: 0 3px 8px rgba(0, 0, 0, 0.65);
+      white-space: nowrap;
+    }
+
+    /* ================= MISSION 2: SNOWY WORD SCRAMBLE ================= */
+    .m2-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      width: 96vw;
+      max-width: 1300px;
+      padding: 16px;
+      flex-wrap: wrap;
+    }
+
+    .m2-board {
+      flex: 1;
+      min-width: 340px;
+      background: var(--navy-panel);
+      border: 4px solid var(--gold);
+      border-radius: 28px;
+      padding: 28px;
+      text-align: center;
+    }
+
+    .m2-slots {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin: 24px 0;
+      min-height: 76px;
+    }
+
+    .m2-slot {
+      width: 72px;
+      height: 72px;
+      border-radius: 16px;
+      border: 3px dashed var(--gold-light);
+      background: rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .m2-slot.filled {
+      border: 3px solid #9be2ff;
+      color: #0b2b4c;
+      box-shadow: 0 5px 0 #6fb3d2;
+      background: linear-gradient(180deg, #ffffff 0%, #cceeff 100%);
+      background-size: cover;
+      background-position: center;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    .m2-slot.space {
+      width: 28px;
+      border: none;
+      background: transparent;
+      cursor: default;
+    }
+
+    .m2-tiles {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .snow-tile {
+      width: 72px;
+      height: 72px;
+      border-radius: 16px;
+      border: 3px solid #9be2ff;
+      background: linear-gradient(180deg, #ffffff 0%, #cceeff 100%);
+      color: #0b2b4c;
+      font-size: 2.2rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #6fb3d2;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .snow-tile.used {
+      opacity: 0.22;
+      pointer-events: none;
+    }
+
+    .snowman-panel {
+      width: 230px;
+      background: var(--navy-panel);
+      border: 4px solid #9be2ff;
+      border-radius: 28px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    /* ================= MISSION 3: BLIZZARD MATCH BLITZ ================= */
+    .m3-arena {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: rgba(10, 26, 48, 0.5);
+    }
+
+    .fly-card {
+      position: absolute;
+      padding: 12px 20px;
+      border-radius: 20px;
+      border: 4px solid #bce8ff;
+      background: rgba(255, 255, 255, 0.96);
+      color: #0b192c;
+      font-weight: 700;
+      font-size: 1.35rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 144px;
+      min-height: 96px;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45);
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .fly-card img {
+      width: 82px;
+      height: 82px;
+      object-fit: cover;
+      border-radius: 12px;
+    }
+
+    .fly-card.selected {
+      border-color: var(--gold);
+      box-shadow: 0 0 28px rgba(247, 183, 49, 1);
+      transform: scale(1.1);
+      z-index: 15;
+    }
+
+    .fly-card.wrong {
+      border-color: var(--red);
+      background: #ffd6d6;
+    }
+
+    /* ================= MISSION 4 & 5: FULL-SCREEN CANVAS ================= */
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .canvas-stage canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    .touch-dpad {
+      position: absolute;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      left: 20px;
+      right: 112px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .dpad-btn {
+      pointer-events: auto;
+      touch-action: none;
+      min-width: 92px;
+      min-height: 66px;
+      padding: 16px 26px;
+      border-radius: 22px;
+      border: 3px solid var(--gold-light);
+      background: rgba(11, 25, 44, 0.84);
+      color: #fff;
+      font-size: 1.35rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+      transition: transform 0.08s ease, background 0.08s ease;
+    }
+
+    .dpad-btn.pressed {
+      transform: scale(0.94);
+      background: rgba(247, 183, 49, 0.72);
+      color: #1c1000;
+    }
+
+    /* ================= MISSION 6: CIPHER ================= */
+    .cipher-wrap {
+      width: 96vw;
+      max-width: 1380px;
+      background: var(--navy-panel);
+      border: 4px solid var(--gold);
+      border-radius: 28px;
+      padding: 22px 26px;
+      text-align: center;
+      max-height: calc(100dvh - 76px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .cipher-key {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .cipher-key-cell {
+      background: rgba(255, 255, 255, 0.16);
+      border: 2.5px solid var(--gold-light);
+      border-radius: 14px;
+      padding: 8px 6px;
+      font-size: 1.25rem;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+      transition: transform 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .cipher-key-cell:hover {
+      background: rgba(247, 183, 49, 0.32);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(247, 183, 49, 0.4);
+    }
+
+    .cipher-key-cell:active {
+      transform: translateY(2px);
+    }
+
+    .cipher-msg {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 18px 26px;
+      margin: 18px 0 22px;
+    }
+
+    .cipher-word-group {
+      display: inline-flex;
+      flex-wrap: nowrap;
+      align-items: flex-end;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .cipher-slot-wrap {
+      width: 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .cipher-cell {
+      width: 46px;
+      height: 52px;
+      border-radius: 10px;
+      border: 2px solid #8fc5ff;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-size: 1.5rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .cipher-cell.active { border-color: var(--gold); box-shadow: 0 0 14px var(--gold); }
+    .cipher-cell.correct { background: #1b7a43; border-color: #88f7b2; }
+    .cipher-cell.wrong { background: #9b1b1b; border-color: #ff9c9c; }
+
+    /* ================= MISSION 7: PHOTO, LETTER & VOICE GREETING ================= */
+    .m7-card {
+      background: var(--navy-panel);
+      border: 4px solid var(--gold);
+      border-radius: 30px;
+      padding: 26px 32px;
+      max-width: 900px;
+      width: 95vw;
+      max-height: calc(100dvh - 78px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      text-align: center;
+    }
+
+    .m7-steps {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .m7-step-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.08);
+      color: #a9c8e8;
+    }
+
+    .m7-step-pill.active {
+      background: var(--gold);
+      color: #3d1e00;
+      border-color: #fff3c4;
+    }
+
+    .m7-step-pill.done {
+      background: var(--green);
+      color: #fff;
+      border-color: #88f7b2;
+    }
+
+    .cam-frame {
+      position: relative;
+      width: 300px;
+      height: 225px;
+      margin: 12px auto;
+      border-radius: 22px;
+      border: 6px solid var(--gold);
+      box-shadow: 0 0 0 5px #d62828, 0 12px 28px rgba(0, 0, 0, 0.6);
+      overflow: hidden;
+      background: #061326;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cam-frame video,
+    .cam-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .santa-letter-box {
+      background: #fff9eb;
+      color: #2b1d12;
+      border: 5px double #c0392b;
+      border-radius: 22px;
+      padding: 22px 26px;
+      text-align: left;
+      font-size: 1.18rem;
+      line-height: 1.8;
+      max-width: 720px;
+      margin: 10px auto 18px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    .letter-inline-input {
+      border: none;
+      border-bottom: 3px dashed #1b7a43;
+      background: rgba(27, 122, 67, 0.08);
+      color: #0b2b4c;
+      font-family: var(--font-ui);
+      font-size: 1.15rem;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 6px 6px 0 0;
+      outline: none;
+      width: 210px;
+      max-width: 100%;
+    }
+
+    .letter-textarea {
+      width: 100%;
+      min-height: 100px;
+      margin-top: 8px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 2.5px solid #c89228;
+      background: #ffffff;
+      color: #1f140c;
+      font-family: var(--font-ui);
+      font-size: 1.12rem;
+      font-weight: 600;
+      resize: vertical;
+      outline: none;
+    }
+
+    #waveCanvas {
+      width: 100%;
+      height: 140px;
+      border-radius: 18px;
+      background: rgba(0, 0, 0, 0.4);
+      border: 3px solid rgba(155, 226, 255, 0.5);
+      margin: 14px 0;
+    }
+
+    /* Certificate */
+    .cert-box {
+      position: relative;
+      background: #fffdf5;
+      color: #24180c;
+      border: 10px double #c89228;
+      border-radius: 20px;
+      padding: 28px 30px;
+      margin: 14px 0;
+      text-align: center;
+      overflow: hidden;
+      min-height: 430px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cert-box.has-custom-bg {
+      border-width: 4px;
+      background: transparent;
+    }
+
+    #certBgImg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+      display: none;
+    }
+
+    .cert-inner {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 16px;
+    }
+
+    .cert-box.has-custom-bg .cert-inner {
+      background: rgba(255, 253, 245, 0.82);
+      backdrop-filter: blur(2px);
+      max-width: 86%;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    }
+
+    .cert-photo-frame {
+      position: relative;
+      width: 148px;
+      height: 148px;
+      margin: 6px auto 10px;
+      border-radius: 50%;
+      padding: 8px;
+      background: repeating-linear-gradient(
+        45deg,
+        #d62828,
+        #d62828 10px,
+        #ffffff 10px,
+        #ffffff 18px,
+        #1b7a43 18px,
+        #1b7a43 28px
+      );
+      box-shadow: 0 0 0 4px #f7b731, 0 8px 20px rgba(0, 0, 0, 0.35);
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cert-photo-frame::before {
+      content: '🎄';
+      position: absolute;
+      top: -12px;
+      left: -8px;
+      font-size: 1.9rem;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4));
+    }
+
+    .cert-photo-frame::after {
+      content: '🎀';
+      position: absolute;
+      bottom: -10px;
+      right: -8px;
+      font-size: 1.9rem;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4));
+    }
+
+    .cert-photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 3px solid #fffdf5;
+    }
+
+    .cert-wish-note {
+      margin: 10px auto 4px;
+      padding: 10px 16px;
+      max-width: 560px;
+      border-radius: 12px;
+      background: rgba(214, 40, 40, 0.08);
+      border: 2px dashed #c89228;
+      font-size: 0.98rem;
+      color: #3d2412;
+      font-style: italic;
+      display: none;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #certPrintable, #certPrintable * { visibility: visible; }
+      #certPrintable {
+        position: fixed;
+        inset: 0;
+        margin: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Continuous Confetti-Snow & Finale Fireworks Overlays -->
+  <canvas id="snowCanvas"></canvas>
+  <canvas id="fireworksCanvas"></canvas>
+
+  <!-- ==================== PERSISTENT TOP HUD ==================== -->
+  <header id="topHud" class="top-hud">
+    <div class="hud-group">
+      <button id="hudBackBtn" class="btn btn-sm" style="display:none;" onclick="exitMissionToMap()">⬅ Map</button>
+      <span class="hud-badge">🎅 <span id="hudName">Explorer</span></span>
+      <span class="hud-badge">🎓 Grades <span id="hudGrade">1-2</span></span>
+      <span class="hud-badge gold">⭐ <span id="hudScore">0</span></span>
+      <span id="hudMissionStatus" class="hud-badge gold" style="display:none;">Ready</span>
+    </div>
+    <div class="hud-group">
+      <button id="hudLoadFolderBtn" class="btn btn-sm" onclick="document.getElementById('localFolderInput').click()" title="Select your image folder">📂 Load Folder</button>
+      <input type="file" id="localFolderInput" webkitdirectory multiple style="display:none;" />
+      <button class="btn btn-sm btn-green" onclick="openPassportModal()">📘 Passport</button>
+      <button class="btn btn-sm btn-gold" onclick="openLeaderboardModal()">🏆 Leaderboard</button>
+      <button id="hudSoundBtn" class="btn btn-sm" onclick="toggleSound()">🔊</button>
+    </div>
+  </header>
+
+  <!-- ==================== SCREEN 1: TITLE & REGISTRATION ==================== -->
+  <section id="titleScreen" class="screen active">
+    <div class="title-aurora"></div>
+    <img id="titleCoverImg" alt="" />
+    <button class="btn btn-sm" style="position:absolute; top:14px; right:16px; z-index:10; opacity:0.9;" onclick="document.getElementById('localFolderInput').click()" title="Load your local image folder">📂 Load Folder</button>
+    <div class="title-card" id="titleCard">
+      <div style="font-size:2.8rem; margin-bottom:4px;">🎄🛷🎅</div>
+      <h1 class="festive-title">Merry Mission:<br>Taiwan to the North Pole</h1>
+      <p style="font-size:1.1rem; color:#cbe7ff; margin:0 0 18px;">
+        Accomplish 7 festive missions, stamp your North Pole Passport, and top your grade leaderboard!
+      </p>
+
+      <label class="reg-label" for="playerNameInput">Explorer Name</label>
+      <input id="playerNameInput" class="reg-input" type="text" maxlength="20" placeholder="Type your name here..." autocomplete="off" />
+
+      <label class="reg-label">Choose Your Grade Level</label>
+      <div class="grade-grid" id="gradeGrid">
+        <button type="button" class="grade-btn" data-grade="1-2">Grades 1–2</button>
+        <button type="button" class="grade-btn" data-grade="3-4">Grades 3–4</button>
+        <button type="button" class="grade-btn" data-grade="5-6">Grades 5–6</button>
+      </div>
+
+      <div id="regErrorMsg"></div>
+      <button id="startMissionBtn" class="btn glow-pulse" style="width:100%;">
+        Start Your Merry Mission Now! 🎁
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 2: INTERACTIVE WORLD MAP ==================== -->
+  <section id="mapScreen" class="screen">
+    <div class="map-viewport">
+      <div class="map-stage-16x9" id="mapStage">
+        <!-- AI-Generated World Map Background -->
+        <img id="worldMapImg" alt="Merry Mission World Map" />
+        <!-- Animated Sleigh Marker -->
+        <div id="sleighMarker"></div>
+        <!-- 7 Interactive Pin Hotspots -->
+        <div id="mapHotspots"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 3: FULL-SCREEN MISSION STAGE ==================== -->
+  <section id="missionScreen" class="screen">
+    <div class="mission-stage">
+      <img id="missionBgImg" alt="" />
+      <div id="missionContent"></div>
+    </div>
+  </section>
+
+  <!-- ==================== ELF GUIDE ==================== -->
+  <div id="elfGuide">
+    <div id="elfAvatar" class="elf-avatar" onclick="toggleElfBubble()" title="Click to toggle Elf Guide"></div>
+    <div id="elfBubble" class="elf-bubble">Welcome! Enter your name and grade level to start your Merry Mission!</div>
+  </div>
+
+  <!-- ==================== NORTH POLE PASSPORT MODAL ==================== -->
+  <div id="passportModal" class="modal-backdrop">
+    <div class="modal-card passport-card">
+      <button class="modal-close" onclick="closeModal('passportModal')">✕</button>
+      <h2 class="festive-title" style="font-size:clamp(2.2rem, 4.5vw, 3.2rem); margin:0 0 6px; color:var(--gold-light);">📘 North Pole Passport</h2>
+      <p style="margin:0 0 12px; color:#cbe7ff; font-size:1.05rem;">Collect all 7 country stamps from Taiwan to the North Pole!</p>
+      <div id="passportGrid" class="passport-grid"></div>
+      <button class="btn btn-green" onclick="closeModal('passportModal')">Continue Adventure 🛷</button>
+    </div>
+  </div>
+
+  <!-- ==================== LEADERBOARD MODAL (FULL SCREEN) ==================== -->
+  <div id="leaderboardModal" class="modal-backdrop">
+    <div class="modal-card lb-fullscreen-card">
+      <button class="modal-close" style="top:18px; right:20px; width:46px; height:46px; font-size:1.35rem;" onclick="closeModal('leaderboardModal')">✕</button>
+      <div class="lb-header">
+        <h2 class="festive-title" style="font-size:clamp(2.2rem, 4.5vw, 3.4rem); margin:0; color:var(--gold-light);">🏆 Merry Mission Live Leaderboard</h2>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span id="lbSyncStatus" class="lb-status-pill">🔄 Connecting...</span>
+          <button class="btn btn-sm btn-gold" onclick="refreshCurrentLeaderboard()">🔄 Refresh</button>
+        </div>
+      </div>
+      <div class="lb-tabs">
+        <button class="lb-tab" data-grade="1-2" onclick="renderLeaderboard('1-2')">Grades 1–2</button>
+        <button class="lb-tab" data-grade="3-4" onclick="renderLeaderboard('3-4')">Grades 3–4</button>
+        <button class="lb-tab" data-grade="5-6" onclick="renderLeaderboard('5-6')">Grades 5–6</button>
+      </div>
+      <div class="lb-table-scroll">
+        <table class="lb-table">
+          <thead>
+            <tr><th>Rank</th><th>Explorer</th><th>Score</th><th>Stars</th><th>Time</th></tr>
+          </thead>
+          <tbody id="lbTableBody"></tbody>
+        </table>
+      </div>
+      <div class="lb-footer">
+        <button class="btn btn-sm" style="background:#5a2323;" onclick="openTeacherResetModal()">🔒 Teacher Reset</button>
+        <button class="btn btn-green" style="font-size:1.45rem; padding:10px 28px;" onclick="closeModal('leaderboardModal')">⬅ Back to Game</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TEACHER-ONLY RESET MODAL ==================== -->
+  <div id="teacherResetModal" class="modal-backdrop" style="z-index:1100;">
+    <div class="modal-card" style="max-width:480px;">
+      <button class="modal-close" onclick="closeModal('teacherResetModal')">✕</button>
+      <h3 class="festive-title" style="font-size:2.3rem; margin:0 0 8px; color:var(--gold-light);">🔒 Teacher Access Only</h3>
+      <p style="margin:0 0 14px; color:#cbe7ff;">Enter the Teacher PIN to clear leaderboard scores.</p>
+      <input id="teacherPinInput" class="reg-input" type="password" inputmode="numeric" maxlength="10" placeholder="Enter Teacher PIN..." autocomplete="off" style="text-align:center; letter-spacing:4px;" />
+      <div id="teacherPinError" style="min-height:24px; color:#ff9c9c; font-weight:600; margin:10px 0;"></div>
+      <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-sm" onclick="closeModal('teacherResetModal')">Cancel</button>
+        <button class="btn btn-sm btn-gold" onclick="verifyAndResetLeaderboard('current')">Clear Current Grade</button>
+        <button class="btn btn-sm" style="background:#961616;" onclick="verifyAndResetLeaderboard('all')">Clear All Grades</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MISSION 5 QUIZ MODAL ==================== -->
+  <div id="m5QuizModal" class="modal-backdrop">
+    <div class="modal-card" id="m5QuizCard" style="max-width:640px;"></div>
+  </div>
+
+  <!-- ==================== GRAND FINALE & CERTIFICATE MODAL ==================== -->
+  <div id="finaleModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:920px;">
+      <button class="modal-close" onclick="closeFinale()">✕</button>
+      <h2 class="festive-title" style="font-size:2.8rem; margin:0; color:var(--gold-light);">🎉 Mission Accomplished! 🎉</h2>
+      <div id="certPrintable" class="cert-box">
+        <img id="certBgImg" alt="" />
+        <div class="cert-inner">
+          <div style="font-size:2.2rem;">🎅⭐🎄</div>
+          <h3 class="festive-title" style="font-size:2.7rem; margin:4px 0; color:#961616; text-shadow:none;">
+            Certified North Pole Explorer
+          </h3>
+          <div id="certPhotoFrame" class="cert-photo-frame">
+            <img id="certPhotoImg" alt="Explorer Photo" />
+          </div>
+          <p style="margin:4px 0; font-size:1.08rem;">This proudly certifies that</p>
+          <div id="certName" class="festive-title" style="font-size:2.9rem; color:#1b7a43; text-shadow:none; margin:2px 0;">Explorer</div>
+          <p id="certDetails" style="margin:6px 0; font-weight:700; font-size:1.1rem; color:#3d2b1f;"></p>
+          <div id="certWishNote" class="cert-wish-note"></div>
+          <p id="certDate" style="margin:8px 0 0; font-size:0.95rem; color:#6b5542;"></p>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:12px;">
+        <button class="btn btn-gold" onclick="window.print()">🖨️ Print Certificate</button>
+        <button class="btn btn-green" onclick="closeFinale(); openLeaderboardModal();">🏆 View Leaderboard</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. ASSET MANIFEST, ROUTE STOPS & VOCABULARY DATA
+       ========================================================================= */
+    const ASSETS = {
+      cover: './assets/xmascover.gif',
+      worldMap: './assets/world_map.jpeg',
+      elf: './assets/elf_guide.gif',
+      sleigh: './assets/sleigh.png',
+      snowblock: './assets/snowblock.png',
+      certificateBg: './assets/certificate_bg.png',
+      stamps: {
+        1: './assets/stamp_taiwan.png',
+        2: './assets/stamp_japan.png',
+        3: './assets/stamp_korea.png',
+        4: './assets/stamp_alaska.png',
+        5: './assets/stamp_arctic.png',
+        6: './assets/stamp_svalbard.png',
+        7: './assets/stamp_northpole.png'
+      },
+      bgs: {
+        1: './assets/bg_taiwan.jpg',
+        2: './assets/bg_japan.jpg',
+        3: './assets/bg_korea.jpg',
+        4: './assets/bg_alaska.jpg',
+        5: './assets/bg_arctic.jpg',
+        6: './assets/bg_svalbard.jpg',
+        7: './assets/bg_northpole.jpg'
+      },
+      greenBlocks: [
+        './assets/green_block1.png',
+        './assets/green_block2.png',
+        './assets/green_block3.png',
+        './assets/green_block4.png'
+      ],
+      iceBlocks: [
+        './assets/ice_block1.png',
+        './assets/ice_block2.png'
+      ],
+      q56: [
+        './assets/q56_1.jpg',
+        './assets/q56_2.jpg',
+        './assets/q56_3.jpg',
+        './assets/q56_4.jpg',
+        './assets/q56_5.jpg'
+      ],
+      vocab: {
+        'santa claus': { img: './assets/santa_claus.jpg', emoji: '🎅' },
+        'present': { img: './assets/present.jpg', emoji: '🎁' },
+        'christmas tree': { img: './assets/christmas_tree.jpg', emoji: '🎄' },
+        'snowman': { img: './assets/snowman.jpg', emoji: '⛄' },
+        'star': { img: './assets/star.jpg', emoji: '⭐' },
+        'jingle bell': { img: './assets/jingle_bell.jpg', emoji: '🔔' },
+        'gingerbread man': { img: './assets/gingerbread_man.jpg', emoji: '🍪' },
+        'reindeer': { img: './assets/reindeer.jpg', emoji: '🦌' },
+        'sleigh': { img: './assets/sleigh.jpg', emoji: '🛷' },
+        'stocking': { img: './assets/stocking.jpg', emoji: '🧦' },
+        'elf': { img: './assets/elf.jpg', emoji: '🧝' },
+        'candy cane': { img: './assets/candy_cane.jpg', emoji: '🍬' },
+        'ornament': { img: './assets/ornament.jpg', emoji: '🪩' },
+        'nutcracker': { img: './assets/nutcracker.jpg', emoji: '💂' },
+        'fireplace': { img: './assets/fireplace.jpg', emoji: '🔥' },
+        'chimney': { img: './assets/chimney.jpg', emoji: '🏠' },
+        'wreath': { img: './assets/wreath.jpg', emoji: '🌿' },
+        'ribbon': { img: './assets/ribbon.jpg', emoji: '🎗️' },
+        'bow': { img: './assets/bow.jpg', emoji: '🎀' }
+      }
+    };
+
+    const VOCAB_BY_GRADE = {
+      '1-2': ['Santa Claus', 'present', 'Christmas tree', 'snowman', 'star', 'jingle bell'],
+      '3-4': ['gingerbread man', 'reindeer', 'sleigh', 'stocking', 'elf', 'candy cane'],
+      '5-6': ['ornament', 'nutcracker', 'fireplace', 'chimney', 'wreath', 'ribbon', 'bow']
+    };
+
+    const STOPS = [
+      { id: 1, name: 'Taiwan', title: 'Midnight Santa Search', icon: '🏮', x: 15.8, y: 84.5, color: '#d62828' },
+      { id: 2, name: 'Japan', title: 'Snowy Word Scramble', icon: '🗻', x: 29.0, y: 77.5, color: '#e63946' },
+      { id: 3, name: 'South Korea', title: 'Blizzard Match Blitz', icon: '❄️', x: 22.3, y: 74.0, color: '#2a9d8f' },
+      { id: 4, name: 'Alaska', title: 'Sleigh Catch Frenzy', icon: '🛷', x: 65.5, y: 56.5, color: '#457b9d' },
+      { id: 5, name: 'The Arctic Ocean', title: 'Super Santa Ice Run', icon: '🧊', x: 60.5, y: 42.5, color: '#1d3557' },
+      { id: 6, name: 'Svalbard, Norway', title: 'Northern Lights Cipher', icon: '🌌', x: 74.5, y: 36.2, color: '#6a4c93' },
+      { id: 7, name: 'The North Pole', title: "Santa's Voice Greeting", icon: '🎅', x: 50.0, y: 34.2, color: '#1b7a43' }
+    ];
+
+    /* Inline SVG Fallbacks */
+    const SLEIGH_SVG = `
+      <svg viewBox="0 0 120 80" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <path d="M18 62 Q60 74 104 54" stroke="#ffe28a" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M26 56 L30 64 M84 54 L88 60" stroke="#ffe28a" stroke-width="4" stroke-linecap="round"/>
+        <path d="M22 32 Q34 56 88 52 Q98 42 96 30 L74 34 L62 24 L26 24 Z" fill="#d62828" stroke="#ffe28a" stroke-width="3"/>
+        <circle cx="52" cy="22" r="10" fill="#ffdbac"/>
+        <path d="M42 18 Q52 4 64 18 Z" fill="#d62828"/>
+        <circle cx="64" cy="18" r="3.5" fill="#fff"/>
+        <path d="M44 25 Q52 34 60 25" fill="#fff"/>
+        <rect x="68" y="24" width="14" height="14" rx="3" fill="#27a85d" stroke="#ffe28a" stroke-width="2"/>
+      </svg>
+    `;
+
+    const ELF_SVG = `
+      <svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="56" r="24" fill="#ffdbac"/>
+        <polygon points="22,52 30,46 30,60" fill="#ffdbac"/>
+        <polygon points="78,52 70,46 70,60" fill="#ffdbac"/>
+        <path d="M24 44 L50 12 L76 44 Z" fill="#1b7a43" stroke="#ffe28a" stroke-width="3"/>
+        <circle cx="50" cy="12" r="5" fill="#d62828"/>
+        <rect x="24" y="40" width="52" height="9" rx="4" fill="#d62828"/>
+        <circle cx="42" cy="56" r="3.5" fill="#1b263b"/>
+        <circle cx="58" cy="56" r="3.5" fill="#1b263b"/>
+        <path d="M42 66 Q50 74 58 66" stroke="#961616" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      </svg>
+    `;
+
+    const FALLBACK_WORLD_MAP_SVG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900">
+        <defs>
+          <radialGradient id="ocean" cx="50%" cy="40%" r="70%">
+            <stop offset="0%" stop-color="#1e598c"/>
+            <stop offset="100%" stop-color="#0b2444"/>
+          </radialGradient>
+        </defs>
+        <rect width="1600" height="900" fill="url(#ocean)"/>
+        <ellipse cx="800" cy="270" rx="420" ry="120" fill="#d9eefc" opacity="0.92"/>
+        <path d="M120 790 Q170 500 380 460 Q500 540 460 720 Q320 760 120 790 Z" fill="#3a7d5e"/>
+        <path d="M960 540 Q1160 440 1440 540 Q1460 690 1280 710 Q1050 670 960 540 Z" fill="#3a7d5e"/>
+        <path d="M253 760 Q360 745 464 698 Q405 680 357 666 Q720 600 1048 509 Q1000 440 968 383 Q1080 350 1192 326 Q1000 290 800 308"
+          fill="none" stroke="#ffe28a" stroke-width="7" stroke-dasharray="16 14" stroke-linecap="round"/>
+      </svg>
+    `);
+
+    function createStampFallbackSvg(stop) {
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+          <circle cx="90" cy="90" r="80" fill="none" stroke="${stop.color}" stroke-width="7" stroke-dasharray="10 5"/>
+          <circle cx="90" cy="90" r="66" fill="rgba(255,255,255,0.65)" stroke="${stop.color}" stroke-width="3"/>
+          <text x="90" y="72" text-anchor="middle" font-size="42">${stop.icon}</text>
+          <text x="90" y="108" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="16" fill="${stop.color}">STOP ${stop.id}</text>
+          <text x="90" y="130" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="14" fill="${stop.color}">${stop.name.toUpperCase()}</text>
+        </svg>
+      `);
+    }
+
+    /* =========================================================================
+       2. GLOBAL GAME STATE
+       ========================================================================= */
+    const state = {
+      playerName: '',
+      playerFrom: 'Taiwan',
+      grade: '',
+      score: 0,
+      unlockedStop: 1,
+      completed: {},
+      currentMissionId: null,
+      sleighStopId: 1,
+      soundOn: true,
+      startTimeMs: null,
+      totalSeconds: 0,
+      savedToLeaderboard: false,
+      activeCleanup: null,
+      playerPhoto: null,
+      santaWish: ''
+    };
+
+    const localAssetMap = {};
+    let resolvedSnowblockUrl = null;
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /* =========================================================================
+       3. SMART MULTI-PATH ASSET LOADER & LOCAL FOLDER PICKER
+       ========================================================================= */
+    function getCandidateUrls(assetPath) {
+      const clean = String(assetPath || '').replace(/^\.\/assets\//i, '').replace(/^\.\//, '');
+      const lower = clean.toLowerCase();
+      const base = lower.replace(/\.[^.]+$/, '');
+      const extMatch = lower.match(/\.([^.]+)$/);
+      const ext = extMatch ? extMatch[1] : '';
+
+      const list = [];
+      const pushUnique = (u) => { if (u && !list.includes(u)) list.push(u); };
+
+      // 1. Check user-selected local folder first (exact & extension variants)
+      pushUnique(localAssetMap[lower]);
+      if (ext === 'jpeg') pushUnique(localAssetMap[base + '.jpg']);
+      if (ext === 'jpg') pushUnique(localAssetMap[base + '.jpeg']);
+      if (base === 'certificate_bg') {
+        pushUnique(localAssetMap['certificate_bg.png']);
+        pushUnique(localAssetMap['certificate_bg.jpg']);
+        pushUnique(localAssetMap['certificate_bg.jpeg']);
+      }
+
+      // 2. Check ./assets/ and same folder ./
+      pushUnique(`./assets/${clean}`);
+      pushUnique(`./${clean}`);
+      if (ext === 'jpeg') {
+        pushUnique(`./assets/${base}.jpg`);
+        pushUnique(`./${base}.jpg`);
+      } else if (ext === 'jpg') {
+        pushUnique(`./assets/${base}.jpeg`);
+        pushUnique(`./${base}.jpeg`);
+      }
+      if (base === 'certificate_bg') {
+        pushUnique('./assets/certificate_bg.jpg');
+        pushUnique('./assets/certificate_bg.jpeg');
+        pushUnique('./certificate_bg.jpg');
+        pushUnique('./certificate_bg.jpeg');
+      }
+
+      return list;
+    }
+
+    function loadAssetWithFallback(imgEl, assetPath, onFail, onSuccess) {
+      const candidates = getCandidateUrls(assetPath);
+      let idx = 0;
+      function tryNext() {
+        if (idx >= candidates.length) {
+          imgEl.onload = null;
+          imgEl.onerror = null;
+          if (onFail) onFail();
+          return;
+        }
+        const url = candidates[idx++];
+        imgEl.onload = () => {
+          imgEl.onload = null;
+          imgEl.onerror = null;
+          if (onSuccess) onSuccess(url);
+        };
+        imgEl.onerror = tryNext;
+        imgEl.src = url;
+      }
+      tryNext();
+    }
+
+    function resolveImageUrl(assetPath, callback) {
+      const probe = new Image();
+      loadAssetWithFallback(
+        probe,
+        assetPath,
+        () => callback(null),
+        (url) => callback(url)
+      );
+    }
+
+    function bindFolderLoader() {
+      const input = document.getElementById('localFolderInput');
+      if (!input) return;
+      input.addEventListener('change', (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        let count = 0;
+        files.forEach((f) => {
+          if (/\.(png|jpe?g|gif|webp)$/i.test(f.name)) {
+            const key = f.name.toLowerCase();
+            if (localAssetMap[key]) URL.revokeObjectURL(localAssetMap[key]);
+            localAssetMap[key] = URL.createObjectURL(f);
+            count++;
+          }
+        });
+        initAssets();
+        if (state.currentMissionId) {
+          const bgEl = document.getElementById('missionBgImg');
+          loadAssetWithFallback(
+            bgEl,
+            ASSETS.bgs[state.currentMissionId],
+            () => { bgEl.style.display = 'none'; },
+            () => { bgEl.style.display = 'block'; }
+          );
+        }
+        playSound('chime');
+        elfSay(`Awesome! Loaded ${count} custom images from your folder!`);
+      });
+    }
+
+    function initAssets() {
+      // Title screen cover
+      const coverEl = document.getElementById('titleCoverImg');
+      loadAssetWithFallback(
+        coverEl,
+        ASSETS.cover,
+        () => { coverEl.style.display = 'none'; },
+        () => { coverEl.style.display = 'block'; }
+      );
+
+      // World map image
+      const mapEl = document.getElementById('worldMapImg');
+      loadAssetWithFallback(
+        mapEl,
+        ASSETS.worldMap,
+        () => { mapEl.src = FALLBACK_WORLD_MAP_SVG; },
+        () => {}
+      );
+
+      // Elf Guide avatar
+      const elfBox = document.getElementById('elfAvatar');
+      const elfImg = new Image();
+      elfImg.style.cssText = 'width:100%;height:100%;object-fit:cover;';
+      loadAssetWithFallback(
+        elfImg,
+        ASSETS.elf,
+        () => { elfBox.innerHTML = ELF_SVG; },
+        () => { elfBox.innerHTML = ''; elfBox.appendChild(elfImg); }
+      );
+
+      // Animated Sleigh marker on map
+      const sleighBox = document.getElementById('sleighMarker');
+      const sleighImg = new Image();
+      sleighImg.style.cssText = 'width:100%;height:100%;object-fit:contain;';
+      loadAssetWithFallback(
+        sleighImg,
+        ASSETS.sleigh,
+        () => { sleighBox.innerHTML = SLEIGH_SVG; },
+        () => { sleighBox.innerHTML = ''; sleighBox.appendChild(sleighImg); }
+      );
+
+      // Cache snowblock.png URL for Mission 2 tiles & answer slots
+      resolveImageUrl(ASSETS.snowblock, (url) => {
+        resolvedSnowblockUrl = url;
+      });
+    }
+
+    /* =========================================================================
+       4. WEB AUDIO SYNTHESIZER & SPEECH ENGINE (iPAD & CHROMEBOOK READY)
+       ========================================================================= */
+    let sharedAudioCtx = null;
+
+    function getAudioCtx() {
+      try {
+        if (!sharedAudioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) sharedAudioCtx = new AC();
+        }
+        if (sharedAudioCtx && sharedAudioCtx.state === 'suspended') {
+          sharedAudioCtx.resume();
+        }
+        return sharedAudioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // Unlock Web Audio API on first tap/click for iPad Safari & Chromebook
+    function unlockAudioForMobile() {
+      const unlock = () => {
+        const ctx = getAudioCtx();
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        window.removeEventListener('pointerdown', unlock);
+        window.removeEventListener('touchstart', unlock);
+      };
+      window.addEventListener('pointerdown', unlock, { passive: true });
+      window.addEventListener('touchstart', unlock, { passive: true });
+    }
+
+    function playSound(type) {
+      if (!state.soundOn) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (type === 'chime') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(587.33, now);
+          osc.frequency.setValueAtTime(880, now + 0.08);
+          osc.frequency.setValueAtTime(1174.66, now + 0.16);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+          osc.start(now);
+          osc.stop(now + 0.43);
+        } else if (type === 'collect') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(660, now);
+          osc.frequency.exponentialRampToValueAtTime(1046, now + 0.12);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.start(now);
+          osc.stop(now + 0.17);
+        } else if (type === 'jump') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(580, now + 0.14);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.start(now);
+          osc.stop(now + 0.17);
+        } else if (type === 'buzzer') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.linearRampToValueAtTime(125, now + 0.25);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else if (type === 'boom') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(140, now);
+          osc.frequency.exponentialRampToValueAtTime(36, now + 0.35);
+          gain.gain.setValueAtTime(0.26, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+          osc.start(now);
+          osc.stop(now + 0.4);
+        } else if (type === 'stamp') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(150, now);
+          osc.frequency.exponentialRampToValueAtTime(42, now + 0.18);
+          gain.gain.setValueAtTime(0.35, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.24);
+        } else if (type === 'fanfare') {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, i) => {
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.type = 'triangle';
+            o.connect(g);
+            g.connect(ctx.destination);
+            o.frequency.setValueAtTime(freq, now + i * 0.12);
+            g.gain.setValueAtTime(0.18, now + i * 0.12);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.35);
+            o.start(now + i * 0.12);
+            o.stop(now + i * 0.12 + 0.36);
+          });
+        }
+      } catch (e) {}
+    }
+
+    function speakWord(text) {
+      try {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-US';
+        u.rate = 0.85;
+        u.pitch = 1.05;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      state.soundOn = !state.soundOn;
+      document.getElementById('hudSoundBtn').textContent = state.soundOn ? '🔊' : '🔇';
+    }
+
+    /* =========================================================================
+       5. CONFETTI-SNOW OVERLAY & FINALE FIREWORKS
+       ========================================================================= */
+    function initSnowCanvas() {
+      const canvas = document.getElementById('snowCanvas');
+      const ctx = canvas.getContext('2d');
+      const colors = ['#ffffff', '#ffe28a', '#b8ebff', '#ffd6e0', '#d4ffea'];
+      let flakes = [];
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        flakes = Array.from({ length: 72 }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: 2 + Math.random() * 3.5,
+          vy: 0.65 + Math.random() * 1.4,
+          vx: (Math.random() - 0.5) * 0.6,
+          phase: Math.random() * Math.PI * 2,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        }));
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const f of flakes) {
+          f.phase += 0.02;
+          f.y += f.vy;
+          f.x += f.vx + Math.sin(f.phase) * 0.45;
+          if (f.y > canvas.height + 6) {
+            f.y = -6;
+            f.x = Math.random() * canvas.width;
+          }
+          if (f.x < -6) f.x = canvas.width + 6;
+          if (f.x > canvas.width + 6) f.x = -6;
+          ctx.fillStyle = f.color;
+          ctx.globalAlpha = 0.82;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    let fwRaf = null;
+    function startFireworks() {
+      const canvas = document.getElementById('fireworksCanvas');
+      canvas.style.display = 'block';
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const ctx = canvas.getContext('2d');
+      const particles = [];
+      const colors = ['#ffe28a', '#ff595e', '#8ac926', '#1982c4', '#ffffff'];
+
+      function burst() {
+        const cx = canvas.width * (0.15 + Math.random() * 0.7);
+        const cy = canvas.height * (0.15 + Math.random() * 0.45);
+        for (let i = 0; i < 34; i++) {
+          const ang = (Math.PI * 2 * i) / 34;
+          const spd = 2 + Math.random() * 5;
+          particles.push({
+            x: cx, y: cy,
+            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+            life: 1,
+            color: colors[Math.floor(Math.random() * colors.length)]
+          });
+        }
+      }
+      burst();
+      const burstInt = setInterval(burst, 750);
+
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.08;
+          p.life -= 0.018;
+          if (p.life <= 0) { particles.splice(i, 1); continue; }
+          ctx.globalAlpha = p.life;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        fwRaf = requestAnimationFrame(tick);
+      }
+      tick();
+      canvas._stopFw = () => {
+        clearInterval(burstInt);
+        if (fwRaf) cancelAnimationFrame(fwRaf);
+        canvas.style.display = 'none';
+      };
+    }
+
+    function stopFireworks() {
+      const canvas = document.getElementById('fireworksCanvas');
+      if (canvas && canvas._stopFw) canvas._stopFw();
+    }
+
+    /* =========================================================================
+       6. ELF GUIDE, MODALS, PASSPORT & GRADE LEADERBOARD
+       ========================================================================= */
+    function elfSay(text) {
+      const bubble = document.getElementById('elfBubble');
+      bubble.textContent = text;
+      bubble.classList.remove('hidden');
+    }
+
+    function toggleElfBubble() {
+      document.getElementById('elfBubble').classList.toggle('hidden');
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function updateTopHud() {
+      document.getElementById('hudName').textContent = state.playerName || 'Explorer';
+      document.getElementById('hudGrade').textContent = state.grade || '1-2';
+      document.getElementById('hudScore').textContent = state.score;
+    }
+
+    function openPassportModal(newlyStampedId = null) {
+      const grid = document.getElementById('passportGrid');
+      grid.innerHTML = '';
+      STOPS.forEach((stop) => {
+        const slot = document.createElement('div');
+        slot.className = 'passport-slot';
+        const rec = state.completed[stop.id];
+        if (rec) {
+          const wrap = document.createElement('div');
+          wrap.style.cssText = 'width:136px;height:136px;display:flex;align-items:center;justify-content:center;margin-bottom:6px;';
+          if (newlyStampedId === stop.id) wrap.classList.add('stamp-anim');
+
+          const img = new Image();
+          img.style.cssText = 'width:136px;height:136px;object-fit:contain;transform:rotate(-8deg);';
+          loadAssetWithFallback(
+            img,
+            ASSETS.stamps[stop.id],
+            () => { img.src = createStampFallbackSvg(stop); },
+            () => {}
+          );
+          wrap.appendChild(img);
+          slot.appendChild(wrap);
+
+          const label = document.createElement('div');
+          label.innerHTML = `
+            <div style="font-weight:700;font-size:1.1rem;">${stop.name}</div>
+            <div style="font-size:1.25rem;color:#e09a00;">${'⭐'.repeat(rec.stars)}</div>
+          `;
+          slot.appendChild(label);
+        } else {
+          slot.innerHTML = `
+            <div style="font-size:2.6rem;opacity:0.45;margin-bottom:6px;">${stop.icon}</div>
+            <div style="font-weight:700;font-size:1.05rem;color:#6e5b48;">${stop.name}</div>
+            <div style="font-size:0.9rem;color:#9c8873;">Locked</div>
+          `;
+        }
+        grid.appendChild(slot);
+      });
+      if (newlyStampedId) playSound('stamp');
+      openModal('passportModal');
+    }
+
+    /* =========================================================================
+       FIREBASE REALTIME DATABASE LEADERBOARD & TEACHER-ONLY RESET
+       ========================================================================= */
+    const FIREBASE_DB_URL = 'https://mission-2-ef712-default-rtdb.firebaseio.com';
+    const TEACHER_PIN = '1225'; // Teacher-only PIN (Christmas Day: 1225)
+    let activeLeaderboardGrade = '1-2';
+    const memoryLeaderboard = { '1-2': [], '3-4': [], '5-6': [] };
+
+    function setLbSyncStatus(text, isOnline) {
+      const el = document.getElementById('lbSyncStatus');
+      if (!el) return;
+      el.textContent = text;
+      el.style.borderColor = isOnline ? '#7dffb3' : '#ffe28a';
+      el.style.color = isOnline ? '#b8ffd6' : '#ffe28a';
+    }
+
+    function normalizeLbEntries(rawObj) {
+      if (!rawObj || typeof rawObj !== 'object') return [];
+      const arr = Array.isArray(rawObj) ? rawObj.filter(Boolean) : Object.values(rawObj).filter(Boolean);
+      arr.sort((a, b) => (Number(b.score || 0) - Number(a.score || 0)) || (Number(a.time || 9999) - Number(b.time || 9999)));
+      return arr.slice(0, 50);
+    }
+
+    async function fetchGradeLeaderboard(gradeKey) {
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/leaderboard/${encodeURIComponent(gradeKey)}.json`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const entries = normalizeLbEntries(data);
+        memoryLeaderboard[gradeKey] = entries;
+        setLbSyncStatus('🟢 Live Firebase Sync', true);
+        return entries;
+      } catch (err) {
+        setLbSyncStatus('🟡 Offline Mode', false);
+        return normalizeLbEntries(memoryLeaderboard[gradeKey]);
+      }
+    }
+
+    async function saveScoreToLeaderboard() {
+      if (state.savedToLeaderboard) return;
+      state.savedToLeaderboard = true;
+      const elapsedSec = state.startTimeMs ? Math.max(1, Math.round((Date.now() - state.startTimeMs) / 1000)) : 60;
+      state.totalSeconds = elapsedSec;
+      const totalStars = Object.values(state.completed).reduce((sum, r) => sum + (r.stars || 0), 0);
+      const gradeKey = state.grade || '1-2';
+
+      const entry = {
+        name: state.playerName,
+        score: state.score,
+        stars: totalStars,
+        time: elapsedSec,
+        createdAt: Date.now()
+      };
+
+      memoryLeaderboard[gradeKey] = normalizeLbEntries([...memoryLeaderboard[gradeKey], entry]);
+
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/leaderboard/${encodeURIComponent(gradeKey)}.json`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(entry)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setLbSyncStatus('🟢 Live Firebase Sync', true);
+      } catch (err) {
+        setLbSyncStatus('🟡 Saved Locally (Offline)', false);
+      }
+    }
+
+    function formatTimeSec(sec) {
+      const m = Math.floor((sec || 0) / 60);
+      const s = (sec || 0) % 60;
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function openLeaderboardModal() {
+      openModal('leaderboardModal');
+      renderLeaderboard(state.grade || activeLeaderboardGrade || '1-2');
+    }
+
+    function refreshCurrentLeaderboard() {
+      playSound('collect');
+      renderLeaderboard(activeLeaderboardGrade);
+    }
+
+    async function renderLeaderboard(gradeKey) {
+      activeLeaderboardGrade = gradeKey;
+      document.querySelectorAll('.lb-tab').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.grade === gradeKey);
+      });
+      const tbody = document.getElementById('lbTableBody');
+      tbody.innerHTML = `<tr><td colspan="5" style="padding:28px;color:#cbe7ff;">⏳ Loading Grades ${gradeKey} leaderboard...</td></tr>`;
+
+      const entries = await fetchGradeLeaderboard(gradeKey);
+      if (activeLeaderboardGrade !== gradeKey) return;
+
+      if (!entries.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="padding:28px;color:#a9c8e8;">No explorers recorded for Grades ${gradeKey} yet!</td></tr>`;
+        return;
+      }
+      const medals = ['🥇', '🥈', '🥉'];
+      tbody.innerHTML = entries.map((e, i) => `
+        <tr class="${i === 0 ? 'lb-row-top1' : i === 1 ? 'lb-row-top2' : i === 2 ? 'lb-row-top3' : ''}">
+          <td style="font-size:1.3em;">${medals[i] || `#${i + 1}`}</td>
+          <td style="font-weight:700;">${escapeHtml(e.name)}</td>
+          <td style="color:var(--gold-light);font-weight:700;">${e.score}</td>
+          <td>⭐ ${e.stars}</td>
+          <td>${formatTimeSec(e.time)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function openTeacherResetModal() {
+      document.getElementById('teacherPinInput').value = '';
+      document.getElementById('teacherPinError').textContent = '';
+      openModal('teacherResetModal');
+      setTimeout(() => document.getElementById('teacherPinInput').focus(), 80);
+    }
+
+    async function verifyAndResetLeaderboard(scope) {
+      const pinVal = document.getElementById('teacherPinInput').value.trim();
+      const errEl = document.getElementById('teacherPinError');
+      if (pinVal !== TEACHER_PIN) {
+        errEl.textContent = 'Incorrect Teacher PIN! Access denied.';
+        playSound('buzzer');
+        return;
+      }
+
+      errEl.textContent = 'Clearing leaderboard...';
+      try {
+        const endpoint = scope === 'all'
+          ? `${FIREBASE_DB_URL}/leaderboard.json`
+          : `${FIREBASE_DB_URL}/leaderboard/${encodeURIComponent(activeLeaderboardGrade)}.json`;
+        const res = await fetch(endpoint, { method: 'DELETE' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        if (scope === 'all') {
+          memoryLeaderboard['1-2'] = [];
+          memoryLeaderboard['3-4'] = [];
+          memoryLeaderboard['5-6'] = [];
+        } else {
+          memoryLeaderboard[activeLeaderboardGrade] = [];
+        }
+        playSound('chime');
+        closeModal('teacherResetModal');
+        renderLeaderboard(activeLeaderboardGrade);
+        elfSay(scope === 'all'
+          ? 'Teacher reset complete! All grade leaderboards cleared!'
+          : `Teacher reset complete! Grades ${activeLeaderboardGrade} leaderboard cleared!`);
+      } catch (err) {
+        errEl.textContent = 'Could not reach Firebase to clear. Check internet or database rules.';
+        playSound('buzzer');
+      }
+    }
+
+    /* =========================================================================
+       7. TITLE SCREEN, MAP NAVIGATION & SLEIGH ANIMATION
+       ========================================================================= */
+    (function setupRegistration() {
+      const gradeButtons = document.querySelectorAll('.grade-btn');
+      gradeButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          gradeButtons.forEach((b) => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          state.grade = btn.dataset.grade;
+          document.getElementById('regErrorMsg').textContent = '';
+          playSound('collect');
+        });
+      });
+
+      document.getElementById('startMissionBtn').addEventListener('click', () => {
+        const nameVal = document.getElementById('playerNameInput').value.trim();
+        const err = document.getElementById('regErrorMsg');
+        if (!nameVal) {
+          err.textContent = 'Please type your Explorer Name first!';
+          document.getElementById('titleCard').classList.add('shake-el');
+          setTimeout(() => document.getElementById('titleCard').classList.remove('shake-el'), 400);
+          playSound('buzzer');
+          return;
+        }
+        if (!state.grade) {
+          err.textContent = 'Please choose your Grade Level (1–2, 3–4, or 5–6)!';
+          document.getElementById('titleCard').classList.add('shake-el');
+          setTimeout(() => document.getElementById('titleCard').classList.remove('shake-el'), 400);
+          playSound('buzzer');
+          return;
+        }
+
+        state.playerName = nameVal;
+        state.startTimeMs = Date.now();
+        updateTopHud();
+        playSound('fanfare');
+        showScreen('mapScreen');
+        renderMapPins();
+        positionSleigh(1, false);
+        elfSay(`Welcome, ${state.playerName}! Click Stop 1 (Taiwan) to start your Merry Mission!`);
+      });
+    })();
+
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+      const hud = document.getElementById('topHud');
+      const backBtn = document.getElementById('hudBackBtn');
+      const statusBadge = document.getElementById('hudMissionStatus');
+
+      if (screenId === 'titleScreen') {
+        hud.classList.remove('visible');
+      } else {
+        hud.classList.add('visible');
+        backBtn.style.display = screenId === 'missionScreen' ? 'inline-flex' : 'none';
+        statusBadge.style.display = screenId === 'missionScreen' ? 'inline-flex' : 'none';
+      }
+    }
+
+    function renderMapPins() {
+      const container = document.getElementById('mapHotspots');
+      container.innerHTML = '';
+
+      STOPS.forEach((stop) => {
+        const isCompleted = !!state.completed[stop.id];
+        const isUnlocked = stop.id <= state.unlockedStop;
+        const isCurrent = stop.id === state.unlockedStop && !isCompleted;
+
+        const pin = document.createElement('div');
+        pin.className = `map-hotspot ${isCompleted ? 'completed' : isCurrent ? 'current' : isUnlocked ? '' : 'locked'}`;
+        pin.style.left = `${stop.x}%`;
+        pin.style.top = `${stop.y}%`;
+        pin.title = `${stop.id}. ${stop.name} — ${stop.title}`;
+
+        pin.innerHTML = `
+          <div class="hotspot-ring">
+            ${isCompleted ? '✅' : isUnlocked ? stop.icon : '🔒'}
+          </div>
+        `;
+
+        pin.addEventListener('click', () => {
+          if (!isUnlocked) {
+            pin.classList.add('shake-el');
+            setTimeout(() => pin.classList.remove('shake-el'), 400);
+            playSound('buzzer');
+            const reqStop = STOPS[state.unlockedStop - 1];
+            elfSay(`Oops! Stop ${stop.id} (${stop.name}) is locked. Finish Stop ${reqStop.id} (${reqStop.name}) first!`);
+            return;
+          }
+          startMission(stop.id);
+        });
+
+        container.appendChild(pin);
+      });
+    }
+
+    function positionSleigh(stopId, animateSparkles = false) {
+      const stop = STOPS.find((s) => s.id === stopId) || STOPS[0];
+      const sleigh = document.getElementById('sleighMarker');
+      const stage = document.getElementById('mapStage');
+
+      if (animateSparkles && state.sleighStopId !== stopId) {
+        const prev = STOPS.find((s) => s.id === state.sleighStopId) || STOPS[0];
+        let step = 0;
+        const sparkInt = setInterval(() => {
+          step++;
+          const t = step / 14;
+          if (t >= 1) { clearInterval(sparkInt); return; }
+          const dot = document.createElement('div');
+          dot.className = 'sparkle-dot';
+          dot.style.left = `${prev.x + (stop.x - prev.x) * t}%`;
+          dot.style.top = `${prev.y + (stop.y - prev.y) * t}%`;
+          stage.appendChild(dot);
+          setTimeout(() => dot.remove(), 820);
+        }, 80);
+      }
+
+      state.sleighStopId = stopId;
+      sleigh.style.left = `${stop.x}%`;
+      sleigh.style.top = `${stop.y}%`;
+    }
+
+    /* =========================================================================
+       8. MISSION DISPATCHER, COMPLETION & FINALE CERTIFICATE
+       ========================================================================= */
+    function cleanupCurrentMission() {
+      if (typeof state.activeCleanup === 'function') {
+        try { state.activeCleanup(); } catch (e) {}
+        state.activeCleanup = null;
+      }
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+    }
+
+    function exitMissionToMap() {
+      cleanupCurrentMission();
+      state.currentMissionId = null;
+      showScreen('mapScreen');
+      renderMapPins();
+      elfSay(`Back on the map! Next stop: ${STOPS[Math.min(state.unlockedStop - 1, 6)].name}!`);
+    }
+
+    function startMission(stopId) {
+      cleanupCurrentMission();
+      state.currentMissionId = stopId;
+      showScreen('missionScreen');
+
+      const bgEl = document.getElementById('missionBgImg');
+      loadAssetWithFallback(
+        bgEl,
+        ASSETS.bgs[stopId],
+        () => { bgEl.style.display = 'none'; },
+        () => { bgEl.style.display = 'block'; }
+      );
+
+      const content = document.getElementById('missionContent');
+      content.innerHTML = '';
+
+      if (stopId === 1) runMission1(content);
+      else if (stopId === 2) runMission2(content);
+      else if (stopId === 3) runMission3(content);
+      else if (stopId === 4) runMission4(content);
+      else if (stopId === 5) runMission5(content);
+      else if (stopId === 6) runMission6(content);
+      else if (stopId === 7) runMission7(content);
+    }
+
+    function completeMission(stopId, earnedScore, stars) {
+      cleanupCurrentMission();
+      const prev = state.completed[stopId];
+      if (!prev) {
+        state.score += earnedScore;
+        state.completed[stopId] = { score: earnedScore, stars };
+      } else if (earnedScore > prev.score) {
+        state.score += (earnedScore - prev.score);
+        state.completed[stopId] = { score: earnedScore, stars: Math.max(prev.stars, stars) };
+      }
+
+      const newlyUnlocked = stopId < 7 && state.unlockedStop <= stopId;
+      if (newlyUnlocked) state.unlockedStop = stopId + 1;
+
+      updateTopHud();
+      state.currentMissionId = null;
+      showScreen('mapScreen');
+      renderMapPins();
+
+      if (stopId === 7) {
+        saveScoreToLeaderboard();
+        playSound('fanfare');
+        openPassportModal(7);
+        const closeBtn = document.querySelector('#passportModal .btn-green');
+        const origClick = closeBtn.onclick;
+        closeBtn.onclick = () => {
+          closeBtn.onclick = origClick;
+          closeModal('passportModal');
+          openFinale();
+        };
+      } else {
+        openPassportModal(stopId);
+        setTimeout(() => {
+          positionSleigh(Math.min(stopId + 1, 7), true);
+        }, 350);
+        const nextStop = STOPS[Math.min(stopId, 6)];
+        elfSay(`Bravo, ${state.playerName}! You earned the ${STOPS[stopId - 1].name} stamp! Next stop: ${nextStop.name}!`);
+      }
+    }
+
+    function openFinale() {
+      startFireworks();
+      playSound('fanfare');
+
+      const certBox = document.getElementById('certPrintable');
+      const certBg = document.getElementById('certBgImg');
+      loadAssetWithFallback(
+        certBg,
+        ASSETS.certificateBg,
+        () => {
+          certBg.style.display = 'none';
+          certBox.classList.remove('has-custom-bg');
+        },
+        () => {
+          certBg.style.display = 'block';
+          certBox.classList.add('has-custom-bg');
+        }
+      );
+
+      const photoFrame = document.getElementById('certPhotoFrame');
+      const photoImg = document.getElementById('certPhotoImg');
+      if (state.playerPhoto) {
+        photoImg.src = state.playerPhoto;
+        photoFrame.style.display = 'flex';
+      } else {
+        photoFrame.style.display = 'none';
+      }
+
+      const totalStars = Object.values(state.completed).reduce((s, r) => s + (r.stars || 0), 0);
+      document.getElementById('certName').textContent = state.playerName;
+      document.getElementById('certDetails').textContent =
+        `Grades ${state.grade} • Completed all 7 Stops from ${state.playerFrom || 'Taiwan'} to the North Pole! • Score: ${state.score} • ⭐ ${totalStars}/21`;
+
+      const wishNote = document.getElementById('certWishNote');
+      if (state.santaWish) {
+        wishNote.textContent = `“Dear Santa Claus! All I want for Christmas is/are: ${state.santaWish}”`;
+        wishNote.style.display = 'block';
+      } else {
+        wishNote.style.display = 'none';
+      }
+
+      document.getElementById('certDate').textContent = `Awarded on ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}`;
+      openModal('finaleModal');
+    }
+
+    function closeFinale() {
+      stopFireworks();
+      closeModal('finaleModal');
+    }
+
+    /* =========================================================================
+       MISSION 1: TAIWAN — MIDNIGHT SANTA SEARCH (CLASSIC SMALLER FLASHLIGHT)
+       ========================================================================= */
+    function runMission1(container) {
+      elfSay('Taiwan Stop! Shine your flashlight to find 10 hidden Santas and avoid 5 bombs!');
+      let santasFound = 0, hearts = 3, timeLeft = 60, ended = false, popupTimer = null;
+
+      container.innerHTML = `
+        <div class="m1-arena" id="m1Arena">
+          <div class="m1-darkness" id="m1Dark"></div>
+          <div class="m1-santa-popup" id="m1SantaPopup">
+            <div class="m1-santa-popup-sleigh" id="m1PopupSleigh"></div>
+            <div class="m1-santa-popup-text" id="m1PopupText"></div>
+          </div>
+        </div>
+      `;
+      const arena = document.getElementById('m1Arena');
+      const dark = document.getElementById('m1Dark');
+      const popup = document.getElementById('m1SantaPopup');
+      const popupSleigh = document.getElementById('m1PopupSleigh');
+      const popupText = document.getElementById('m1PopupText');
+
+      // Load Santa riding his sleigh (uses uploaded sleigh.png with SVG fallback)
+      const popSleighImg = new Image();
+      popSleighImg.style.cssText = 'width:100%;height:100%;object-fit:contain;';
+      loadAssetWithFallback(
+        popSleighImg,
+        ASSETS.sleigh,
+        () => { popupSleigh.innerHTML = SLEIGH_SVG; },
+        () => { popupSleigh.innerHTML = ''; popupSleigh.appendChild(popSleighImg); }
+      );
+
+      function showSantaSleighPopup() {
+        popupText.textContent = `Merry Christmas, ${state.playerName}!`;
+        popup.classList.remove('show');
+        void popup.offsetWidth;
+        popup.classList.add('show');
+        if (popupTimer) clearTimeout(popupTimer);
+        popupTimer = setTimeout(() => {
+          popup.classList.remove('show');
+        }, 1700);
+      }
+
+      function updateHud() {
+        document.getElementById('hudMissionStatus').textContent = `🎅 ${santasFound}/10 | ${'❤️'.repeat(hearts)} | ⏱️ ${timeLeft}s`;
+      }
+      updateHud();
+
+      const placed = [];
+      for (let i = 0; i < 15; i++) {
+        const isSanta = i < 10;
+        let x, y, tries = 0;
+        do {
+          x = 8 + Math.random() * 84;
+          y = 14 + Math.random() * 74;
+          tries++;
+        } while (tries < 40 && placed.some(p => Math.hypot(p.x - x, p.y - y) < 11));
+        placed.push({ x, y });
+
+        const el = document.createElement('div');
+        el.className = 'm1-item';
+        el.style.left = `${x}%`;
+        el.style.top = `${y}%`;
+        el.textContent = isSanta ? '🎅' : '💣';
+
+        const handlePick = (e) => {
+          moveBeam(e.clientX, e.clientY);
+          e.stopPropagation();
+          if (ended || el.dataset.picked === '1') return;
+          el.dataset.picked = '1';
+          if (isSanta) {
+            el.classList.add('found');
+            santasFound++;
+            playSound('chime');
+            updateHud();
+            showSantaSleighPopup();
+            if (santasFound === 7) elfSay('Only 3 Santas left! Your flashlight beam just got smaller!');
+            if (santasFound >= 10) {
+              ended = true;
+              const finalScore = 100 + timeLeft * 2 + hearts * 15;
+              const finalStars = hearts === 3 ? 3 : hearts === 2 ? 2 : 1;
+              setTimeout(() => completeMission(1, finalScore, finalStars), 1100);
+            }
+          } else {
+            el.classList.add('found');
+            hearts--;
+            playSound('boom');
+            arena.style.boxShadow = '0 0 40px #ff3333 inset';
+            setTimeout(() => { arena.style.boxShadow = ''; }, 300);
+            updateHud();
+            if (hearts <= 0) {
+              ended = true;
+              elfSay('Boom! Out of hearts—let’s search Taiwan again!');
+              setTimeout(() => runMission1(container), 850);
+            }
+          }
+        };
+
+        // Use pointerdown so clicks and touch taps register immediately without drag cancellation
+        el.addEventListener('pointerdown', handlePick);
+        arena.appendChild(el);
+      }
+
+      function moveBeam(cx, cy) {
+        const r = arena.getBoundingClientRect();
+        const px = cx - r.left;
+        const py = cy - r.top;
+        const radius = santasFound >= 7 ? 48 : 62;
+        dark.style.background = `radial-gradient(circle ${radius}px at ${px}px ${py}px, transparent 0%, rgba(2, 6, 16, 0.22) 65%, rgba(2, 6, 16, 0.98) 100%)`;
+      }
+      arena.addEventListener('pointermove', e => moveBeam(e.clientX, e.clientY));
+      arena.addEventListener('pointerdown', e => moveBeam(e.clientX, e.clientY));
+      arena.addEventListener('touchmove', e => { if (e.touches[0]) moveBeam(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+
+      const timer = setInterval(() => {
+        if (ended) return;
+        timeLeft--;
+        updateHud();
+        if (timeLeft <= 0) {
+          ended = true;
+          playSound('buzzer');
+          elfSay('Time is up! Let’s try Taiwan again!');
+          setTimeout(() => runMission1(container), 850);
+        }
+      }, 1000);
+
+      state.activeCleanup = () => {
+        clearInterval(timer);
+        if (popupTimer) clearTimeout(popupTimer);
+      };
+    }
+
+    /* =========================================================================
+       MISSION 2: JAPAN — SNOWY WORD SCRAMBLE (ICE BLOCKS IN ANSWER BOXES + MELTING SNOWMAN)
+       ========================================================================= */
+    function runMission2(container) {
+      const words = [...(VOCAB_BY_GRADE[state.grade] || VOCAB_BY_GRADE['1-2'])];
+      let wordIdx = 0;
+      let streak = 0;
+      let firstTry = true;
+      let roundTimer = null;
+      let timeLeft = 20;
+
+      elfSay('Japan Stop! Listen carefully and click the ice blocks to spell each Christmas word before the snowman melts!');
+
+      container.innerHTML = `
+        <div class="m2-wrap">
+          <div class="m2-board">
+            <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-bottom:10px;">
+              <button class="btn btn-sm btn-gold" id="m2SpeakBtn">🔊 Listen Again</button>
+              <button class="btn btn-sm btn-green" id="m2ShuffleBtn">🔀 Shuffle</button>
+            </div>
+            <div class="m2-slots" id="m2Slots"></div>
+            <div class="m2-tiles" id="m2Tiles"></div>
+          </div>
+          <div class="snowman-panel">
+            <div style="font-weight:700; color:#9be2ff; font-size:1.1rem; margin-bottom:8px;">Melting Timer</div>
+            <div id="m2SnowmanGraphic" style="height:150px; display:flex; align-items:flex-end; justify-content:center;"></div>
+            <div id="m2TimeText" style="font-size:1.45rem; font-weight:700; color:var(--gold-light); margin-top:8px;">20s</div>
+          </div>
+        </div>
+      `;
+
+      let currentWord = '';
+      let tiles = [];
+      let slots = [];
+
+      function updateHud() {
+        document.getElementById('hudMissionStatus').textContent = `⛄ Word ${wordIdx + 1}/${words.length} | 🔥 Streak: ${streak}`;
+      }
+
+      function renderSnowman(sec) {
+        const ratio = Math.max(0, sec / 20);
+        const scaleY = 0.22 + ratio * 0.78;
+        const puddleW = 40 + (1 - ratio) * 90;
+        document.getElementById('m2TimeText').textContent = `${sec}s`;
+        document.getElementById('m2SnowmanGraphic').innerHTML = `
+          <svg viewBox="0 0 140 150" width="136" height="145">
+            <ellipse cx="70" cy="138" rx="${puddleW / 2}" ry="9" fill="#5ec8ff" opacity="0.75"/>
+            <g transform="translate(70, 134) scale(${1 + (1 - ratio) * 0.25}, ${scaleY}) translate(-70, -134)">
+              <circle cx="70" cy="108" r="28" fill="#ffffff"/>
+              <circle cx="70" cy="68" r="21" fill="#ffffff"/>
+              <circle cx="70" cy="38" r="15" fill="#ffffff"/>
+              <circle cx="65" cy="35" r="2.2" fill="#091b34"/>
+              <circle cx="75" cy="35" r="2.2" fill="#091b34"/>
+              <polygon points="70,38 86,42 70,44" fill="#ff7b00"/>
+              <rect x="52" y="21" width="36" height="5" rx="2" fill="#d62828"/>
+              <rect x="58" y="6" width="24" height="16" rx="3" fill="#1b263b"/>
+              <rect x="52" y="49" width="36" height="7" rx="3" fill="#d62828"/>
+            </g>
+          </svg>
+        `;
+      }
+
+      function applyIceBlockStyle(el) {
+        if (resolvedSnowblockUrl) {
+          el.style.backgroundImage = `url('${resolvedSnowblockUrl}')`;
+        } else {
+          el.style.backgroundImage = '';
+        }
+      }
+
+      function renderRoundBoard() {
+        const slotsEl = document.getElementById('m2Slots');
+        const tilesEl = document.getElementById('m2Tiles');
+        slotsEl.innerHTML = '';
+        tilesEl.innerHTML = '';
+
+        slots.forEach((slotObj, sIdx) => {
+          const div = document.createElement('div');
+          if (slotObj.isSpace) {
+            div.className = 'm2-slot space';
+          } else {
+            div.className = `m2-slot ${slotObj.tileIdx !== null ? 'filled' : ''}`;
+            if (slotObj.tileIdx !== null) {
+              div.textContent = tiles[slotObj.tileIdx].ch;
+              applyIceBlockStyle(div);
+              div.onclick = () => {
+                tiles[slotObj.tileIdx].used = false;
+                slotObj.tileIdx = null;
+                playSound('collect');
+                renderRoundBoard();
+              };
+            }
+          }
+          slotsEl.appendChild(div);
+        });
+
+        tiles.forEach((t, tIdx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `snow-tile ${t.used ? 'used' : ''}`;
+          btn.textContent = t.ch;
+          applyIceBlockStyle(btn);
+          btn.onclick = () => {
+            if (t.used) return;
+            const emptySlot = slots.find((s) => !s.isSpace && s.tileIdx === null);
+            if (!emptySlot) return;
+            t.used = true;
+            emptySlot.tileIdx = tIdx;
+            playSound('collect');
+            renderRoundBoard();
+            checkWord();
+          };
+          tilesEl.appendChild(btn);
+        });
+      }
+
+      function checkWord() {
+        const allFilled = slots.every((s) => s.isSpace || s.tileIdx !== null);
+        if (!allFilled) return;
+
+        const built = slots.map((s) => (s.isSpace ? ' ' : tiles[s.tileIdx].ch)).join('');
+        if (built.toLowerCase() === currentWord.toLowerCase()) {
+          clearInterval(roundTimer);
+          playSound('chime');
+          if (firstTry) streak++;
+          wordIdx++;
+          if (wordIdx >= words.length) {
+            completeMission(2, 130 + streak * 20, streak >= words.length - 1 ? 3 : 2);
+          } else {
+            elfSay(`Great spelling! "${currentWord}"! Next word coming up!`);
+            setTimeout(() => startWordRound(true), 650);
+          }
+        } else {
+          playSound('buzzer');
+          firstTry = false;
+          streak = 0;
+          updateHud();
+          const board = document.querySelector('.m2-board');
+          board.classList.add('shake-el');
+          setTimeout(() => {
+            board.classList.remove('shake-el');
+            slots.forEach((s) => { if (!s.isSpace) s.tileIdx = null; });
+            tiles.forEach((t) => { t.used = false; });
+            renderRoundBoard();
+          }, 420);
+        }
+      }
+
+      function startWordRound(isNewWord) {
+        if (roundTimer) clearInterval(roundTimer);
+        if (isNewWord) firstTry = true;
+        currentWord = words[wordIdx];
+        timeLeft = 20;
+
+        const letters = currentWord.replace(/\s+/g, '').split('');
+        tiles = letters
+          .map((ch) => ({ ch, used: false }))
+          .sort(() => Math.random() - 0.5);
+        slots = currentWord.split('').map((ch) => ({
+          isSpace: ch === ' ',
+          tileIdx: null
+        }));
+
+        updateHud();
+        renderSnowman(timeLeft);
+        renderRoundBoard();
+        speakWord(currentWord);
+
+        roundTimer = setInterval(() => {
+          timeLeft--;
+          renderSnowman(timeLeft);
+          if (timeLeft <= 0) {
+            clearInterval(roundTimer);
+            playSound('buzzer');
+            firstTry = false;
+            streak = 0;
+            elfSay('Splash! The snowman melted! Let’s restart this word!');
+            setTimeout(() => startWordRound(false), 750);
+          }
+        }, 1000);
+      }
+
+      document.getElementById('m2SpeakBtn').onclick = () => speakWord(currentWord);
+      document.getElementById('m2ShuffleBtn').onclick = () => {
+        slots.forEach((s) => { if (!s.isSpace) s.tileIdx = null; });
+        tiles.forEach((t) => { t.used = false; });
+        tiles.sort(() => Math.random() - 0.5);
+        playSound('collect');
+        renderRoundBoard();
+      };
+
+      startWordRound(true);
+      state.activeCleanup = () => { if (roundTimer) clearInterval(roundTimer); };
+    }
+
+    /* =========================================================================
+       MISSION 3: SOUTH KOREA — BLIZZARD MATCH BLITZ (FAST FLYING CARDS)
+       ========================================================================= */
+    function runMission3(container) {
+      const words = [...(VOCAB_BY_GRADE[state.grade] || VOCAB_BY_GRADE['1-2'])];
+      let matched = 0;
+      let combo = 0;
+      let bonusPts = 0;
+      let selectedCard = null;
+      let rafId = null;
+
+      elfSay('South Korea Stop! Click a flying PHOTO and its matching WORD card to clear the blizzard!');
+      container.innerHTML = `<div class="m3-arena" id="m3Arena"></div>`;
+      const arena = document.getElementById('m3Arena');
+
+      function updateHud() {
+        document.getElementById('hudMissionStatus').textContent = `❄️ Matched: ${matched}/${words.length} | ⚡ Combo x${Math.max(1, combo)}`;
+      }
+      updateHud();
+
+      const cards = [];
+      const wW = arena.clientWidth || window.innerWidth;
+      const wH = arena.clientHeight || (window.innerHeight - 58);
+
+      words.forEach((word, idx) => {
+        const key = word.toLowerCase();
+        const vocab = ASSETS.vocab[key] || { img: '', emoji: '🎄' };
+
+        ['photo', 'word'].forEach((kind, kIdx) => {
+          const el = document.createElement('div');
+          el.className = 'fly-card';
+
+          if (kind === 'photo') {
+            const img = new Image();
+            loadAssetWithFallback(
+              img,
+              vocab.img,
+              () => { el.innerHTML = `<div style="font-size:3.1rem;">${vocab.emoji}</div>`; },
+              () => { el.innerHTML = ''; el.appendChild(img); }
+            );
+          } else {
+            el.textContent = word;
+          }
+
+          const cardObj = {
+            el,
+            word: key,
+            kind,
+            matched: false,
+            x: Math.random() * Math.max(200, wW - 180),
+            y: 40 + Math.random() * Math.max(160, wH - 180),
+            vx: (Math.random() < 0.5 ? -1 : 1) * (1.8 + Math.random() * 1.4),
+            vy: (Math.random() < 0.5 ? -1 : 1) * (0.9 + Math.random() * 1.1),
+            phase: idx + kIdx * 1.7
+          };
+
+          el.addEventListener('pointerdown', (e) => {
+            e.stopPropagation();
+            if (cardObj.matched) return;
+            if (selectedCard === cardObj) {
+              el.classList.remove('selected');
+              selectedCard = null;
+              return;
+            }
+            if (!selectedCard) {
+              selectedCard = cardObj;
+              el.classList.add('selected');
+              playSound('collect');
+              return;
+            }
+
+            if (selectedCard.kind === cardObj.kind) {
+              selectedCard.el.classList.remove('selected');
+              selectedCard = cardObj;
+              el.classList.add('selected');
+              playSound('collect');
+              return;
+            }
+
+            if (selectedCard.word === cardObj.word) {
+              const first = selectedCard;
+              selectedCard = null;
+              first.matched = true;
+              cardObj.matched = true;
+              first.el.remove();
+              cardObj.el.remove();
+              matched++;
+              combo++;
+              bonusPts += 15 * Math.min(3, combo);
+              playSound('chime');
+              updateHud();
+
+              if (matched >= words.length) {
+                completeMission(3, 120 + bonusPts, combo >= 3 ? 3 : 2);
+              }
+            } else {
+              const first = selectedCard;
+              selectedCard = null;
+              combo = 0;
+              updateHud();
+              playSound('buzzer');
+              first.el.classList.remove('selected');
+              first.el.classList.add('wrong');
+              cardObj.el.classList.add('wrong');
+              setTimeout(() => {
+                first.el.classList.remove('wrong');
+                cardObj.el.classList.remove('wrong');
+              }, 360);
+            }
+          });
+
+          arena.appendChild(el);
+          cards.push(cardObj);
+        });
+      });
+
+      function tick() {
+        const aw = arena.clientWidth;
+        const ah = arena.clientHeight;
+        const speedMult = 1 + matched * 0.14;
+
+        for (const c of cards) {
+          if (c.matched) continue;
+          c.phase += 0.03;
+          c.x += c.vx * speedMult;
+          c.y += c.vy * speedMult + Math.sin(c.phase) * 0.7;
+
+          const cw = c.el.offsetWidth || 150;
+          const ch = c.el.offsetHeight || 96;
+          if (c.x < 10) { c.x = 10; c.vx = Math.abs(c.vx); }
+          if (c.x > aw - cw - 10) { c.x = aw - cw - 10; c.vx = -Math.abs(c.vx); }
+          if (c.y < 14) { c.y = 14; c.vy = Math.abs(c.vy); }
+          if (c.y > ah - ch - 14) { c.y = ah - ch - 14; c.vy = -Math.abs(c.vy); }
+
+          c.el.style.left = `${c.x}px`;
+          c.el.style.top = `${c.y}px`;
+        }
+        rafId = requestAnimationFrame(tick);
+      }
+
+      rafId = requestAnimationFrame(tick);
+      state.activeCleanup = () => { if (rafId) cancelAnimationFrame(rafId); };
+    }
+
+    /* =========================================================================
+       MISSION 4: ALASKA — SLEIGH CATCH FRENZY (PLAY ALL 3 LEVELS: 50 -> 100 -> 150)
+       ========================================================================= */
+    function runMission4(container) {
+      const LEVELS = [
+        { num: 1, target: 50, speedBase: 3.1, spawnMs: 820 },
+        { num: 2, target: 100, speedBase: 4.1, spawnMs: 680 },
+        { num: 3, target: 150, speedBase: 5.1, spawnMs: 560 }
+      ];
+      let lvlIdx = 0;
+      let score = 0;
+      let stunFrames = 0;
+      let bannerText = 'Level 1: Reach 50 Points!';
+      let bannerTimer = 95;
+      let rafId = null;
+      let lastSpawn = 0;
+      let ended = false;
+
+      elfSay('Alaska Stop! Steer your sleigh to catch Christmas items (+5) & Golden Gifts (+10) across all 3 levels! Avoid Halloween/Thanksgiving (-1) and Bombs (-10)!');
+      container.innerHTML = `<div class="canvas-stage"><canvas id="m4Canvas"></canvas></div>`;
+
+      const canvas = document.getElementById('m4Canvas');
+      const ctx = canvas.getContext('2d');
+      function resizeCanvas() {
+        canvas.width = canvas.parentElement.clientWidth;
+        canvas.height = canvas.parentElement.clientHeight;
+      }
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+
+      // Preload sleigh & sample Christmas vocab photos
+      const sleighImg = new Image();
+      sleighImg.loaded = false;
+      loadAssetWithFallback(sleighImg, ASSETS.sleigh, null, () => { sleighImg.loaded = true; });
+
+      const xmasPool = Object.values(ASSETS.vocab).map((v) => {
+        const img = new Image();
+        img.loaded = false;
+        loadAssetWithFallback(img, v.img, null, () => { img.loaded = true; });
+        return { img, emoji: v.emoji };
+      });
+      const distractions = ['🎃', '👻', '🦃', '🦇'];
+
+      const sleigh = { x: canvas.width / 2, w: 118, h: 74 };
+      const items = [];
+      const popups = [];
+      const keys = {};
+
+      function updateHud() {
+        const lv = LEVELS[lvlIdx];
+        document.getElementById('hudMissionStatus').textContent = `🛷 Level ${lv.num}/3 | Score: ${score}/${lv.target}`;
+      }
+      updateHud();
+
+      const onKD = (e) => { keys[e.code] = true; };
+      const onKU = (e) => { keys[e.code] = false; };
+      window.addEventListener('keydown', onKD);
+      window.addEventListener('keyup', onKU);
+
+      function setSleighX(clientX) {
+        const r = canvas.getBoundingClientRect();
+        sleigh.x = Math.max(sleigh.w / 2, Math.min(canvas.width - sleigh.w / 2, clientX - r.left));
+      }
+      canvas.addEventListener('pointermove', (e) => { if (stunFrames <= 0) setSleighX(e.clientX); });
+      canvas.addEventListener('pointerdown', (e) => { if (stunFrames <= 0) setSleighX(e.clientX); });
+      canvas.addEventListener('touchmove', (e) => { if (e.touches[0] && stunFrames <= 0) setSleighX(e.touches[0].clientX); }, { passive: true });
+
+      function spawnItem() {
+        const lv = LEVELS[lvlIdx];
+        const roll = Math.random();
+        let type = 'xmas';
+        let emoji = '🎄';
+        let imgRef = null;
+
+        if (roll < 0.08) {
+          type = 'gold';
+          emoji = '🌟';
+        } else if (roll < 0.21) {
+          type = 'bomb';
+          emoji = '💣';
+        } else if (roll < 0.42) {
+          type = 'distract';
+          emoji = distractions[Math.floor(Math.random() * distractions.length)];
+        } else {
+          const pick = xmasPool[Math.floor(Math.random() * xmasPool.length)];
+          emoji = pick.emoji;
+          imgRef = pick.img;
+        }
+
+        const speedRamp = Math.floor(score / 25) * 0.28;
+        items.push({
+          type,
+          emoji,
+          imgRef,
+          x: 42 + Math.random() * Math.max(100, canvas.width - 84),
+          y: -36,
+          size: type === 'xmas' ? 56 : 48,
+          vy: lv.speedBase + speedRamp + Math.random() * 1.4 + (type === 'gold' ? 2.2 : 0)
+        });
+      }
+
+      function tick(ts) {
+        if (ended) return;
+        const lv = LEVELS[lvlIdx];
+
+        if (stunFrames > 0) {
+          stunFrames--;
+        } else {
+          if (keys['ArrowLeft'] || keys['KeyA']) sleigh.x -= 9.5;
+          if (keys['ArrowRight'] || keys['KeyD']) sleigh.x += 9.5;
+          sleigh.x = Math.max(sleigh.w / 2, Math.min(canvas.width - sleigh.w / 2, sleigh.x));
+        }
+
+        if (bannerTimer > 0) {
+          bannerTimer--;
+        } else if (ts - lastSpawn > lv.spawnMs) {
+          lastSpawn = ts;
+          spawnItem();
+        }
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Screen shake on bomb hit
+        ctx.save();
+        if (stunFrames > 35) {
+          ctx.translate((Math.random() - 0.5) * 14, (Math.random() - 0.5) * 14);
+        }
+
+        const sleighY = canvas.height - sleigh.h - 24;
+
+        for (let i = items.length - 1; i >= 0; i--) {
+          const it = items[i];
+          it.y += it.vy;
+
+          // Draw falling item
+          if (it.type === 'xmas' && it.imgRef && it.imgRef.loaded) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(it.x, it.y, it.size / 2, 0, Math.PI * 2);
+            ctx.closePath();
+            ctx.clip();
+            ctx.drawImage(it.imgRef, it.x - it.size / 2, it.y - it.size / 2, it.size, it.size);
+            ctx.restore();
+            ctx.strokeStyle = '#ffe28a';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(it.x, it.y, it.size / 2, 0, Math.PI * 2);
+            ctx.stroke();
+          } else {
+            ctx.font = `${it.size}px Fredoka`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(it.emoji, it.x, it.y);
+          }
+
+          // Catch detection
+          if (
+            it.y + it.size / 2 >= sleighY &&
+            it.y - it.size / 2 <= sleighY + sleigh.h &&
+            Math.abs(it.x - sleigh.x) <= sleigh.w * 0.58
+          ) {
+            items.splice(i, 1);
+            if (it.type === 'xmas') {
+              score += 5;
+              playSound('collect');
+              popups.push({ x: it.x, y: sleighY, text: '+5', color: '#7dffb3', life: 40 });
+            } else if (it.type === 'gold') {
+              score += 10;
+              playSound('chime');
+              popups.push({ x: it.x, y: sleighY, text: '+10 ⭐', color: '#ffe28a', life: 48 });
+            } else if (it.type === 'distract') {
+              score = Math.max(0, score - 1);
+              playSound('buzzer');
+              popups.push({ x: it.x, y: sleighY, text: '-1', color: '#ff8a8a', life: 40 });
+            } else if (it.type === 'bomb') {
+              score = Math.max(0, score - 10);
+              stunFrames = 55;
+              playSound('boom');
+              popups.push({ x: it.x, y: sleighY, text: '-10 💥', color: '#ff4d4d', life: 50 });
+            }
+            updateHud();
+
+            // Check level completion
+            if (score >= lv.target) {
+              if (lvlIdx < LEVELS.length - 1) {
+                lvlIdx++;
+                score = 0;
+                items.length = 0;
+                bannerText = `🎉 Level ${LEVELS[lvlIdx].num}: Reach ${LEVELS[lvlIdx].target} Points!`;
+                bannerTimer = 110;
+                playSound('fanfare');
+                elfSay(`Level ${LEVELS[lvlIdx - 1].num} cleared! Get ready for Level ${LEVELS[lvlIdx].num} (${LEVELS[lvlIdx].target} points)!`);
+                updateHud();
+              } else {
+                ended = true;
+                completeMission(4, 240, 3);
+                return;
+              }
+            }
+            continue;
+          }
+
+          if (it.y > canvas.height + 60) items.splice(i, 1);
+        }
+
+        // Draw Sleigh
+        ctx.save();
+        if (stunFrames > 0 && Math.floor(stunFrames / 5) % 2 === 0) ctx.globalAlpha = 0.45;
+        if (sleighImg.loaded) {
+          ctx.drawImage(sleighImg, sleigh.x - sleigh.w / 2, sleighY, sleigh.w, sleigh.h);
+        } else {
+          ctx.font = '64px Fredoka';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('🛷', sleigh.x, sleighY + sleigh.h / 2);
+        }
+        ctx.restore();
+
+        // Floating Score Popups
+        for (let i = popups.length - 1; i >= 0; i--) {
+          const p = popups[i];
+          p.y -= 1.6;
+          p.life--;
+          if (p.life <= 0) { popups.splice(i, 1); continue; }
+          ctx.globalAlpha = Math.min(1, p.life / 25);
+          ctx.font = 'bold 28px Fredoka';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = p.color;
+          ctx.fillText(p.text, p.x, p.y);
+          ctx.globalAlpha = 1;
+        }
+
+        // Level Banner Overlay
+        if (bannerTimer > 0) {
+          ctx.fillStyle = 'rgba(9, 24, 46, 0.85)';
+          ctx.fillRect(canvas.width / 2 - 260, canvas.height / 2 - 48, 520, 96);
+          ctx.strokeStyle = '#ffe28a';
+          ctx.lineWidth = 4;
+          ctx.strokeRect(canvas.width / 2 - 260, canvas.height / 2 - 48, 520, 96);
+          ctx.fillStyle = '#ffe28a';
+          ctx.font = 'bold 34px "Mountains of Christmas", cursive';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(bannerText, canvas.width / 2, canvas.height / 2);
+        }
+
+        ctx.restore();
+        rafId = requestAnimationFrame(tick);
+      }
+
+      rafId = requestAnimationFrame(tick);
+      state.activeCleanup = () => {
+        if (rafId) cancelAnimationFrame(rafId);
+        window.removeEventListener('keydown', onKD);
+        window.removeEventListener('keyup', onKU);
+        window.removeEventListener('resize', resizeCanvas);
+      };
+    }
+
+    /* =========================================================================
+       MISSION 5: ARCTIC OCEAN — SUPER SANTA ICE RUN (4 GREEN + 2 ICE BLOCKS, 5 QUESTIONS)
+       ========================================================================= */
+    const MISSION5_QUESTIONS = {
+      '1-2': [
+        'Merry Christmas!',
+        'Happy New Year!',
+        "Ho! Ho! Ho! It's Santa Claus!",
+        "Look! It's a snowman!",
+        'Here is a big present!'
+      ],
+      '3-4': [
+        { word: 'gingerbread man', zh: '薑餅人' },
+        { word: 'reindeer', zh: '馴鹿' },
+        { word: 'candy cane', zh: '拐杖糖' },
+        { word: 'sleigh', zh: '雪橇' },
+        { word: 'stocking', zh: '聖誕襪' }
+      ],
+      '5-6': [
+        { img: ASSETS.q56[0], item: 'ornaments', zh: '聖誕裝飾', plural: true, loc: 'on top of the tree', locZh: '在樹頂上', emoji: '🪩🎄' },
+        { img: ASSETS.q56[1], item: 'wreath', zh: '聖誕花環', plural: false, loc: 'on the door', locZh: '在門上', emoji: '🌿🚪' },
+        { img: ASSETS.q56[2], item: 'nutcrackers', zh: '胡桃鉗娃娃', plural: true, loc: 'under the tree', locZh: '在樹下', emoji: '💂🎄' },
+        { img: ASSETS.q56[3], item: 'fireplace', zh: '壁爐', plural: false, loc: 'by the window', locZh: '在窗戶旁', emoji: '🔥🪟' },
+        { img: ASSETS.q56[4], item: 'bows', zh: '蝴蝶結', plural: true, loc: 'in the fireplace', locZh: '在壁爐裡', emoji: '🎀🔥' }
+      ]
+    };
+
+    const M5_G34_DISTRACTORS = [
+      { word: 'gingerbread man', zh: '薑餅人' },
+      { word: 'reindeer', zh: '馴鹿' },
+      { word: 'candy cane', zh: '拐杖糖' },
+      { word: 'sleigh', zh: '雪橇' },
+      { word: 'stocking', zh: '聖誕襪' },
+      { word: 'elf', zh: '小精靈' }
+    ];
+
+    const M5_G56_NOUNS = [
+      { en: 'ornaments', zh: '聖誕裝飾' },
+      { en: 'wreath', zh: '聖誕花環' },
+      { en: 'nutcrackers', zh: '胡桃鉗娃娃' },
+      { en: 'fireplace', zh: '壁爐' },
+      { en: 'bows', zh: '蝴蝶結' },
+      { en: 'chimneys', zh: '煙囪' },
+      { en: 'ribbons', zh: '緞帶' }
+    ];
+
+    const M5_G56_LOCATIONS = [
+      { en: 'by the window', zh: '在窗戶旁' },
+      { en: 'under the tree', zh: '在樹下' },
+      { en: 'on the door', zh: '在門上' },
+      { en: 'in the fireplace', zh: '在壁爐裡' },
+      { en: 'on top of the tree', zh: '在樹頂上' }
+    ];
+
+    function runMission5(container) {
+      const grade = state.grade || '1-2';
+      const totalBlocks = 5;
+
+      // Preload 4 green jumping block images (green_block4 falls back to green_block1) & 2 ice question block images
+      const greenImgs = ASSETS.greenBlocks.map((src, i) => {
+        const img = new Image();
+        img.loaded = false;
+        loadAssetWithFallback(
+          img,
+          src,
+          () => {
+            if (i === 3) {
+              loadAssetWithFallback(img, ASSETS.greenBlocks[0], null, () => { img.loaded = true; });
+            }
+          },
+          () => { img.loaded = true; }
+        );
+        return img;
+      });
+      const iceImgs = ASSETS.iceBlocks.map(src => {
+        const img = new Image();
+        img.loaded = false;
+        loadAssetWithFallback(img, src, null, () => { img.loaded = true; });
+        return img;
+      });
+
+      elfSay('Arctic Ocean! Climb upward like Super Mario! Jump across the green blocks and hit all 5 scattered Ice Question Blocks!');
+      container.innerHTML = `
+        <div class="canvas-stage">
+          <canvas id="m5Canvas"></canvas>
+          <div class="touch-dpad">
+            <div style="display:flex; gap:12px;">
+              <button class="dpad-btn" id="m5L">◀ Left</button>
+              <button class="dpad-btn" id="m5R">Right ▶</button>
+            </div>
+            <button class="dpad-btn" id="m5J" style="background:rgba(247,183,49,0.45);">⬆ JUMP</button>
+          </div>
+        </div>
+      `;
+
+      const canvas = document.getElementById('m5Canvas');
+      const ctx = canvas.getContext('2d');
+      function resizeCanvas() {
+        canvas.width = canvas.parentElement.clientWidth;
+        canvas.height = canvas.parentElement.clientHeight;
+      }
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+
+      // Balanced vertical Mario climb layout (adapts cleanly to iPad portrait/landscape & Chromebooks)
+      const worldH = 1660;
+      const getTowerW = () => Math.min(920, Math.max(330, canvas.width - 28));
+      const getTowerLeft = () => (canvas.width - getTowerW()) / 2;
+
+      // Relative width (rw) & position (rx) keep every jump fair and reachable on any screen
+      const greenPlatforms = [
+        // Wide starting floor at bottom
+        { rx: 0.03, y: worldH - 64, rw: 0.94, h: 44, imgIdx: 0 },
+        // Fair, engaging vertical zig-zag platforms (~120px apart) with 3 gentle moving blocks
+        { rx: 0.08, y: worldH - 185, rw: 0.28, h: 38, imgIdx: 1 },
+        { rx: 0.56, y: worldH - 305, rw: 0.30, h: 38, imgIdx: 2 },
+        { rx: 0.22, y: worldH - 425, rw: 0.26, h: 38, imgIdx: 3, movingX: true, baseRx: 0.22, amp: 0.11, phase: 0, dx: 0 },
+        { rx: 0.60, y: worldH - 545, rw: 0.28, h: 38, imgIdx: 0 },
+        { rx: 0.12, y: worldH - 665, rw: 0.30, h: 38, imgIdx: 1 },
+        { rx: 0.48, y: worldH - 785, rw: 0.26, h: 38, imgIdx: 2, movingX: true, baseRx: 0.48, amp: 0.12, phase: 1.5, dx: 0 },
+        { rx: 0.10, y: worldH - 905, rw: 0.30, h: 38, imgIdx: 3 },
+        { rx: 0.58, y: worldH - 1025, rw: 0.28, h: 38, imgIdx: 0 },
+        { rx: 0.28, y: worldH - 1145, rw: 0.26, h: 38, imgIdx: 1, movingX: true, baseRx: 0.28, amp: 0.12, phase: 3.1, dx: 0 },
+        { rx: 0.60, y: worldH - 1265, rw: 0.28, h: 38, imgIdx: 2 },
+        { rx: 0.14, y: worldH - 1385, rw: 0.30, h: 38, imgIdx: 3 },
+        { rx: 0.34, y: worldH - 1500, rw: 0.34, h: 42, imgIdx: 0 }
+      ];
+
+      // 5 Scattered Glowing Ice Question Blocks positioned above safe platforms
+      const iceQuestionBlocks = [
+        { id: 0, rx: 0.68, y: worldH - 405, w: 66, h: 66, imgIdx: 0, solved: false, cpPlatIdx: 2 },
+        { id: 1, rx: 0.22, y: worldH - 765, w: 66, h: 66, imgIdx: 1, solved: false, cpPlatIdx: 5 },
+        { id: 2, rx: 0.68, y: worldH - 1125, w: 66, h: 66, imgIdx: 0, solved: false, cpPlatIdx: 8 },
+        { id: 3, rx: 0.24, y: worldH - 1485, w: 66, h: 66, imgIdx: 1, solved: false, cpPlatIdx: 11 },
+        { id: 4, rx: 0.47, y: worldH - 1605, w: 66, h: 66, imgIdx: 0, solved: false, cpPlatIdx: 12 }
+      ];
+
+      const player = {
+        x: getTowerLeft() + getTowerW() * 0.46,
+        y: worldH - 125,
+        vx: 0,
+        vy: 0,
+        w: 44,
+        h: 52,
+        onGround: false,
+        jumpsLeft: 2,
+        coyoteFrames: 0,
+        jumpBuffer: 0
+      };
+      let checkpoint = { rx: 0.46, y: worldH - 125 };
+      let solved = 0, paused = false, rafId = null;
+      const keys = {};
+
+      function updateHud() {
+        const altPct = Math.min(100, Math.max(0, Math.round(((worldH - 125 - player.y) / (worldH - 260)) * 100)));
+        document.getElementById('hudMissionStatus').textContent = `🧊 Ice Questions: ${solved}/${totalBlocks} | ⬆️ Climb: ${altPct}%`;
+      }
+      updateHud();
+
+      function triggerJump() {
+        if (paused) return;
+        player.jumpBuffer = 8;
+      }
+
+      const onKD = e => {
+        if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'Space'].includes(e.code)) e.preventDefault();
+        if ((e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') && !keys[e.code]) {
+          triggerJump();
+        }
+        keys[e.code] = true;
+      };
+      const onKU = e => { keys[e.code] = false; };
+      window.addEventListener('keydown', onKD);
+      window.addEventListener('keyup', onKU);
+
+      // Multi-touch pointer controls for iPad & Chromebook touchscreens
+      function bindBtn(id, code, isJump = false) {
+        const el = document.getElementById(id);
+        const start = e => {
+          e.preventDefault();
+          el.classList.add('pressed');
+          if (el.setPointerCapture && e.pointerId !== undefined) {
+            try { el.setPointerCapture(e.pointerId); } catch (err) {}
+          }
+          if (isJump) triggerJump();
+          else keys[code] = true;
+        };
+        const end = e => {
+          el.classList.remove('pressed');
+          if (!isJump) keys[code] = false;
+        };
+        el.addEventListener('pointerdown', start);
+        el.addEventListener('pointerup', end);
+        el.addEventListener('pointercancel', end);
+        el.addEventListener('lostpointercapture', end);
+      }
+      bindBtn('m5L', 'ArrowLeft'); bindBtn('m5R', 'ArrowRight'); bindBtn('m5J', 'Space', true);
+
+      function openQuiz(block) {
+        paused = true;
+        keys['ArrowLeft'] = false;
+        keys['ArrowRight'] = false;
+        const card = document.getElementById('m5QuizCard');
+        openModal('m5QuizModal');
+
+        const pass = () => {
+          block.solved = true;
+          solved++;
+          // Save checkpoint on the safe platform beneath this Ice Question Block
+          const cpPlat = greenPlatforms[block.cpPlatIdx];
+          if (cpPlat) {
+            checkpoint = { rx: cpPlat.rx + cpPlat.rw * 0.45, y: cpPlat.y - player.h - 4 };
+          }
+          playSound('chime');
+          closeModal('m5QuizModal');
+          updateHud();
+          paused = false;
+          if (solved >= totalBlocks) {
+            completeMission(5, 220, 3);
+          } else {
+            elfSay(`Checkpoint saved! ${totalBlocks - solved} Ice Block${totalBlocks - solved > 1 ? 's' : ''} left—keep climbing!`);
+          }
+        };
+        el.addEventListener('pointerdown', press);
+        el.addEventListener('pointerup', release);
+        el.addEventListener('pointercancel', release);
+        el.addEventListener('pointerleave', release);
+      }
+      bindBtn('m5L', 'ArrowLeft'); bindBtn('m5R', 'ArrowRight'); bindBtn('m5J', 'Space', true);
+
+      function openQuiz(block) {
+        paused = true;
+        // Release movement keys so Santa doesn't keep sliding after modal closes
+        keys['ArrowLeft'] = false;
+        keys['ArrowRight'] = false;
+        keys['KeyA'] = false;
+        keys['KeyD'] = false;
+        const card = document.getElementById('m5QuizCard');
+        openModal('m5QuizModal');
+
+        const pass = () => {
+          block.solved = true;
+          solved++;
+          // Save checkpoint on the safe platform beneath this Ice Question Block
+          const cpPlat = greenPlatforms[block.cpPlatIdx];
+          if (cpPlat && cpPlat.y - player.h - 4 < checkpoint.y) {
+            checkpoint = { rx: cpPlat.rx + cpPlat.rw * 0.45, y: cpPlat.y - player.h - 4 };
+          }
+          playSound('chime');
+          closeModal('m5QuizModal');
+          updateHud();
+          paused = false;
+          if (solved >= totalBlocks) {
+            completeMission(5, 220, 3);
+          } else {
+            elfSay(`Checkpoint saved! ${totalBlocks - solved} Ice Block${totalBlocks - solved > 1 ? 's' : ''} left—keep climbing!`);
+          }
+        };
+
+        if (grade === '1-2') {
+          const sentence = MISSION5_QUESTIONS['1-2'][block.id];
+          const words = sentence.split(' ');
+          const shuf = [...words].sort(() => Math.random() - 0.5);
+          let chosen = [];
+          function renderG12() {
+            card.innerHTML = `
+              <h3 class="festive-title" style="font-size:2.3rem; color:var(--gold-light); margin:0 0 12px;">
+                Ice Block #${block.id + 1}: Unscramble the Sentence!
+              </h3>
+              <div style="min-height:58px; padding:12px; border:3px dashed var(--gold); border-radius:16px; margin-bottom:16px; font-size:1.4rem; font-weight:700;">
+                ${chosen.join(' ') || '<span style="opacity:0.5;">Tap words in order...</span>'}
+              </div>
+              <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-bottom:14px;">
+                ${shuf.map((w, i) => `<button class="btn btn-sm btn-gold" onclick="pickG12(${i})">${w}</button>`).join('')}
+              </div>
+              <button class="btn btn-sm" onclick="clearG12()">Clear</button>
+            `;
+          }
+          window.pickG12 = i => {
+            chosen.push(shuf[i]);
+            playSound('collect');
+            renderG12();
+            if (chosen.length === words.length) {
+              if (chosen.join(' ') === sentence) pass();
+              else { playSound('buzzer'); chosen = []; renderG12(); }
+            }
+          };
+          window.clearG12 = () => { chosen = []; renderG12(); };
+          renderG12();
+        } else if (grade === '3-4') {
+          const q = MISSION5_QUESTIONS['3-4'][block.id];
+          const v = ASSETS.vocab[q.word];
+          const opts = [q, ...M5_G34_DISTRACTORS.filter(x => x.word !== q.word).sort(() => Math.random() - 0.5).slice(0, 3)]
+            .sort(() => Math.random() - 0.5);
+          card.innerHTML = `
+            <h3 class="festive-title" style="font-size:2.3rem; color:var(--gold-light); margin:0 0 10px;">
+              Ice Block #${block.id + 1}: Complete the Sentence!
+            </h3>
+            <div id="m5G34PhotoWrap"></div>
+            <p style="font-size:1.4rem; font-weight:700; margin:10px 0;">
+              It is a/an ________.<br><span style="color:#cbe7ff;">這是 ${q.zh}。</span>
+            </p>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px;">
+              ${opts.map(o => `<button class="btn btn-sm btn-green" onclick="checkG34('${o.word}')">${o.word} (${o.zh})</button>`).join('')}
+            </div>
+          `;
+          const photoWrap = document.getElementById('m5G34PhotoWrap');
+          const g34Img = document.createElement('img');
+          g34Img.style.cssText = 'width:130px;height:130px;object-fit:cover;border-radius:16px;border:3px solid var(--gold);';
+          loadAssetWithFallback(g34Img, v.img, () => {
+            photoWrap.innerHTML = `<div style="font-size:4.8rem">${v.emoji}</div>`;
+          });
+          photoWrap.appendChild(g34Img);
+          window.checkG34 = ans => {
+            if (ans === q.word) pass();
+            else { playSound('buzzer'); elfSay('Not quite—look closely at the photo and try again!'); }
+          };
+        } else {
+          const q = MISSION5_QUESTIONS['5-6'][block.id];
+          const fb = `<div style="width:220px;height:120px;margin:0 auto;border-radius:14px;background:#1d3b5c;border:2px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;"><div style="font-size:3rem;">${q.emoji}</div><div style="color:#ffe28a;font-size:0.95rem;">${q.zh} — ${q.locZh}</div></div>`;
+          card.innerHTML = `
+            <h3 class="festive-title" style="font-size:2.2rem; color:var(--gold-light); margin:0 0 10px;">
+              Ice Block #${block.id + 1}: Q & A Grammar!
+            </h3>
+            <div id="m5G56PhotoWrap"></div>
+            <div style="text-align:left; margin:14px 0; background:rgba(255,255,255,0.09); padding:14px; border-radius:16px; font-size:1.08rem;">
+              <div style="margin-bottom:10px;">
+                <strong>Q:</strong> Where
+                <select id="g56V" style="padding:5px 8px; border-radius:8px; font-weight:700;">
+                  <option value="is">is</option>
+                  <option value="are">are</option>
+                </select>
+                the
+                <select id="g56N" style="padding:5px 8px; border-radius:8px; font-weight:700;">
+                  ${M5_G56_NOUNS.map(n => `<option value="${n.en}">${n.en} (${n.zh})</option>`).join('')}
+                </select>?
+              </div>
+              <div>
+                <strong>A:</strong>
+                <select id="g56S" style="padding:5px 8px; border-radius:8px; font-weight:700;">
+                  <option value="It is">It is</option>
+                  <option value="They are">They are</option>
+                </select>
+                <select id="g56L" style="padding:5px 8px; border-radius:8px; font-weight:700;">
+                  ${M5_G56_LOCATIONS.map(l => `<option value="${l.en}">${l.en} (${l.zh})</option>`).join('')}
+                </select>.
+              </div>
+            </div>
+            <button class="btn btn-green" onclick="checkG56()">Check Answer ✔</button>
+          `;
+          const p56Wrap = document.getElementById('m5G56PhotoWrap');
+          const g56Img = document.createElement('img');
+          g56Img.style.cssText = 'width:220px;height:120px;object-fit:cover;border-radius:14px;border:2px solid var(--gold);';
+          loadAssetWithFallback(g56Img, q.img, () => {
+            p56Wrap.innerHTML = fb;
+          });
+          p56Wrap.appendChild(g56Img);
+          window.checkG56 = () => {
+            const v = document.getElementById('g56V').value;
+            const n = document.getElementById('g56N').value;
+            const s = document.getElementById('g56S').value;
+            const l = document.getElementById('g56L').value;
+            const verbOk = q.plural ? v === 'are' : v === 'is';
+            const subjOk = q.plural ? s === 'They are' : s === 'It is';
+            if (verbOk && subjOk && n === q.item && l === q.loc) pass();
+            else { playSound('buzzer'); elfSay('Check singular (is/It is) vs plural (are/They are), noun, and location!'); }
+          };
+        }
+      }
+
+      let frameTick = 0;
+      function loop() {
+        frameTick++;
+        const towerW = getTowerW();
+        const tLeft = getTowerLeft();
+
+        if (!paused) {
+          const moveSpeed = Math.max(5.4, Math.min(7.0, towerW * 0.0085));
+          if (keys['ArrowLeft'] || keys['KeyA']) player.vx = -moveSpeed;
+          else if (keys['ArrowRight'] || keys['KeyD']) player.vx = moveSpeed;
+          else player.vx *= 0.8;
+
+          // Update moving platforms first & record horizontal delta
+          for (const p of greenPlatforms) {
+            if (p.movingX) {
+              const oldRx = p.rx;
+              p.phase += 0.02;
+              p.rx = Math.max(0.04, Math.min(0.96 - p.rw, p.baseRx + Math.sin(p.phase) * p.amp));
+              p.dx = (p.rx - oldRx) * towerW;
+            }
+          }
+
+          // Coyote time & jump buffer + Candy-Cane Double Jump
+          if (player.onGround) {
+            player.coyoteFrames = 8;
+            player.jumpsLeft = 2;
+          } else if (player.coyoteFrames > 0) {
+            player.coyoteFrames--;
+          }
+
+          if (player.jumpBuffer > 0) {
+            player.jumpBuffer--;
+            if (player.coyoteFrames > 0) {
+              player.vy = -15.8;
+              player.onGround = false;
+              player.coyoteFrames = 0;
+              player.jumpsLeft = 1;
+              player.jumpBuffer = 0;
+              playSound('jump');
+            } else if (player.jumpsLeft > 0) {
+              player.vy = -14.2;
+              player.jumpsLeft--;
+              player.jumpBuffer = 0;
+              playSound('jump');
+            }
+          }
+
+          player.vy = Math.min(15, player.vy + 0.6);
+          player.x += player.vx;
+          player.y += player.vy;
+          player.x = Math.max(tLeft + 8, Math.min(tLeft + towerW - player.w - 8, player.x));
+
+          player.onGround = false;
+          for (const p of greenPlatforms) {
+            const px = tLeft + p.rx * towerW;
+            const pw = p.rw * towerW;
+            if (
+              player.vy >= 0 &&
+              player.x + player.w - 6 > px &&
+              player.x + 6 < px + pw &&
+              player.y + player.h >= p.y &&
+              player.y + player.h <= p.y + 28
+            ) {
+              player.y = p.y - player.h;
+              player.vy = 0;
+              player.onGround = true;
+              if (p.movingX && p.dx) player.x += p.dx;
+            }
+          }
+
+          // Auto-rescue to latest checkpoint if Santa slips far down after earning a checkpoint
+          if (solved > 0 && player.y > checkpoint.y + 390) {
+            player.x = tLeft + checkpoint.rx * towerW;
+            player.y = checkpoint.y;
+            player.vy = -6;
+            playSound('collect');
+          } else if (player.y > worldH - 110) {
+            player.y = worldH - 110;
+            player.vy = 0;
+            player.onGround = true;
+          }
+
+          // Trigger question when Santa bumps underneath OR jumps into a scattered Ice Question Block
+          for (const b of iceQuestionBlocks) {
+            const bx = tLeft + b.rx * towerW;
+            if (
+              !b.solved &&
+              player.x + player.w > bx &&
+              player.x < bx + b.w &&
+              player.y < b.y + b.h &&
+              player.y + player.h > b.y
+            ) {
+              player.vy = 1.5;
+              openQuiz(b);
+              break;
+            }
+          }
+
+          if (frameTick % 12 === 0) updateHud();
+        }
+
+        // Smooth vertical camera following Santa upward
+        const camY = Math.max(0, Math.min(worldH - canvas.height, player.y - canvas.height * 0.54));
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Subtle side tower rails for Mario vertical clarity
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.fillRect(tLeft, 0, 4, canvas.height);
+        ctx.fillRect(tLeft + towerW - 4, 0, 4, canvas.height);
+
+        ctx.save();
+        ctx.translate(0, -camY);
+
+        // Draw Green Jumping Blocks vertically
+        for (const p of greenPlatforms) {
+          const px = tLeft + p.rx * towerW;
+          const pw = p.rw * towerW;
+          const img = greenImgs[p.imgIdx];
+          if (img && img.loaded) {
+            ctx.drawImage(img, px, p.y, pw, p.h);
+          } else {
+            ctx.fillStyle = '#1b8a4b';
+            ctx.fillRect(px, p.y, pw, p.h);
+            ctx.fillStyle = '#47d17e';
+            ctx.fillRect(px, p.y, pw, 8);
+            ctx.strokeStyle = '#0c4f28';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(px, p.y, pw, p.h);
+          }
+        }
+
+        // Draw 5 Scattered Ice Question Blocks
+        for (const b of iceQuestionBlocks) {
+          const bx = tLeft + b.rx * towerW;
+          const bob = b.solved ? 0 : Math.sin(frameTick * 0.08 + b.id) * 4;
+          const img = iceImgs[b.imgIdx];
+          if (img && img.loaded) {
+            ctx.drawImage(img, bx, b.y + bob, b.w, b.h);
+          } else {
+            ctx.fillStyle = b.solved ? '#f7b731' : '#8be0ff';
+            ctx.fillRect(bx, b.y + bob, b.w, b.h);
+            ctx.fillStyle = 'rgba(255,255,255,0.45)';
+            ctx.fillRect(bx + 4, b.y + bob + 4, b.w - 8, 12);
+          }
+          ctx.strokeStyle = b.solved ? '#ffe28a' : '#ffffff';
+          ctx.lineWidth = 4;
+          ctx.strokeRect(bx, b.y + bob, b.w, b.h);
+
+          ctx.font = 'bold 26px Fredoka';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = b.solved ? '#104f2a' : '#ffd700';
+          ctx.fillText(b.solved ? '✅' : '🎅?', bx + b.w / 2, b.y + bob + 43);
+        }
+
+        // Draw Santa Player
+        ctx.font = '46px Fredoka';
+        ctx.textAlign = 'center';
+        ctx.fillText('🎅', player.x + player.w / 2, player.y + 44);
+
+        ctx.restore();
+
+        // Next Ice Block directional guide pill at top of canvas (when next target is off-screen above)
+        const nextBlock = iceQuestionBlocks.find(b => !b.solved);
+        if (nextBlock) {
+          const targetScreenY = nextBlock.y - camY;
+          if (targetScreenY < 24) {
+            const targetX = Math.max(100, Math.min(canvas.width - 100, tLeft + nextBlock.rx * towerW + nextBlock.w / 2));
+            ctx.fillStyle = 'rgba(9, 24, 46, 0.85)';
+            ctx.beginPath();
+            ctx.roundRect(targetX - 92, 12, 184, 36, 18);
+            ctx.fill();
+            ctx.strokeStyle = '#ffe28a';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+            ctx.fillStyle = '#ffe28a';
+            ctx.font = 'bold 16px Fredoka';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(`⬆️ Next Ice Block #${nextBlock.id + 1}`, targetX, 30);
+          }
+        }
+
+        rafId = requestAnimationFrame(loop);
+      }
+
+      rafId = requestAnimationFrame(loop);
+      state.activeCleanup = () => {
+        cancelAnimationFrame(rafId);
+        window.removeEventListener('keydown', onKD);
+        window.removeEventListener('keyup', onKU);
+        window.removeEventListener('resize', resizeCanvas);
+      };
+    }
+
+    /* =========================================================================
+       MISSION 6: SVALBARD, NORWAY — NORTHERN LIGHTS CIPHER
+       ========================================================================= */
+    function runMission6(container) {
+      const TARGET = 'MERRY CHRISTMAS FROM TAIWAN!';
+      const SYMBOLS = ['🎅','🎄','🎁','⛄','🔔','🦌','🛷','❄️','⭐','🕯️','🧦','🍬','🍪','🧝','🌿','🎀','🔥','🏠','🧤','🧣','⛸️','🎿','🌟','🎶','🐻‍❄️','🐧'];
+      const alpha = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+      const map = {}; alpha.forEach((c, i) => { map[c] = SYMBOLS[i]; });
+
+      let hints = 3, elapsed = 0;
+      const chars = TARGET.split('');
+      const inputs = chars.map(c => (/[A-Z]/.test(c) ? '' : c));
+      let activeIdx = chars.findIndex(c => /[A-Z]/.test(c));
+
+      elfSay('Svalbard Stop! Click the matching letter in the top Christmas key (or type) to decode the secret message!');
+      container.innerHTML = `
+        <div class="cipher-wrap">
+          <p style="margin:0 0 10px; color:#ffe28a; font-weight:600; font-size:1.05rem;">
+            👆 Tap a letter in the Christmas Cipher Key below (or use your keyboard) to fill the highlighted box!
+          </p>
+          <div class="cipher-key" id="m6KeyGrid"></div>
+          <div class="cipher-msg" id="m6Msg"></div>
+          <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin:10px 0 4px;">
+            <button class="btn btn-sm btn-green" id="m6Check">✔ Check Code</button>
+            <button class="btn btn-sm btn-gold" id="m6Hint">💡 Elf Hint (3)</button>
+          </div>
+        </div>
+      `;
+
+      function nextEditable(from) {
+        for (let i = from; i < chars.length; i++) if (/[A-Z]/.test(chars[i])) return i;
+        return from;
+      }
+
+      function typeLetter(l) {
+        if (!/[A-Z]/.test(chars[activeIdx])) return;
+        inputs[activeIdx] = l;
+        playSound('collect');
+        activeIdx = nextEditable(activeIdx + 1);
+        renderMsg();
+      }
+
+      // Clickable Top Cipher Key (replaces bottom A-Z keyboard)
+      const keyGrid = document.getElementById('m6KeyGrid');
+      alpha.forEach(c => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cipher-key-cell';
+        btn.innerHTML = `<span style="font-size:1.45rem;">${map[c]}</span><strong>${c}</strong>`;
+        btn.onclick = () => typeLetter(c);
+        keyGrid.appendChild(btn);
+      });
+
+      // Group words so TAIWAN! (and every word) stays together on one row
+      function renderMsg() {
+        const row = document.getElementById('m6Msg');
+        row.innerHTML = '';
+
+        let wordGroup = document.createElement('div');
+        wordGroup.className = 'cipher-word-group';
+
+        chars.forEach((ch, idx) => {
+          if (ch === ' ') {
+            row.appendChild(wordGroup);
+            wordGroup = document.createElement('div');
+            wordGroup.className = 'cipher-word-group';
+            return;
+          }
+          const w = document.createElement('div');
+          w.className = 'cipher-slot-wrap';
+          if (ch === '!') {
+            w.innerHTML = `<div style="font-size:1.25rem;">✨</div><div class="cipher-cell" style="border:none;">!</div>`;
+          } else {
+            const cell = document.createElement('div');
+            cell.className = `cipher-cell ${idx === activeIdx ? 'active' : ''}`;
+            cell.id = `m6c_${idx}`;
+            cell.textContent = inputs[idx];
+            cell.onclick = () => { activeIdx = idx; renderMsg(); };
+            w.innerHTML = `<div style="font-size:1.3rem;">${map[ch]}</div>`;
+            w.appendChild(cell);
+          }
+          wordGroup.appendChild(w);
+        });
+        row.appendChild(wordGroup);
+      }
+
+      const onKD = e => {
+        const k = e.key.toUpperCase();
+        if (/^[A-Z]$/.test(k)) typeLetter(k);
+        else if (e.key === 'Backspace') { inputs[activeIdx] = ''; renderMsg(); }
+      };
+      window.addEventListener('keydown', onKD);
+
+      document.getElementById('m6Check').onclick = () => {
+        let ok = true;
+        chars.forEach((ch, idx) => {
+          if (!/[A-Z]/.test(ch)) return;
+          const cell = document.getElementById(`m6c_${idx}`);
+          if (inputs[idx] === ch) { cell.classList.add('correct'); cell.classList.remove('wrong'); }
+          else { cell.classList.add('wrong'); cell.classList.remove('correct'); ok = false; }
+        });
+        if (ok) completeMission(6, 140 + Math.max(20, 140 - elapsed), hints >= 2 ? 3 : 2);
+        else { playSound('buzzer'); elfSay('Red letters need another look!'); }
+      };
+
+      document.getElementById('m6Hint').onclick = () => {
+        if (hints <= 0) return;
+        const wIdx = chars.findIndex((ch, idx) => /[A-Z]/.test(ch) && inputs[idx] !== ch);
+        if (wIdx === -1) return;
+        inputs[wIdx] = chars[wIdx];
+        hints--;
+        document.getElementById('m6Hint').textContent = `💡 Elf Hint (${hints})`;
+        playSound('chime');
+        renderMsg();
+      };
+
+      const timer = setInterval(() => {
+        elapsed++;
+        document.getElementById('hudMissionStatus').textContent = `⏱️ ${elapsed}s | Hints: ${hints}`;
+      }, 1000);
+
+      renderMsg();
+      state.activeCleanup = () => { clearInterval(timer); window.removeEventListener('keydown', onKD); };
+    }
+
+    /* =========================================================================
+       MISSION 7: THE NORTH POLE — PHOTO, SANTA LETTER & VOICE GREETING
+       ========================================================================= */
+    function runMission7(container) {
+      let step = 1;
+      let camStream = null;
+      let micStream = null;
+      let waveRaf = null;
+
+      function stopStreams() {
+        if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+        if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+        if (waveRaf) { cancelAnimationFrame(waveRaf); waveRaf = null; }
+      }
+
+      function renderStep() {
+        stopStreams();
+        document.getElementById('hudMissionStatus').textContent = `🎅 North Pole — Step ${step}/3`;
+
+        const pills = `
+          <div class="m7-steps">
+            <span class="m7-step-pill ${step === 1 ? 'active' : 'done'}">1. 📸 Explorer Photo</span>
+            <span class="m7-step-pill ${step === 2 ? 'active' : step > 2 ? 'done' : ''}">2. ✉️ Letter to Santa</span>
+            <span class="m7-step-pill ${step === 3 ? 'active' : ''}">3. 🎤 Voice Greeting</span>
+          </div>
+        `;
+
+        if (step === 1) {
+          elfSay('Final Stop: The North Pole! Step 1: Smile and capture your photo for your Christmas certificate!');
+          container.innerHTML = `
+            <div class="m7-card">
+              ${pills}
+              <h3 class="festive-title" style="font-size:2.5rem; margin:4px 0; color:var(--gold-light);">📸 Capture Your Explorer Photo</h3>
+              <p style="margin:4px 0 10px; color:#cbe7ff;">Your photo will appear inside a festive Christmas border on your certificate!</p>
+              <div class="cam-frame" id="m7CamFrame">
+                <video id="m7Video" autoplay playsinline muted style="display:none;"></video>
+                <img id="m7PhotoPreview" alt="Captured Photo" style="display:none;" />
+                <div id="m7CamPlaceholder" style="padding:14px; color:#9be2ff;">Starting camera...</div>
+              </div>
+              <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:14px;">
+                <button class="btn btn-sm btn-gold" id="m7SnapBtn">📸 Capture Photo</button>
+                <button class="btn btn-sm" id="m7UploadBtn" onclick="document.getElementById('m7PhotoFile').click()">🖼️ Upload Photo</button>
+                <input type="file" id="m7PhotoFile" accept="image/*" style="display:none;" />
+                <button class="btn btn-sm btn-green" id="m7NextStep1">Next: Write Letter to Santa ➡</button>
+              </div>
+            </div>
+          `;
+
+          const video = document.getElementById('m7Video');
+          const preview = document.getElementById('m7PhotoPreview');
+          const placeholder = document.getElementById('m7CamPlaceholder');
+          const snapBtn = document.getElementById('m7SnapBtn');
+
+          if (state.playerPhoto) {
+            preview.src = state.playerPhoto;
+            preview.style.display = 'block';
+            placeholder.style.display = 'none';
+            snapBtn.textContent = '🔄 Retake Photo';
+          }
+
+          async function startCamera() {
+            try {
+              if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('no-cam');
+              camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+              video.srcObject = camStream;
+              if (!state.playerPhoto) {
+                video.style.display = 'block';
+                placeholder.style.display = 'none';
+              }
+            } catch (err) {
+              if (!state.playerPhoto) {
+                placeholder.textContent = 'Camera unavailable — tap "Upload Photo" or continue!';
+              }
+            }
+          }
+          startCamera();
+
+          snapBtn.onclick = () => {
+            if (preview.style.display === 'block' && camStream) {
+              preview.style.display = 'none';
+              video.style.display = 'block';
+              snapBtn.textContent = '📸 Capture Photo';
+              return;
+            }
+            if (camStream && video.videoWidth > 0) {
+              const c = document.createElement('canvas');
+              c.width = video.videoWidth;
+              c.height = video.videoHeight;
+              c.getContext('2d').drawImage(video, 0, 0);
+              state.playerPhoto = c.toDataURL('image/png');
+              preview.src = state.playerPhoto;
+              preview.style.display = 'block';
+              video.style.display = 'none';
+              snapBtn.textContent = '🔄 Retake Photo';
+              playSound('chime');
+              elfSay('Looking great! Tap Next to write your Christmas wishes to Santa!');
+            } else {
+              document.getElementById('m7PhotoFile').click();
+            }
+          };
+
+          document.getElementById('m7PhotoFile').onchange = e => {
+            const f = e.target.files && e.target.files[0];
+            if (!f) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+              state.playerPhoto = ev.target.result;
+              preview.src = state.playerPhoto;
+              preview.style.display = 'block';
+              video.style.display = 'none';
+              placeholder.style.display = 'none';
+              snapBtn.textContent = '🔄 Retake Photo';
+              playSound('chime');
+            };
+            reader.readAsDataURL(f);
+          };
+
+          document.getElementById('m7NextStep1').onclick = () => {
+            playSound('collect');
+            step = 2;
+            renderStep();
+          };
+        } else if (step === 2) {
+          elfSay('Step 2: Write your Christmas wishes to Santa Claus!');
+          container.innerHTML = `
+            <div class="m7-card">
+              ${pills}
+              <h3 class="festive-title" style="font-size:2.5rem; margin:4px 0; color:var(--gold-light);">✉️ Write Your Christmas Wishes</h3>
+              <div class="santa-letter-box">
+                <div class="festive-title" style="font-size:2rem; color:#c0392b; text-shadow:none; margin-bottom:6px;">Dear Santa Claus!</div>
+                <div>
+                  My name is
+                  <input id="m7LetterName" class="letter-inline-input" type="text" value="${escapeHtml(state.playerName)}" placeholder="your name" />.
+                  I am from
+                  <input id="m7LetterFrom" class="letter-inline-input" type="text" value="${escapeHtml(state.playerFrom || 'Taiwan')}" placeholder="your city/country" />.
+                </div>
+                <div style="margin-top:10px; font-weight:700;">All I want for Christmas is/are:</div>
+                <textarea id="m7LetterWish" class="letter-textarea" placeholder="Write your Christmas wishes to Santa here...">${escapeHtml(state.santaWish)}</textarea>
+              </div>
+              <div id="m7LetterErr" style="min-height:22px; color:#ff9c9c; font-weight:600; margin-bottom:8px;"></div>
+              <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+                <button class="btn btn-sm" id="m7BackStep2">⬅ Back</button>
+                <button class="btn btn-green" id="m7NextStep2">Next: Record Voice Greeting 🎤</button>
+              </div>
+            </div>
+          `;
+
+          document.getElementById('m7BackStep2').onclick = () => { step = 1; renderStep(); };
+          document.getElementById('m7NextStep2').onclick = () => {
+            const nVal = document.getElementById('m7LetterName').value.trim();
+            const fVal = document.getElementById('m7LetterFrom').value.trim();
+            const wVal = document.getElementById('m7LetterWish').value.trim();
+            if (!wVal) {
+              document.getElementById('m7LetterErr').textContent = 'Please write at least one Christmas wish to Santa!';
+              playSound('buzzer');
+              return;
+            }
+            if (nVal) state.playerName = nVal;
+            state.playerFrom = fVal || 'Taiwan';
+            state.santaWish = wVal;
+            playSound('chime');
+            step = 3;
+            renderStep();
+          };
+        } else {
+          elfSay('Step 3: Record yourself saying "Merry Christmas and Happy New Year!" and send it to Santa!');
+          container.innerHTML = `
+            <div class="m7-card">
+              ${pills}
+              <div style="font-size:2.8rem;">🎅🎤🎄</div>
+              <h3 class="festive-title" style="font-size:2.5rem; margin:4px 0; color:var(--gold-light);">Say to Santa:</h3>
+              <p style="font-size:1.45rem; font-weight:700; color:#ffe28a; margin:6px 0 10px;">
+                "Merry Christmas and Happy New Year!"
+              </p>
+              <canvas id="waveCanvas" width="700" height="140"></canvas>
+              <div id="m7Status" style="font-size:1.05rem; color:#cbe7ff; margin-bottom:14px;">
+                Tap Record when you are ready!
+              </div>
+              <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+                <button class="btn btn-sm" id="m7BackStep3">⬅ Back</button>
+                <button class="btn btn-sm" id="m7Rec">🔴 Record</button>
+                <button class="btn btn-sm btn-gold" id="m7Play" disabled>▶ Play Back</button>
+                <button class="btn btn-green glow-pulse" id="m7Send">Send Greeting to Santa! 🎁</button>
+              </div>
+            </div>
+          `;
+
+          const wave = document.getElementById('waveCanvas');
+          const wCtx = wave.getContext('2d');
+          const recBtn = document.getElementById('m7Rec');
+          const playBtn = document.getElementById('m7Play');
+          const statusEl = document.getElementById('m7Status');
+
+          let recorder = null, chunks = [], audioUrl = null, recording = false, analyser = null, dataArr = null;
+
+          function draw() {
+            wCtx.clearRect(0, 0, wave.width, wave.height);
+            wCtx.strokeStyle = '#ffe28a';
+            wCtx.lineWidth = 3.5;
+            wCtx.beginPath();
+            if (analyser && recording) {
+              analyser.getByteTimeDomainData(dataArr);
+              const slice = wave.width / dataArr.length;
+              for (let i = 0; i < dataArr.length; i++) {
+                const y = (dataArr[i] / 128.0) * (wave.height / 2);
+                if (i === 0) wCtx.moveTo(0, y); else wCtx.lineTo(i * slice, y);
+              }
+            } else {
+              const mid = wave.height / 2, t = Date.now() * 0.004;
+              for (let x = 0; x < wave.width; x += 6) {
+                const y = mid + Math.sin(x * 0.035 + t) * (recording ? 32 : 8);
+                if (x === 0) wCtx.moveTo(x, y); else wCtx.lineTo(x, y);
+              }
+            }
+            wCtx.stroke();
+            waveRaf = requestAnimationFrame(draw);
+          }
+          draw();
+
+          document.getElementById('m7BackStep3').onclick = () => { step = 2; renderStep(); };
+
+          recBtn.onclick = async () => {
+            if (!recording) {
+              try {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('no-mic');
+                micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const ctx = getAudioCtx();
+                if (ctx) {
+                  const src = ctx.createMediaStreamSource(micStream);
+                  analyser = ctx.createAnalyser();
+                  analyser.fftSize = 256;
+                  src.connect(analyser);
+                  dataArr = new Uint8Array(analyser.frequencyBinCount);
+                }
+                chunks = [];
+                let recOptions = {};
+                if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported) {
+                  if (MediaRecorder.isTypeSupported('audio/mp4')) recOptions = { mimeType: 'audio/mp4' };
+                  else if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) recOptions = { mimeType: 'audio/webm;codecs=opus' };
+                  else if (MediaRecorder.isTypeSupported('audio/webm')) recOptions = { mimeType: 'audio/webm' };
+                }
+                recorder = new MediaRecorder(micStream, recOptions);
+                recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+                recorder.onstop = () => {
+                  const blobType = recorder.mimeType || recOptions.mimeType || 'audio/mp4';
+                  if (audioUrl) URL.revokeObjectURL(audioUrl);
+                  audioUrl = URL.createObjectURL(new Blob(chunks, { type: blobType }));
+                  playBtn.disabled = false;
+                  statusEl.textContent = 'Recording saved! Play it back or send it to Santa!';
+                };
+                recorder.start();
+                recording = true;
+                recBtn.textContent = '⏹ Stop';
+                statusEl.textContent = 'Recording... Speak loudly and clearly!';
+              } catch (err) {
+                statusEl.textContent = 'Mic-free mode active! Say it out loud in class and click "Send Greeting to Santa!"';
+              }
+            } else {
+              recording = false;
+              recBtn.textContent = '🔴 Re-record';
+              if (recorder && recorder.state !== 'inactive') recorder.stop();
+              if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+            }
+          };
+
+          playBtn.onclick = () => { if (audioUrl) new Audio(audioUrl).play(); };
+          document.getElementById('m7Send').onclick = () => completeMission(7, 250, 3);
+        }
+      }
+
+      renderStep();
+      state.activeCleanup = stopStreams;
+    }
+
+    /* =========================================================================
+       10. BOOTSTRAP ON WINDOW LOAD
+       ========================================================================= */
+    window.onload = function () {
+      unlockAudioForMobile();
+      initSnowCanvas();
+      bindFolderLoader();
+      initAssets();
+    };
+  </script>
+</body>
+</html>
