@@ -1256,7 +1256,7 @@
         });
       }
 
-      function speakText(text, rate = 0.9, pitch = 1.35) {
+      function speakText(text, rate = 0.9, pitch = 1.35, volume = 1.0) {
         return new Promise(resolve => {
           if (!('speechSynthesis' in window)) {
             resolve();
@@ -1267,11 +1267,28 @@
           u.lang = 'en-US';
           u.rate = rate;
           u.pitch = pitch;
+          u.volume = Math.max(0, Math.min(1, volume));
           if (preferredVoice) u.voice = preferredVoice;
-          u.onend = () => resolve();
-          u.onerror = () => resolve();
+
+          let settled = false;
+          const finish = () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(safetyTimer);
+            resolve();
+          };
+          const safetyTimer = setTimeout(finish, 3500);
+          u.onend = finish;
+          u.onerror = finish;
           window.speechSynthesis.speak(u);
         });
+      }
+
+      function stopSpeech() {
+        soundOutSeqId++;
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
       }
 
       const PHONEME_MAP = {
@@ -1356,7 +1373,7 @@
         }
       }
 
-      return { ensureCtx, setVoiceByName, speakText, playPhoneme, soundOutAndSpeak, playSFX };
+      return { ensureCtx, setVoiceByName, speakText, stopSpeech, playPhoneme, soundOutAndSpeak, playSFX };
     })();
 
     /* ============================================================
@@ -1364,14 +1381,28 @@
        ============================================================ */
     let currentTab = 1;
     let musicPlaying = false;
+    let userMusicVolume = 0.35;
+    let bgmDucked = false;
     const seenTabInstructions = { 1: false, 2: false, 3: false, 4: false };
+
+    function applyMusicVolume() {
+      const bgm = document.getElementById('bgm-audio');
+      if (!bgm) return;
+      bgm.volume = bgmDucked ? Math.min(userMusicVolume * 0.12, 0.04) : userMusicVolume;
+    }
+
+    function setBgmDucking(duck) {
+      bgmDucked = duck;
+      applyMusicVolume();
+    }
 
     function startGameFromCover() {
       PhonicsAudio.ensureCtx();
       document.getElementById('cover-page').style.display = 'none';
       document.getElementById('main-shell').style.display = 'flex';
       const bgm = document.getElementById('bgm-audio');
-      bgm.volume = parseFloat(document.getElementById('music-vol').value || 0.35);
+      userMusicVolume = parseFloat(document.getElementById('music-vol').value || 0.35);
+      applyMusicVolume();
       bgm.play().then(() => {
         musicPlaying = true;
         updateMusicBtn();
@@ -1384,6 +1415,7 @@
 
     function goHomeCover() {
       pauseTab4Timer();
+      stopTab4RepeatLoop();
       document.getElementById('instructions-overlay').style.display = 'none';
       document.getElementById('main-shell').style.display = 'none';
       document.getElementById('cover-page').style.display = 'flex';
@@ -1395,6 +1427,7 @@
         bgm.pause();
         musicPlaying = false;
       } else {
+        applyMusicVolume();
         bgm.play().catch(() => {});
         musicPlaying = true;
       }
@@ -1402,7 +1435,8 @@
     }
 
     function setMusicVolume(val) {
-      document.getElementById('bgm-audio').volume = parseFloat(val);
+      userMusicVolume = parseFloat(val);
+      applyMusicVolume();
     }
 
     function updateMusicBtn() {
@@ -1420,6 +1454,7 @@
     function switchTab(tabNum) {
       if (currentTab === 4 && tabNum !== 4) {
         pauseTab4Timer();
+        stopTab4RepeatLoop();
       }
       currentTab = tabNum;
       for (let i = 1; i <= 4; i++) {
@@ -1437,8 +1472,14 @@
         if (tabNum === 2 && !tab2Initialized) initTab2();
         if (tabNum === 3 && !tab3Initialized) startTab3Level(0);
         if (tabNum === 4) {
-          if (!tab4Initialized) initTab4();
-          else resumeTab4Timer();
+          if (!tab4Initialized) {
+            initTab4();
+          } else {
+            resumeTab4Timer();
+            if (tab4Started && !tab4GameOver && !tab4RoundSolved) {
+              startTab4RepeatLoop(300);
+            }
+          }
         }
       }
     }
@@ -1499,7 +1540,7 @@
         titleZh: '第四關：雙人分屏方塊競速賽（限時 1 分 30 秒）',
         steps: [
           ['Two teams compete side-by-side! Group 1 (Left, keys A/S) vs. Group 2 (Right, keys K/L).', '兩組同場分屏對決！第一組（左側，鍵盤 A/S）對戰 第二組（右側，鍵盤 K/L）。'],
-          ['Click "START RACE" when both teams are ready. All 20 words are shuffled every round!', '兩隊準備好後點擊「START RACE」開始，每回合 20 個單字都會重新隨機洗牌！'],
+          ['Click "START RACE" when both teams are ready. All 20 words are shuffled every round, and the AI repeats each word loudly until a team picks the right answer!', '兩隊準備好後點擊「START RACE」開始，每回合 20 個單字都會重新隨機洗牌，AI 會大聲重複唸出題目直到有人答對！'],
           ['Be careful! Choosing a wrong answer FREEZES that player for 3 seconds ❄️!', '注意！選錯答案該隊伍將被「冰凍 3 秒」無法作答 ❄️！'],
           ['Win by building a 4-point lead OR having the higher score when all 20 questions finish or the 1:30 timer runs out!', '率先拉開 4 分差距，或在全部 20 題完成／1 分 30 秒時間到時得分較高者獲勝！']
         ],
@@ -1518,7 +1559,10 @@
     };
 
     function openInstructions(tabNum) {
-      if (tabNum === 4) pauseTab4Timer();
+      if (tabNum === 4) {
+        pauseTab4Timer();
+        stopTab4RepeatLoop();
+      }
       const data = TAB_INSTRUCTIONS[tabNum];
       document.getElementById('inst-title-en').textContent = data.titleEn;
       document.getElementById('inst-title-zh').textContent = data.titleZh;
@@ -1543,8 +1587,14 @@
       if (currentTab === 2 && !tab2Initialized) initTab2();
       if (currentTab === 3 && !tab3Initialized) startTab3Level(0);
       if (currentTab === 4) {
-        if (!tab4Initialized) initTab4();
-        else resumeTab4Timer();
+        if (!tab4Initialized) {
+          initTab4();
+        } else {
+          resumeTab4Timer();
+          if (tab4Started && !tab4GameOver && !tab4RoundSolved) {
+            startTab4RepeatLoop(300);
+          }
+        }
       }
     }
 
@@ -2158,7 +2208,7 @@
     }
 
     /* ============================================================
-       8. TAB 4: SPLIT-SCREEN BLOCK RACE (SHUFFLE + START BTN + AUTO WINNER)
+       8. TAB 4: SPLIT-SCREEN BLOCK RACE (LOUDER REPEATING VOICE)
        ============================================================ */
     const TAB4_BASE_QUESTIONS = [
       { target: 'cube',   choices: ['cube', 'cure'] },
@@ -2183,8 +2233,9 @@
       { target: 'cue',    choices: ['cue', 'cut'] }
     ];
 
-    const TAB4_ROUND_SECONDS = 90; // 1:30 per round
-    const TAB4_FREEZE_MS = 3000;   // 3-second freeze penalty
+    const TAB4_ROUND_SECONDS = 90;     // 1:30 per round
+    const TAB4_FREEZE_MS = 3000;       // 3-second freeze penalty
+    const TAB4_REPEAT_DELAY_MS = 1100; // Pause between word repetitions
 
     let tab4Initialized = false;
     let tab4Started = false;
@@ -2195,12 +2246,14 @@
     let tab4GameOver = false;
     let tab4CurrentOrder = { 1: [], 2: [] };
 
-    // Timer & Freeze state
+    // Timer, Freeze & Voice Repeat state
     let tab4TimeLeft = TAB4_ROUND_SECONDS;
     let tab4TimerInterval = null;
     let tab4NextQTimeout = null;
     let tab4FreezeUntil = { 1: 0, 2: 0 };
     let tab4FreezeIntervals = { 1: null, 2: null };
+    let tab4RepeatId = 0;
+    let tab4RepeatTimeout = null;
 
     function shuffleArray(arr) {
       const copy = [...arr];
@@ -2228,10 +2281,12 @@
         clearInterval(tab4TimerInterval);
         tab4TimerInterval = null;
       }
+      setBgmDucking(false);
     }
 
     function resumeTab4Timer() {
       if (!tab4Started || tab4GameOver || tab4TimerInterval) return;
+      setBgmDucking(true);
       tab4TimerInterval = setInterval(() => {
         if (tab4GameOver) {
           pauseTab4Timer();
@@ -2244,6 +2299,58 @@
           endTab4ByTimer();
         }
       }, 1000);
+    }
+
+    function stopTab4RepeatLoop() {
+      tab4RepeatId++;
+      if (tab4RepeatTimeout) {
+        clearTimeout(tab4RepeatTimeout);
+        tab4RepeatTimeout = null;
+      }
+      PhonicsAudio.stopSpeech();
+    }
+
+    function startTab4RepeatLoop(initialDelayMs = 250) {
+      stopTab4RepeatLoop();
+      if (!tab4Started || tab4GameOver || tab4RoundSolved || currentTab !== 4) return;
+      if (document.getElementById('instructions-overlay').style.display === 'flex') return;
+
+      const myRepeatId = ++tab4RepeatId;
+      const runLoop = async () => {
+        if (
+          myRepeatId !== tab4RepeatId ||
+          !tab4Started ||
+          tab4GameOver ||
+          tab4RoundSolved ||
+          currentTab !== 4 ||
+          document.getElementById('instructions-overlay').style.display === 'flex'
+        ) {
+          return;
+        }
+
+        const q = tab4Questions[tab4Index];
+        if (!q) return;
+
+        // Max TTS volume (1.0) + fuller natural pitch (1.05) + ducked BGM for clear classroom projection
+        await PhonicsAudio.speakText(q.target, 0.86, 1.05, 1.0);
+
+        if (
+          myRepeatId !== tab4RepeatId ||
+          !tab4Started ||
+          tab4GameOver ||
+          tab4RoundSolved ||
+          currentTab !== 4
+        ) {
+          return;
+        }
+        tab4RepeatTimeout = setTimeout(runLoop, TAB4_REPEAT_DELAY_MS);
+      };
+
+      if (initialDelayMs > 0) {
+        tab4RepeatTimeout = setTimeout(runLoop, initialDelayMs);
+      } else {
+        runLoop();
+      }
     }
 
     function clearTab4Freeze(team) {
@@ -2294,6 +2401,7 @@
       tab4Initialized = true;
       tab4Started = false;
       pauseTab4Timer();
+      stopTab4RepeatLoop();
       if (tab4NextQTimeout) {
         clearTimeout(tab4NextQTimeout);
         tab4NextQTimeout = null;
@@ -2331,8 +2439,8 @@
       PhonicsAudio.ensureCtx();
       tab4Started = true;
       document.getElementById('t4-start-overlay').style.display = 'none';
-      loadTab4Question();
       resumeTab4Timer();
+      loadTab4Question();
     }
 
     function updateTab4Scoreboard() {
@@ -2369,15 +2477,12 @@
         </button>
       `).join('');
 
-      setTimeout(() => {
-        if (tab4Started && !tab4GameOver) speakTab4Target();
-      }, 250);
+      startTab4RepeatLoop(250);
     }
 
     function speakTab4Target() {
-      if (!tab4Started || tab4GameOver) return;
-      const q = tab4Questions[tab4Index];
-      if (q) PhonicsAudio.speakText(q.target, 0.85);
+      if (!tab4Started || tab4GameOver || tab4RoundSolved) return;
+      startTab4RepeatLoop(0);
     }
 
     function answerTab4(team, chosenWord, btnEl) {
@@ -2386,6 +2491,7 @@
 
       if (chosenWord === q.target) {
         tab4RoundSolved = true;
+        stopTab4RepeatLoop();
         tab4Scores[team]++;
         if (btnEl) {
           btnEl.style.background = 'linear-gradient(180deg, #4ade80, #16a34a)';
@@ -2415,7 +2521,7 @@
           loadTab4Question();
         }, 950);
       } else {
-        // Wrong answer: 3-second freeze penalty for this player
+        // Wrong answer: 3-second freeze penalty for this player (word keeps repeating)
         triggerTab4Freeze(team);
       }
     }
@@ -2424,6 +2530,7 @@
       tab4GameOver = true;
       tab4RoundSolved = true;
       pauseTab4Timer();
+      stopTab4RepeatLoop();
       if (tab4NextQTimeout) {
         clearTimeout(tab4NextQTimeout);
         tab4NextQTimeout = null;
@@ -2443,6 +2550,7 @@
     function endTab4ByTimer() {
       tab4GameOver = true;
       tab4RoundSolved = true;
+      stopTab4RepeatLoop();
       if (tab4NextQTimeout) {
         clearTimeout(tab4NextQTimeout);
         tab4NextQTimeout = null;
