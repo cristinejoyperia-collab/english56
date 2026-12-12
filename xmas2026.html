@@ -503,6 +503,68 @@
       overflow: hidden;
     }
 
+    /* ================= MISSION COVER SCREEN ================= */
+    .mission-cover-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    .mission-cover-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+      display: none;
+    }
+
+    .mission-cover-fallback {
+      position: relative;
+      z-index: 2;
+      background: rgba(9, 24, 46, 0.88);
+      backdrop-filter: blur(10px);
+      border: 4px solid var(--gold);
+      border-radius: 30px;
+      padding: 32px 40px;
+      max-width: 680px;
+      width: 92vw;
+      text-align: center;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.72);
+      margin-bottom: 26px;
+    }
+
+    .mission-cover-screen.has-cover-img .mission-cover-fallback {
+      display: none;
+    }
+
+    .mission-cover-cta {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .mission-cover-screen.has-cover-img .mission-cover-cta {
+      position: absolute;
+      bottom: max(36px, 7vh);
+      left: 0;
+      right: 0;
+    }
+
+    .mission-cover-start-btn {
+      font-size: clamp(1.65rem, 3.2vw, 2.35rem);
+      padding: 16px 46px;
+    }
+
     /* ================= ELF GUIDE (BOTTOM-RIGHT) ================= */
     #elfGuide {
       position: fixed;
@@ -1429,7 +1491,7 @@
       <span id="hudMissionStatus" class="hud-badge gold" style="display:none;">準備好了</span>
     </div>
     <div class="hud-group">
-      <button id="hudLoadFolderBtn" class="btn btn-sm" onclick="document.getElementById('localFolderInput').click()" title="選擇圖片資料夾">📂 Load Folder 載入圖片</button>
+      <button id="hudLoadFolderBtn" class="btn btn-sm" onclick="document.getElementById('localFolderInput').click()" title="選擇圖片與音效資料夾">📂 Load Assets 載入圖片/音效</button>
       <input type="file" id="localFolderInput" webkitdirectory multiple style="display:none;" />
       <button class="btn btn-sm btn-green" onclick="openPassportModal()">📘 Passport 護照</button>
       <button class="btn btn-sm btn-gold" onclick="openLeaderboardModal()">🏆 Leaderboard 排行榜</button>
@@ -1441,7 +1503,7 @@
   <section id="titleScreen" class="screen active">
     <div class="title-aurora"></div>
     <img id="titleCoverImg" alt="" />
-    <button class="btn btn-sm" style="position:absolute; top:14px; right:16px; z-index:10; opacity:0.9;" onclick="document.getElementById('localFolderInput').click()" title="選擇本地圖片資料夾">📂 Load Folder 載入圖片</button>
+    <button class="btn btn-sm" style="position:absolute; top:14px; right:16px; z-index:10; opacity:0.9;" onclick="document.getElementById('localFolderInput').click()" title="選擇本地圖片與音效資料夾">📂 Load Assets 載入圖片/音效</button>
     <div class="title-card" id="titleCard">
       <div style="font-size:2.6rem; margin-bottom:4px;">🎄🛷🎅</div>
       <h1 class="festive-title">Merry Mission:<br>Taiwan to the North Pole</h1>
@@ -1618,6 +1680,28 @@
       sleigh: './assets/sleigh.png',
       snowblock: './assets/snowblock.png',
       certificateBg: './assets/certificate_bg.png',
+      // Game covers for each mission (supports .png, .jpg, .jpeg, .gif, .webp automatically)
+      missionCovers: {
+        1: './assets/mission1_cover.png',
+        2: './assets/mission2_cover.png',
+        3: './assets/mission3_cover.png',
+        4: './assets/mission4_cover.png',
+        5: './assets/mission5_cover.png',
+        6: './assets/mission6_cover.png',
+        7: './assets/mission7_cover.png'
+      },
+      // Game music & sound effects
+      audio: {
+        bgm: './assets/xmas.mp3',
+        bomb: './assets/bomp.mp3',
+        hohoho: './assets/hohoho.mp3',
+        stamp: './assets/stamp.mp3',
+        melt: './assets/melt.mp3',
+        ice: './assets/ice.mp3',
+        correct34: './assets/xmascorrect.mp3',
+        wrong34: './assets/xmaswrong.mp3',
+        jump: './assets/jump.mp3'
+      },
       stamps: {
         1: './assets/stamp_taiwan.png',
         2: './assets/stamp_japan.png',
@@ -1772,6 +1856,7 @@
 
     const localAssetMap = {};
     let resolvedSnowblockUrl = null;
+    let resolvedAudioUrls = {};
 
     function escapeHtml(str) {
       return String(str || '')
@@ -1783,7 +1868,7 @@
     }
 
     /* =========================================================================
-       3. SMART MULTI-PATH ASSET LOADER & LOCAL FOLDER PICKER
+       3. SMART MULTI-PATH ASSET LOADER & LOCAL FOLDER PICKER (IMAGES + AUDIO)
        ========================================================================= */
     function getCandidateUrls(assetPath) {
       const clean = String(assetPath || '').replace(/^\.\/assets\//i, '').replace(/^\.\//, '');
@@ -1795,14 +1880,17 @@
       const list = [];
       const pushUnique = (u) => { if (u && !list.includes(u)) list.push(u); };
 
+      const isMultiExtImage = base === 'certificate_bg' || /^mission[1-7]_cover$/.test(base);
+
       // 1. Check user-selected local folder first (exact & extension variants)
       pushUnique(localAssetMap[lower]);
       if (ext === 'jpeg') pushUnique(localAssetMap[base + '.jpg']);
       if (ext === 'jpg') pushUnique(localAssetMap[base + '.jpeg']);
-      if (base === 'certificate_bg') {
-        pushUnique(localAssetMap['certificate_bg.png']);
-        pushUnique(localAssetMap['certificate_bg.jpg']);
-        pushUnique(localAssetMap['certificate_bg.jpeg']);
+      if (isMultiExtImage) {
+        ['.png', '.jpg', '.jpeg', '.gif', '.webp'].forEach((e) => pushUnique(localAssetMap[base + e]));
+      }
+      if (lower === 'bomp.mp3') {
+        pushUnique(localAssetMap['bomb.mp3']);
       }
 
       // 2. Check ./assets/ and same folder ./
@@ -1815,11 +1903,15 @@
         pushUnique(`./assets/${base}.jpeg`);
         pushUnique(`./${base}.jpeg`);
       }
-      if (base === 'certificate_bg') {
-        pushUnique('./assets/certificate_bg.jpg');
-        pushUnique('./assets/certificate_bg.jpeg');
-        pushUnique('./certificate_bg.jpg');
-        pushUnique('./certificate_bg.jpeg');
+      if (isMultiExtImage) {
+        ['.png', '.jpg', '.jpeg', '.gif', '.webp'].forEach((e) => {
+          pushUnique(`./assets/${base}${e}`);
+          pushUnique(`./${base}${e}`);
+        });
+      }
+      if (lower === 'bomp.mp3') {
+        pushUnique('./assets/bomb.mp3');
+        pushUnique('./bomb.mp3');
       }
 
       return list;
@@ -1863,16 +1955,24 @@
       input.addEventListener('change', (e) => {
         const files = Array.from(e.target.files || []);
         if (!files.length) return;
-        let count = 0;
+        let imgCount = 0;
+        let audioCount = 0;
         files.forEach((f) => {
-          if (/\.(png|jpe?g|gif|webp)$/i.test(f.name)) {
+          const isImg = /\.(png|jpe?g|gif|webp)$/i.test(f.name);
+          const isAudio = /\.(mp3|wav|ogg|m4a)$/i.test(f.name);
+          if (isImg || isAudio) {
             const key = f.name.toLowerCase();
             if (localAssetMap[key]) URL.revokeObjectURL(localAssetMap[key]);
             localAssetMap[key] = URL.createObjectURL(f);
-            count++;
+            if (isImg) imgCount++;
+            if (isAudio) audioCount++;
           }
         });
+        resolvedAudioUrls = {};
         initAssets();
+        if (audioCount > 0 && state.soundOn) {
+          startBgm(true);
+        }
         if (state.currentMissionId) {
           const bgEl = document.getElementById('missionBgImg');
           loadAssetWithFallback(
@@ -1881,9 +1981,19 @@
             () => { bgEl.style.display = 'none'; },
             () => { bgEl.style.display = 'block'; }
           );
+          const coverImg = document.getElementById('missionCoverImg');
+          const coverScreen = document.getElementById('missionCoverScreen');
+          if (coverImg && coverScreen) {
+            loadAssetWithFallback(
+              coverImg,
+              ASSETS.missionCovers[state.currentMissionId],
+              () => { coverImg.style.display = 'none'; coverScreen.classList.remove('has-cover-img'); },
+              () => { coverImg.style.display = 'block'; coverScreen.classList.add('has-cover-img'); }
+            );
+          }
         }
         playSound('chime');
-        elfSay(`Awesome! Loaded ${count} custom images! 太棒了！已成功載入 ${count} 張圖片！`);
+        elfSay(`Awesome! Loaded ${imgCount} images and ${audioCount} audio files!<br>太棒了！已成功載入 ${imgCount} 張圖片與 ${audioCount} 個音效檔案！`);
       });
     }
 
@@ -1948,9 +2058,12 @@
     }
 
     /* =========================================================================
-       4. WEB AUDIO SYNTHESIZER & SPEECH ENGINE (iPAD & CHROMEBOOK READY)
+       4. CUSTOM MP3 AUDIO ENGINE, WEB AUDIO SYNTH FALLBACK & SPEECH ENGINE
        ========================================================================= */
     let sharedAudioCtx = null;
+    let bgmAudio = null;
+    let meltAudio = null;
+    let meltShouldPlay = false;
 
     function getAudioCtx() {
       try {
@@ -1967,13 +2080,105 @@
       }
     }
 
-    // Unlock Web Audio API on first tap/click for iPad Safari & Chromebook
+    function playAudioFromCandidates(audioKey, options = {}) {
+      const { loop = false, volume = 0.85, onLoaded, onAllFail } = options;
+      const assetPath = ASSETS.audio[audioKey];
+      if (!assetPath) {
+        if (onAllFail) onAllFail();
+        return null;
+      }
+
+      const cached = resolvedAudioUrls[audioKey];
+      const candidates = cached ? [cached] : getCandidateUrls(assetPath);
+      let idx = 0;
+      const audio = new Audio();
+      audio.loop = loop;
+      audio.volume = volume;
+      audio.preload = 'auto';
+
+      function tryNext() {
+        if (idx >= candidates.length) {
+          audio.onerror = null;
+          audio.oncanplay = null;
+          if (onAllFail) onAllFail();
+          return;
+        }
+        const url = candidates[idx++];
+        audio.onerror = tryNext;
+        audio.src = url;
+        const p = audio.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            resolvedAudioUrls[audioKey] = url;
+            audio.onerror = null;
+            if (onLoaded) onLoaded(audio);
+          }).catch((err) => {
+            if (err && err.name === 'NotAllowedError') return;
+            tryNext();
+          });
+        }
+      }
+
+      tryNext();
+      return audio;
+    }
+
+    // Background Music (xmas.mp3)
+    function startBgm(forceReload = false) {
+      if (!state.soundOn) return;
+      if (bgmAudio && !forceReload) {
+        if (bgmAudio.paused) bgmAudio.play().catch(() => {});
+        return;
+      }
+      if (bgmAudio) {
+        try { bgmAudio.pause(); } catch (e) {}
+        bgmAudio = null;
+      }
+      bgmAudio = playAudioFromCandidates('bgm', {
+        loop: true,
+        volume: 0.30,
+        onAllFail: () => { bgmAudio = null; }
+      });
+    }
+
+    function pauseBgm() {
+      if (bgmAudio && !bgmAudio.paused) {
+        try { bgmAudio.pause(); } catch (e) {}
+      }
+    }
+
+    // Mission 2 Melting Timer Sound (melt.mp3)
+    function startMeltSound() {
+      meltShouldPlay = true;
+      if (!state.soundOn) return;
+      stopMeltSound(false);
+      meltShouldPlay = true;
+      meltAudio = playAudioFromCandidates('melt', {
+        loop: true,
+        volume: 0.48,
+        onAllFail: () => { meltAudio = null; }
+      });
+    }
+
+    function stopMeltSound(clearFlag = true) {
+      if (clearFlag) meltShouldPlay = false;
+      if (meltAudio) {
+        try {
+          meltAudio.pause();
+          meltAudio.currentTime = 0;
+        } catch (e) {}
+        meltAudio = null;
+      }
+    }
+
+    // Unlock Web Audio API & start BGM on first tap/click for iPad Safari & Chromebook
     function unlockAudioForMobile() {
       const unlock = () => {
         const ctx = getAudioCtx();
         if (ctx && ctx.state === 'suspended') {
           ctx.resume().catch(() => {});
         }
+        if (state.soundOn) startBgm();
         window.removeEventListener('pointerdown', unlock);
         window.removeEventListener('touchstart', unlock);
       };
@@ -1981,7 +2186,7 @@
       window.addEventListener('touchstart', unlock, { passive: true });
     }
 
-    function playSound(type) {
+    function playSynthSound(type) {
       if (!state.soundOn) return;
       const ctx = getAudioCtx();
       if (!ctx) return;
@@ -2059,6 +2264,30 @@
       } catch (e) {}
     }
 
+    function playSound(type) {
+      if (!state.soundOn) return;
+      const customMap = {
+        boom: { key: 'bomb', fallback: 'boom', vol: 0.9 },
+        hohoho: { key: 'hohoho', fallback: 'chime', vol: 0.95 },
+        stamp: { key: 'stamp', fallback: 'stamp', vol: 0.9 },
+        ice: { key: 'ice', fallback: 'collect', vol: 0.85 },
+        correct34: { key: 'correct34', fallback: 'chime', vol: 0.85 },
+        wrong34: { key: 'wrong34', fallback: 'buzzer', vol: 0.85 },
+        jump: { key: 'jump', fallback: 'jump', vol: 0.8 }
+      };
+
+      const mapped = customMap[type];
+      if (mapped) {
+        playAudioFromCandidates(mapped.key, {
+          loop: false,
+          volume: mapped.vol,
+          onAllFail: () => playSynthSound(mapped.fallback)
+        });
+      } else {
+        playSynthSound(type);
+      }
+    }
+
     function speakWord(text) {
       try {
         if (!('speechSynthesis' in window)) return;
@@ -2074,6 +2303,13 @@
     function toggleSound() {
       state.soundOn = !state.soundOn;
       document.getElementById('hudSoundBtn').textContent = state.soundOn ? '🔊' : '🔇';
+      if (state.soundOn) {
+        startBgm();
+        if (meltShouldPlay) startMeltSound();
+      } else {
+        pauseBgm();
+        stopMeltSound(false);
+      }
     }
 
     /* =========================================================================
@@ -2248,7 +2484,7 @@
         }
         grid.appendChild(slot);
       });
-      if (newlyStampedId) playSound('stamp');
+      if (newlyStampedId) playSound('stamp'); // stamp.mp3
       openModal('passportModal');
     }
 
@@ -2443,6 +2679,7 @@
         state.playerName = nameVal;
         state.startTimeMs = Date.now();
         updateTopHud();
+        startBgm();
         playSound('fanfare');
         showScreen('mapScreen');
         renderMapPins();
@@ -2531,9 +2768,10 @@
     }
 
     /* =========================================================================
-       8. MISSION DISPATCHER, COMPLETION & FINALE CERTIFICATE
+       8. MISSION COVER SCREEN, DISPATCHER, COMPLETION & FINALE CERTIFICATE
        ========================================================================= */
     function cleanupCurrentMission() {
+      stopMeltSound(true);
       if (typeof state.activeCleanup === 'function') {
         try { state.activeCleanup(); } catch (e) {}
         state.activeCleanup = null;
@@ -2564,8 +2802,60 @@
       );
 
       const content = document.getElementById('missionContent');
-      content.innerHTML = '';
+      showMissionCover(stopId, content);
+    }
 
+    function showMissionCover(stopId, container) {
+      const stop = STOPS.find((s) => s.id === stopId) || STOPS[0];
+      document.getElementById('hudMissionStatus').textContent = `${stop.icon} Mission ${stop.id}: ${stop.name} ${stop.zh}`;
+      elfSay(`Mission ${stop.id}: ${stop.title}! Press START when you're ready!<br>第 ${stop.id} 關「${stop.titleZh}」！準備好就按下「開始任務」吧！`);
+
+      container.innerHTML = `
+        <div class="mission-cover-screen" id="missionCoverScreen">
+          <img id="missionCoverImg" class="mission-cover-img" alt="Mission ${stop.id} Cover" />
+          <div class="mission-cover-fallback">
+            <div style="font-size:4rem; margin-bottom:6px;">${stop.icon}</div>
+            <div style="font-size:1.15rem; font-weight:700; color:#9be2ff; letter-spacing:1px;">
+              MISSION ${stop.id} • ${stop.name.toUpperCase()} (${stop.zh})
+            </div>
+            <h2 class="festive-title" style="font-size:clamp(2.3rem, 4.8vw, 3.6rem); margin:8px 0 4px; color:var(--gold-light);">
+              ${stop.title}
+            </h2>
+            <div style="font-size:1.35rem; font-weight:700; color:#ffffff;">
+              ${stop.titleZh}
+            </div>
+          </div>
+          <div class="mission-cover-cta">
+            <button id="missionCoverStartBtn" class="btn btn-green glow-pulse mission-cover-start-btn">
+              ▶ Start 開始任務
+            </button>
+          </div>
+        </div>
+      `;
+
+      const coverScreen = document.getElementById('missionCoverScreen');
+      const coverImg = document.getElementById('missionCoverImg');
+      loadAssetWithFallback(
+        coverImg,
+        ASSETS.missionCovers[stopId],
+        () => {
+          coverImg.style.display = 'none';
+          coverScreen.classList.remove('has-cover-img');
+        },
+        () => {
+          coverImg.style.display = 'block';
+          coverScreen.classList.add('has-cover-img');
+        }
+      );
+
+      document.getElementById('missionCoverStartBtn').onclick = () => {
+        playSound('chime');
+        launchMissionGameplay(stopId, container);
+      };
+    }
+
+    function launchMissionGameplay(stopId, content) {
+      content.innerHTML = '';
       if (stopId === 1) runMission1(content);
       else if (stopId === 2) runMission2(content);
       else if (stopId === 3) runMission3(content);
@@ -2690,7 +2980,6 @@
       const drawPhotoAndName = () => {
         if (hasCustom) {
           ctx.drawImage(certBg, 0, 0, c.width, c.height);
-          // Name centered on the red horizontal line
           ctx.fillStyle = '#b5121b';
           ctx.font = `700 ${Math.round(c.height * 0.082)}px "Mountains of Christmas", "Noto Sans TC", sans-serif`;
           ctx.textAlign = 'center';
@@ -2720,7 +3009,6 @@
           const pImg = new Image();
           pImg.onload = () => {
             if (hasCustom) {
-              // Upper-left wreath frame center-cropped
               const fx = c.width * 0.090;
               const fy = c.height * 0.132;
               const fw = c.width * 0.143;
@@ -2764,7 +3052,7 @@
     }
 
     /* =========================================================================
-       MISSION 1: TAIWAN — MIDNIGHT SANTA SEARCH (CLASSIC SMALLER FLASHLIGHT)
+       MISSION 1: TAIWAN — MIDNIGHT SANTA SEARCH (hohoho.mp3 + bomp.mp3)
        ========================================================================= */
     function runMission1(container) {
       elfSay('Taiwan Stop! Find 10 hidden Santas and avoid 5 bombs!<br>第一站台灣！用手電筒找出躲起來的 10 個聖誕老公公，小心不要點到 5 顆炸彈喔！');
@@ -2785,7 +3073,6 @@
       const popupSleigh = document.getElementById('m1PopupSleigh');
       const popupText = document.getElementById('m1PopupText');
 
-      // Load Santa riding his sleigh (uses uploaded sleigh.png with SVG fallback)
       const popSleighImg = new Image();
       popSleighImg.style.cssText = 'width:100%;height:100%;object-fit:contain;';
       loadAssetWithFallback(
@@ -2836,7 +3123,7 @@
           if (isSanta) {
             el.classList.add('found');
             santasFound++;
-            playSound('chime');
+            playSound('hohoho'); // hohoho.mp3
             updateHud();
             showSantaSleighPopup();
             if (santasFound === 7) elfSay('Only 3 Santas left! Flashlight beam got smaller!<br>只剩最後 3 個聖誕老公公！手電筒光圈變小囉，加油！');
@@ -2849,7 +3136,7 @@
           } else {
             el.classList.add('found');
             hearts--;
-            playSound('boom');
+            playSound('boom'); // bomp.mp3
             arena.style.boxShadow = '0 0 40px #ff3333 inset';
             setTimeout(() => { arena.style.boxShadow = ''; }, 300);
             updateHud();
@@ -2861,7 +3148,6 @@
           }
         };
 
-        // Use pointerdown so clicks and touch taps register immediately without drag cancellation
         el.addEventListener('pointerdown', handlePick);
         arena.appendChild(el);
       }
@@ -2896,7 +3182,7 @@
     }
 
     /* =========================================================================
-       MISSION 2: JAPAN — SNOWY WORD SCRAMBLE (ICE BLOCKS IN ANSWER BOXES + MELTING SNOWMAN)
+       MISSION 2: JAPAN — SNOWY WORD SCRAMBLE (ice.mp3 + melt.mp3)
        ========================================================================= */
     function runMission2(container) {
       const words = [...(VOCAB_BY_GRADE[state.grade] || VOCAB_BY_GRADE['1-2'])];
@@ -2971,7 +3257,7 @@
         slotsEl.innerHTML = '';
         tilesEl.innerHTML = '';
 
-        slots.forEach((slotObj, sIdx) => {
+        slots.forEach((slotObj) => {
           const div = document.createElement('div');
           if (slotObj.isSpace) {
             div.className = 'm2-slot space';
@@ -2983,7 +3269,7 @@
               div.onclick = () => {
                 tiles[slotObj.tileIdx].used = false;
                 slotObj.tileIdx = null;
-                playSound('collect');
+                playSound('ice'); // ice.mp3
                 renderRoundBoard();
               };
             }
@@ -3003,7 +3289,7 @@
             if (!emptySlot) return;
             t.used = true;
             emptySlot.tileIdx = tIdx;
-            playSound('collect');
+            playSound('ice'); // ice.mp3
             renderRoundBoard();
             checkWord();
           };
@@ -3018,6 +3304,7 @@
         const built = slots.map((s) => (s.isSpace ? ' ' : tiles[s.tileIdx].ch)).join('');
         if (built.toLowerCase() === currentWord.toLowerCase()) {
           clearInterval(roundTimer);
+          stopMeltSound(true);
           playSound('chime');
           if (firstTry) streak++;
           wordIdx++;
@@ -3063,12 +3350,14 @@
         renderSnowman(timeLeft);
         renderRoundBoard();
         speakWord(currentWord);
+        startMeltSound(); // melt.mp3
 
         roundTimer = setInterval(() => {
           timeLeft--;
           renderSnowman(timeLeft);
           if (timeLeft <= 0) {
             clearInterval(roundTimer);
+            stopMeltSound(true);
             playSound('buzzer');
             firstTry = false;
             streak = 0;
@@ -3083,16 +3372,19 @@
         slots.forEach((s) => { if (!s.isSpace) s.tileIdx = null; });
         tiles.forEach((t) => { t.used = false; });
         tiles.sort(() => Math.random() - 0.5);
-        playSound('collect');
+        playSound('ice');
         renderRoundBoard();
       };
 
       startWordRound(true);
-      state.activeCleanup = () => { if (roundTimer) clearInterval(roundTimer); };
+      state.activeCleanup = () => {
+        if (roundTimer) clearInterval(roundTimer);
+        stopMeltSound(true);
+      };
     }
 
     /* =========================================================================
-       MISSION 3: SOUTH KOREA — BLIZZARD MATCH BLITZ (FAST FLYING CARDS)
+       MISSION 3: SOUTH KOREA — BLIZZARD MATCH BLITZ (xmascorrect.mp3 + xmaswrong.mp3)
        ========================================================================= */
     function runMission3(container) {
       const words = [...(VOCAB_BY_GRADE[state.grade] || VOCAB_BY_GRADE['1-2'])];
@@ -3180,7 +3472,7 @@
               matched++;
               combo++;
               bonusPts += 15 * Math.min(3, combo);
-              playSound('chime');
+              playSound('correct34'); // xmascorrect.mp3
               updateHud();
 
               if (matched >= words.length) {
@@ -3191,7 +3483,7 @@
               selectedCard = null;
               combo = 0;
               updateHud();
-              playSound('buzzer');
+              playSound('wrong34'); // xmaswrong.mp3
               first.el.classList.remove('selected');
               first.el.classList.add('wrong');
               cardObj.el.classList.add('wrong');
@@ -3236,7 +3528,7 @@
     }
 
     /* =========================================================================
-       MISSION 4: ALASKA — SLEIGH CATCH FRENZY (PLAY ALL 3 LEVELS: 50 -> 100 -> 150)
+       MISSION 4: ALASKA — SLEIGH CATCH FRENZY (xmascorrect.mp3 + xmaswrong.mp3 + bomp.mp3)
        ========================================================================= */
     function runMission4(container) {
       const LEVELS = [
@@ -3265,7 +3557,6 @@
       resizeCanvas();
       window.addEventListener('resize', resizeCanvas);
 
-      // Preload sleigh & sample Christmas vocab photos
       const sleighImg = new Image();
       sleighImg.loaded = false;
       loadAssetWithFallback(sleighImg, ASSETS.sleigh, null, () => { sleighImg.loaded = true; });
@@ -3357,7 +3648,6 @@
 
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-        // Screen shake on bomb hit
         ctx.save();
         if (stunFrames > 35) {
           ctx.translate((Math.random() - 0.5) * 14, (Math.random() - 0.5) * 14);
@@ -3369,7 +3659,6 @@
           const it = items[i];
           it.y += it.vy;
 
-          // Draw falling item
           if (it.type === 'xmas' && it.imgRef && it.imgRef.loaded) {
             ctx.save();
             ctx.beginPath();
@@ -3390,7 +3679,6 @@
             ctx.fillText(it.emoji, it.x, it.y);
           }
 
-          // Catch detection
           if (
             it.y + it.size / 2 >= sleighY &&
             it.y - it.size / 2 <= sleighY + sleigh.h &&
@@ -3399,25 +3687,24 @@
             items.splice(i, 1);
             if (it.type === 'xmas') {
               score += 5;
-              playSound('collect');
+              playSound('correct34'); // xmascorrect.mp3
               popups.push({ x: it.x, y: sleighY, text: '+5', color: '#7dffb3', life: 40 });
             } else if (it.type === 'gold') {
               score += 10;
-              playSound('chime');
+              playSound('correct34'); // xmascorrect.mp3
               popups.push({ x: it.x, y: sleighY, text: '+10 ⭐', color: '#ffe28a', life: 48 });
             } else if (it.type === 'distract') {
               score = Math.max(0, score - 1);
-              playSound('buzzer');
+              playSound('wrong34'); // xmaswrong.mp3
               popups.push({ x: it.x, y: sleighY, text: '-1', color: '#ff8a8a', life: 40 });
             } else if (it.type === 'bomb') {
               score = Math.max(0, score - 10);
               stunFrames = 55;
-              playSound('boom');
+              playSound('boom'); // bomp.mp3
               popups.push({ x: it.x, y: sleighY, text: '-10 💥', color: '#ff4d4d', life: 50 });
             }
             updateHud();
 
-            // Check level completion
             if (score >= lv.target) {
               if (lvlIdx < LEVELS.length - 1) {
                 lvlIdx++;
@@ -3440,7 +3727,6 @@
           if (it.y > canvas.height + 60) items.splice(i, 1);
         }
 
-        // Draw Sleigh
         ctx.save();
         if (stunFrames > 0 && Math.floor(stunFrames / 5) % 2 === 0) ctx.globalAlpha = 0.45;
         if (sleighImg.loaded) {
@@ -3453,7 +3739,6 @@
         }
         ctx.restore();
 
-        // Floating Score Popups
         for (let i = popups.length - 1; i >= 0; i--) {
           const p = popups[i];
           p.y -= 1.6;
@@ -3467,7 +3752,6 @@
           ctx.globalAlpha = 1;
         }
 
-        // Level Banner Overlay
         if (bannerTimer > 0) {
           ctx.fillStyle = 'rgba(9, 24, 46, 0.88)';
           ctx.fillRect(canvas.width / 2 - 280, canvas.height / 2 - 50, 560, 100);
@@ -3495,7 +3779,7 @@
     }
 
     /* =========================================================================
-       MISSION 5: ARCTIC OCEAN — SUPER SANTA ICE RUN (4 GREEN + 2 ICE BLOCKS, 5 QUESTIONS)
+       MISSION 5: ARCTIC OCEAN — SUPER SANTA ICE RUN (jump.mp3)
        ========================================================================= */
     const MISSION5_QUESTIONS = {
       '1-2': [
@@ -3552,7 +3836,6 @@
       const grade = state.grade || '1-2';
       const totalBlocks = 5;
 
-      // Preload 4 green jumping block images (green_block4 falls back to green_block1) & 2 ice question block images
       const greenImgs = ASSETS.greenBlocks.map((src, i) => {
         const img = new Image();
         img.loaded = false;
@@ -3598,16 +3881,12 @@
       resizeCanvas();
       window.addEventListener('resize', resizeCanvas);
 
-      // Balanced vertical Mario climb layout (adapts cleanly to iPad portrait/landscape & Chromebooks)
       const worldH = 1660;
       const getTowerW = () => Math.min(920, Math.max(330, canvas.width - 28));
       const getTowerLeft = () => (canvas.width - getTowerW()) / 2;
 
-      // Relative width (rw) & position (rx) keep every jump fair and reachable on any screen
       const greenPlatforms = [
-        // Wide starting floor at bottom
         { rx: 0.03, y: worldH - 64, rw: 0.94, h: 44, imgIdx: 0 },
-        // Fair, engaging vertical zig-zag platforms (~120px apart) with 3 gentle moving blocks
         { rx: 0.08, y: worldH - 185, rw: 0.28, h: 38, imgIdx: 1 },
         { rx: 0.56, y: worldH - 305, rw: 0.30, h: 38, imgIdx: 2 },
         { rx: 0.22, y: worldH - 425, rw: 0.26, h: 38, imgIdx: 3, movingX: true, baseRx: 0.22, amp: 0.11, phase: 0, dx: 0 },
@@ -3622,7 +3901,6 @@
         { rx: 0.34, y: worldH - 1500, rw: 0.34, h: 42, imgIdx: 0 }
       ];
 
-      // 5 Scattered Glowing Ice Question Blocks positioned above safe platforms
       const iceQuestionBlocks = [
         { id: 0, rx: 0.68, y: worldH - 405, w: 66, h: 66, imgIdx: 0, solved: false, cpPlatIdx: 2 },
         { id: 1, rx: 0.22, y: worldH - 765, w: 66, h: 66, imgIdx: 1, solved: false, cpPlatIdx: 5 },
@@ -3669,7 +3947,6 @@
       window.addEventListener('keydown', onKD);
       window.addEventListener('keyup', onKU);
 
-      // Multi-touch pointer controls for iPad & Chromebook touchscreens
       function bindBtn(id, code, isJump = false) {
         const el = document.getElementById(id);
         const start = e => {
@@ -3694,7 +3971,6 @@
 
       function openQuiz(block) {
         paused = true;
-        // Release movement keys so Santa doesn't keep sliding after modal closes
         keys['ArrowLeft'] = false;
         keys['ArrowRight'] = false;
         keys['KeyA'] = false;
@@ -3705,7 +3981,6 @@
         const pass = () => {
           block.solved = true;
           solved++;
-          // Save checkpoint on the safe platform beneath this Ice Question Block
           const cpPlat = greenPlatforms[block.cpPlatIdx];
           if (cpPlat && cpPlat.y - player.h - 4 < checkpoint.y) {
             checkpoint = { rx: cpPlat.rx + cpPlat.rw * 0.45, y: cpPlat.y - player.h - 4 };
@@ -3848,7 +4123,6 @@
           else if (keys['ArrowRight'] || keys['KeyD']) player.vx = moveSpeed;
           else player.vx *= 0.8;
 
-          // Update moving platforms first & record horizontal delta
           for (const p of greenPlatforms) {
             if (p.movingX) {
               const oldRx = p.rx;
@@ -3858,7 +4132,6 @@
             }
           }
 
-          // Coyote time & jump buffer + Candy-Cane Double Jump
           if (player.onGround) {
             player.coyoteFrames = 8;
             player.jumpsLeft = 2;
@@ -3874,12 +4147,12 @@
               player.coyoteFrames = 0;
               player.jumpsLeft = 1;
               player.jumpBuffer = 0;
-              playSound('jump');
+              playSound('jump'); // jump.mp3
             } else if (player.jumpsLeft > 0) {
               player.vy = -14.2;
               player.jumpsLeft--;
               player.jumpBuffer = 0;
-              playSound('jump');
+              playSound('jump'); // jump.mp3
             }
           }
 
@@ -3906,7 +4179,6 @@
             }
           }
 
-          // Auto-rescue to latest checkpoint if Santa slips far down after earning a checkpoint
           if (solved > 0 && player.y > checkpoint.y + 390) {
             player.x = tLeft + checkpoint.rx * towerW;
             player.y = checkpoint.y;
@@ -3918,7 +4190,6 @@
             player.onGround = true;
           }
 
-          // Trigger question when Santa bumps underneath OR jumps into a scattered Ice Question Block
           for (const b of iceQuestionBlocks) {
             const bx = tLeft + b.rx * towerW;
             if (
@@ -3937,11 +4208,9 @@
           if (frameTick % 12 === 0) updateHud();
         }
 
-        // Smooth vertical camera following Santa upward
         const camY = Math.max(0, Math.min(worldH - canvas.height, player.y - canvas.height * 0.54));
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-        // Subtle side tower rails for Mario vertical clarity
         ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
         ctx.fillRect(tLeft, 0, 4, canvas.height);
         ctx.fillRect(tLeft + towerW - 4, 0, 4, canvas.height);
@@ -3949,7 +4218,6 @@
         ctx.save();
         ctx.translate(0, -camY);
 
-        // Draw Green Jumping Blocks vertically
         for (const p of greenPlatforms) {
           const px = tLeft + p.rx * towerW;
           const pw = p.rw * towerW;
@@ -3967,7 +4235,6 @@
           }
         }
 
-        // Draw 5 Scattered Ice Question Blocks
         for (const b of iceQuestionBlocks) {
           const bx = tLeft + b.rx * towerW;
           const bob = b.solved ? 0 : Math.sin(frameTick * 0.08 + b.id) * 4;
@@ -3990,14 +4257,12 @@
           ctx.fillText(b.solved ? '✅' : '🎅?', bx + b.w / 2, b.y + bob + 43);
         }
 
-        // Draw Santa Player
         ctx.font = '46px Fredoka';
         ctx.textAlign = 'center';
         ctx.fillText('🎅', player.x + player.w / 2, player.y + 44);
 
         ctx.restore();
 
-        // Next Ice Block directional guide pill at top of canvas (when next target is off-screen above)
         const nextBlock = iceQuestionBlocks.find(b => !b.solved);
         if (nextBlock) {
           const targetScreenY = nextBlock.y - camY;
@@ -4072,7 +4337,6 @@
         renderMsg();
       }
 
-      // Clickable Top Cipher Key (replaces bottom A-Z keyboard)
       const keyGrid = document.getElementById('m6KeyGrid');
       alpha.forEach(c => {
         const btn = document.createElement('button');
@@ -4083,7 +4347,6 @@
         keyGrid.appendChild(btn);
       });
 
-      // Group words so TAIWAN! (and every word) stays together on one row
       function renderMsg() {
         const row = document.getElementById('m6Msg');
         row.innerHTML = '';
@@ -4168,6 +4431,7 @@
         if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
         if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
         if (waveRaf) { cancelAnimationFrame(waveRaf); waveRaf = null; }
+        if (state.soundOn) startBgm();
       }
 
       function renderStep() {
@@ -4383,6 +4647,7 @@
             if (!recording) {
               try {
                 if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('no-mic');
+                pauseBgm(); // Pause xmas.mp3 during voice recording
                 micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
                 const ctx = getAudioCtx();
                 if (ctx) {
@@ -4407,12 +4672,14 @@
                   audioUrl = URL.createObjectURL(new Blob(chunks, { type: blobType }));
                   playBtn.disabled = false;
                   statusEl.textContent = '錄音完成！可以按「聽聽看」或直接送給聖誕老公公領取證書！';
+                  if (state.soundOn) startBgm();
                 };
                 recorder.start();
                 recording = true;
                 recBtn.textContent = '⏹ Stop 停止錄音';
                 statusEl.textContent = '錄音中... 請大聲又清楚地唸出來喔！';
               } catch (err) {
+                if (state.soundOn) startBgm();
                 statusEl.textContent = '免麥克風模式！直接大聲唸出來，再按「送出祝福領證書」吧！';
               }
             } else {
@@ -4433,7 +4700,7 @@
     }
 
     /* =========================================================================
-       10. BOOTSTRAP ON WINDOW LOAD
+       9. BOOTSTRAP ON WINDOW LOAD
        ========================================================================= */
     window.onload = function () {
       unlockAudioForMobile();
