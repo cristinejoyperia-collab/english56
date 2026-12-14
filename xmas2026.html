@@ -10101,6 +10101,104 @@ Open your existing HTML file on GitHub, click the pencil icon (Edit this file), 
 
 If your browser still won't let you download or copy from the preview, let me know and I can upload the file directly to your Google Drive instead.
 
+Using the code, use the bgm.mp3 as the music for the entire game, correctxmas.mp3 for correct answer and wrongxmas.mp3 for wrong answers
+
+Your HTML file is ready
+
+HTML icon
+xmas2026-v4
+ HTML 
+xmas2026-v4.html updates all game music and answer feedback sounds while keeping every previous fix intact:   
+xmas2026-v3.html
+
+Game-Wide Background Music (bgm.mp3): Set ./assets/bgm.mp3 as the primary background track (replacing xmas.mp3). Updated unlockAudioForMobile() and startBgm() so bgm.mp3 begins immediately or on the student's very first tap, click, or keypress and loops continuously across all screens and missions (pausing only during Mission 7's microphone recording and resuming right after).   
+xmas2026-v3.html
++ 1
+
+Correct Answer Sound (correctxmas.mp3): Set ./assets/correctxmas.mp3 as the primary correct-answer sound and wired it across all gameplay checks:
+
+Mission 1 (Taiwan): Finding Santas 1–9 (hohoho.mp3 still plays once all 10 Santas are found).   
+xmas2026-v3.html
+
+Mission 2 (Japan): Spelling a word correctly.   
+xmas2026-v3.html
+
+Mission 3 (South Korea): Matching a photo and word card.   
+xmas2026-v3.html
+
+Mission 4 (Alaska): Catching Christmas items (+5) and gold stars (+10).   
+xmas2026-v3.html
+
+Mission 5 (Arctic Ocean): Answering an Ice Question Block correctly.   
+xmas2026-v3.html
+
+Mission 6 (Svalbard): Decoding the cipher correctly.   
+xmas2026-v3.html
+
+Wrong Answer Sound (wrongxmas.mp3): Set ./assets/wrongxmas.mp3 as the primary wrong-answer sound and wired it to every wrong answer and timeout across Missions 1–6 (wrong word spelling or melted snowman in Japan, mismatched cards in Korea, catching distractors in Alaska, incorrect answers in all 3 grade bands of the Arctic Ice Block quizzes, and wrong letters in the Svalbard cipher). Bombs still play bomp.mp3 / bomb.mp3.   
+xmas2026-v3.html
++ 1
+
+GitHub assets/ Audio Checklist
+Place these lowercase MP3 files inside your assets/ folder on GitHub:   
+xmas2026-v3.html
+
+Filename	Plays When
+bgm.mp3	Entire game background music (loops continuously)
+correctxmas.mp3	Every correct answer across Missions 1–6
+wrongxmas.mp3	Every wrong answer / timeout across Missions 1–6
+sleigh.mp3	
+Sleigh flying between stops on the map 
+xmas2026-v3.html
+
+bomb.mp3 (or bomp.mp3)	
+Hitting a bomb in Mission 1 or Mission 4 
+xmas2026-v3.html
+
+hohoho.mp3	
+Finding all 10 Santas in Mission 1 
+xmas2026-v3.html
+
+ice.mp3	
+Clicking each ice letter tile in Mission 2 
+xmas2026-v3.html
+
+melt.mp3	
+Melting snowman countdown timer in Mission 2 
+xmas2026-v3.html
+
+stamp.mp3	
+Passport stamp animation 
+xmas2026-v3.html
+
+jump.mp3	
+Jumping in Mission 5 
+xmas2026-v3.html
+
+To upload to GitHub, open xmas2026-v4.html above, click ⋮ → Download (or copy all with Ctrl + A / Ctrl + C into your GitHub file editor), and commit the change.   
+image_9769fe.png
+
+the melt and ice sound effect must be played in mission 3 only, the rest of the mission do not play this sound effects. The ho ho ho sound effect will be played only after the students found ALL the 10 Santa Claus.
+
+Your HTML file is ready
+
+HTML icon
+xmas2026-v5
+ HTML 
+xmas2026-v5.html enforces your updated audio rules while keeping bgm.mp3, correctxmas.mp3, wrongxmas.mp3, and all earlier fixes intact:   
+xmas2026-v4.html
+
+melt.mp3 & ice.mp3 locked to Mission 3 only: Removed melt.mp3 and ice.mp3 from Mission 2 (Japan) and moved them strictly into Mission 3 (South Korea). Added hard guards inside startMeltSound(), playSound('ice'), toggleSound(), and showScreen() so neither sound can play in Missions 1, 2, 4, 5, 6, 7, or on the map, along with async audio cancellation (_cancelled) and timer cleanup so melt.mp3 stops immediately the moment Mission 3 ends or is exited.   
+xmas2026-v4.html
+
+hohoho.mp3 strictly after all 10 Santa Clauses are found: Kept hohoho.mp3 locked inside if (santasFound === 10) in Mission 1 (Taiwan) and added a Mission 1 guard inside playSound(). Finding Santas 1–9 plays correctxmas.mp3, and hohoho.mp3 triggers only when the 10th and final Santa Claus is found.   
+xmas2026-v4.html
+
+No background sound leaks: Added cleanup tracking for all delayed round/restart timers in Missions 1 and 2 so leaving a mission early never triggers leftover audio.
+
+If you decide later that melt.mp3 and ice.mp3 should go back to Mission 2 (Japan — the melting snowman word scramble) instead of Mission 3 (South Korea — the flying card match), just let me know and I can swap that in seconds.   
+xmas2026-v4.html
+
 
 
 
@@ -10109,7 +10207,7 @@ If your browser still won't let you download or copy from the preview, let me kn
 
 Gemini is AI and can make mistakes.
 
-Investigating why the archive download lacked a direct code viewing option
+Debugging audio triggers for mission three
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -11793,15 +11891,15 @@ Investigating why the archive download lacked a direct code viewing option
    },
    // Game music & sound effects
    audio: {
-    bgm: './assets/xmas.mp3',
+    bgm: './assets/bgm.mp3',
     sleigh: './assets/sleigh.mp3',
     bomb: './assets/bomp.mp3',
     hohoho: './assets/hohoho.mp3',
     stamp: './assets/stamp.mp3',
     melt: './assets/melt.mp3',
     ice: './assets/ice.mp3',
-    correct34: './assets/xmascorrect.mp3',
-    wrong34: './assets/xmaswrong.mp3',
+    correct: './assets/correctxmas.mp3',
+    wrong: './assets/wrongxmas.mp3',
     jump: './assets/jump.mp3'
    },
    stamps: {
@@ -11979,7 +12077,9 @@ Investigating why the archive download lacked a direct code viewing option
     ['.png', '.jpg', '.jpeg', '.gif', '.webp'].forEach((e) => pushUnique(localAssetMap[base + e]));
    }
    const AUDIO_ALIASES = {
-    'xmas.mp3': ['bgm.mp3', 'background.mp3', 'bg_music.mp3', 'christmas.mp3', 'music.mp3'],
+    'bgm.mp3': ['xmas.mp3', 'background.mp3', 'bg_music.mp3', 'christmas.mp3', 'music.mp3'],
+    'correctxmas.mp3': ['xmascorrect.mp3', 'correct.mp3', 'correct_xmas.mp3'],
+    'wrongxmas.mp3': ['xmaswrong.mp3', 'wrong.mp3', 'wrong_xmas.mp3'],
     'sleigh.mp3': ['sleigh_fly.mp3', 'sleigh_flying.mp3', 'sleighbells.mp3', 'sleigh_bells.mp3', 'fly.mp3'],
     'bomp.mp3': ['bomb.mp3', 'boom.mp3', 'explosion.mp3'],
     'hohoho.mp3': ['ho_ho_ho.mp3', 'hohoho_santa.mp3', 'santa.mp3', 'santa_laugh.mp3'],
@@ -12186,10 +12286,12 @@ Investigating why the archive download lacked a direct code viewing option
    const candidates = cached ? [cached] : getCandidateUrls(assetPath);
    let idx = 0;
    const audio = new Audio();
+   audio._cancelled = false;
    audio.loop = loop;
    audio.volume = volume;
    audio.preload = 'auto';
    function tryNext() {
+    if (audio._cancelled) return;
     if (idx >= candidates.length) {
      audio.onerror = null;
      audio.oncanplay = null;
@@ -12202,10 +12304,15 @@ Investigating why the archive download lacked a direct code viewing option
     const p = audio.play();
     if (p && typeof p.then === 'function') {
      p.then(() => {
+      if (audio._cancelled) {
+       try { audio.pause(); audio.currentTime = 0; } catch (e) {}
+       return;
+      }
       resolvedAudioUrls[audioKey] = url;
       audio.onerror = null;
       if (onLoaded) onLoaded(audio);
      }).catch((err) => {
+      if (audio._cancelled) return;
       if (err && err.name === 'NotAllowedError') return;
       tryNext();
      });
@@ -12214,10 +12321,10 @@ Investigating why the archive download lacked a direct code viewing option
    tryNext();
    return audio;
   }
-  // Background Music (xmas.mp3)
+  // Background Music (bgm.mp3) — loops continuously throughout the entire game
   function startBgm(forceReload = false) {
    if (!state.soundOn) return;
-   if (bgmAudio && !forceReload) {
+   if (bgmAudio && !forceReload && !bgmAudio.error) {
     if (bgmAudio.paused) bgmAudio.play().catch(() => {});
     return;
    }
@@ -12236,8 +12343,12 @@ Investigating why the archive download lacked a direct code viewing option
     try { bgmAudio.pause(); } catch (e) {}
    }
   }
-  // Mission 2 Melting Timer Sound (melt.mp3)
+  // Mission 3 Only: Melt Sound (melt.mp3) — strictly disabled in all other missions
   function startMeltSound() {
+   if (state.currentMissionId !== 3) {
+    stopMeltSound(true);
+    return;
+   }
    meltShouldPlay = true;
    if (!state.soundOn) return;
    stopMeltSound(false);
@@ -12251,6 +12362,8 @@ Investigating why the archive download lacked a direct code viewing option
   function stopMeltSound(clearFlag = true) {
    if (clearFlag) meltShouldPlay = false;
    if (meltAudio) {
+    meltAudio._cancelled = true;
+    meltAudio.onerror = null;
     try {
      meltAudio.pause();
      meltAudio.currentTime = 0;
@@ -12258,19 +12371,24 @@ Investigating why the archive download lacked a direct code viewing option
     meltAudio = null;
    }
   }
-  // Unlock Web Audio API & start BGM on first tap/click for iPad Safari & Chromebook
+  // Unlock Web Audio API & start bgm.mp3 on first interaction (or immediately if browser permits)
   function unlockAudioForMobile() {
+   if (state.soundOn) startBgm();
    const unlock = () => {
     const ctx = getAudioCtx();
     if (ctx && ctx.state === 'suspended') {
      ctx.resume().catch(() => {});
     }
     if (state.soundOn) startBgm();
-    window.removeEventListener('pointerdown', unlock);
-    window.removeEventListener('touchstart', unlock);
+    if (bgmAudio && !bgmAudio.paused) {
+     window.removeEventListener('pointerdown', unlock);
+     window.removeEventListener('touchstart', unlock);
+     window.removeEventListener('keydown', unlock);
+    }
    };
    window.addEventListener('pointerdown', unlock, { passive: true });
    window.addEventListener('touchstart', unlock, { passive: true });
+   window.addEventListener('keydown', unlock, { passive: true });
   }
   function playSynthSound(type) {
    if (!state.soundOn) return;
@@ -12373,14 +12491,19 @@ Investigating why the archive download lacked a direct code viewing option
   }
   function playSound(type) {
    if (!state.soundOn) return;
+   // Enforce strict mission-only sound rules
+   if (type === 'ice' && state.currentMissionId !== 3) return;
+   if (type === 'hohoho' && state.currentMissionId !== 1) return;
    const customMap = {
     sleigh: { key: 'sleigh', fallback: 'sleigh', vol: 0.9 },
     boom: { key: 'bomb', fallback: 'boom', vol: 0.9 },
     hohoho: { key: 'hohoho', fallback: 'fanfare', vol: 0.95 },
     stamp: { key: 'stamp', fallback: 'stamp', vol: 0.9 },
     ice: { key: 'ice', fallback: 'icecrack', vol: 0.88 },
-    correct34: { key: 'correct34', fallback: 'chime', vol: 0.85 },
-    wrong34: { key: 'wrong34', fallback: 'buzzer', vol: 0.85 },
+    correct: { key: 'correct', fallback: 'chime', vol: 0.88 },
+    wrong: { key: 'wrong', fallback: 'buzzer', vol: 0.88 },
+    correct34: { key: 'correct', fallback: 'chime', vol: 0.88 },
+    wrong34: { key: 'wrong', fallback: 'buzzer', vol: 0.88 },
     jump: { key: 'jump', fallback: 'jump', vol: 0.8 }
    };
    const mapped = customMap[type];
@@ -12410,7 +12533,8 @@ Investigating why the archive download lacked a direct code viewing option
    document.getElementById('hudSoundBtn').textContent = state.soundOn ? '🔊' : '🔇';
    if (state.soundOn) {
     startBgm();
-    if (meltShouldPlay) startMeltSound();
+    if (meltShouldPlay && state.currentMissionId === 3) startMeltSound();
+    else stopMeltSound(true);
    } else {
     pauseBgm();
     stopMeltSound(false);
@@ -12766,6 +12890,7 @@ Investigating why the archive download lacked a direct code viewing option
    });
   })();
   function showScreen(screenId) {
+   if (screenId !== 'missionScreen') stopMeltSound(true);
    document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
    document.getElementById(screenId).classList.add('active');
    const hud = document.getElementById('topHud');
@@ -13185,7 +13310,7 @@ Investigating why the archive download lacked a direct code viewing option
    ========================================================================= */
   function runMission1(container) {
    elfSay('Taiwan Stop! Find 10 hidden Santas and avoid 5 bombs!<br>第一站台灣！用手電筒找出躲起來的 10 個聖誕老公公，小心不要點到 5 顆炸彈喔！');
-   let santasFound = 0, hearts = 3, timeLeft = 120, ended = false, popupTimer = null;
+   let santasFound = 0, hearts = 3, timeLeft = 120, ended = false, popupTimer = null, completeTimer = null, restartTimer = null;
    container.innerHTML = `
     <div class="m1-arena" id="m1Arena">
      <div class="m1-darkness" id="m1Dark"></div>
@@ -13246,15 +13371,15 @@ Investigating why the archive download lacked a direct code viewing option
       el.classList.add('found');
       santasFound++;
       updateHud();
-      if (santasFound >= 10) {
+      if (santasFound === 10) {
        ended = true;
-       playSound('hohoho'); // hohoho.mp3 plays once ALL 10 Santas are found!
+       playSound('hohoho'); // hohoho.mp3 plays ONLY once ALL 10 Santa Clauses are found!
        showSantaSleighPopup(`Ho! Ho! Ho! All 10 Santas Found! 全部找到了！`);
        const finalScore = 100 + timeLeft * 2 + hearts * 15;
        const finalStars = hearts === 3 ? 3 : hearts === 2 ? 2 : 1;
-       setTimeout(() => completeMission(1, finalScore, finalStars), 2200);
+       completeTimer = setTimeout(() => completeMission(1, finalScore, finalStars), 2200);
       } else {
-       playSound('chime');
+       playSound('correct'); // correctxmas.mp3 (never hohoho before all 10 are found)
        showSantaSleighPopup();
        if (santasFound === 7) elfSay('Only 3 Santas left! Flashlight beam got smaller!<br>只剩最後 3 個聖誕老公公！手電筒光圈變小囉，加油！');
       }
@@ -13268,7 +13393,7 @@ Investigating why the archive download lacked a direct code viewing option
       if (hearts <= 0) {
        ended = true;
        elfSay('Boom! Out of hearts—let’s try again!<br>碰！愛心用完了，沒關係，我們再挑戰一次台灣站！');
-       setTimeout(() => runMission1(container), 850);
+       restartTimer = setTimeout(() => runMission1(container), 850);
       }
      }
     };
@@ -13291,25 +13416,29 @@ Investigating why the archive download lacked a direct code viewing option
     updateHud();
     if (timeLeft <= 0) {
      ended = true;
-     playSound('buzzer');
+     playSound('wrong'); // wrongxmas.mp3
      elfSay('Time is up! Let’s try Taiwan again!<br>時間到囉！再試一次吧！');
-     setTimeout(() => runMission1(container), 850);
+     restartTimer = setTimeout(() => runMission1(container), 850);
     }
    }, 1000);
    state.activeCleanup = () => {
     clearInterval(timer);
     if (popupTimer) clearTimeout(popupTimer);
+    if (completeTimer) clearTimeout(completeTimer);
+    if (restartTimer) clearTimeout(restartTimer);
    };
   }
   /* =========================================================================
-   MISSION 2: JAPAN — SNOWY WORD SCRAMBLE (ice.mp3 + melt.mp3)
+   MISSION 2: JAPAN — SNOWY WORD SCRAMBLE (correctxmas.mp3 + wrongxmas.mp3)
    ========================================================================= */
   function runMission2(container) {
+   stopMeltSound(true);
    const words = [...(VOCAB_BY_GRADE[state.grade] || VOCAB_BY_GRADE['1-2'])];
    let wordIdx = 0;
    let streak = 0;
    let firstTry = true;
    let roundTimer = null;
+   let nextRoundTimer = null;
    let timeLeft = 20;
    elfSay('Japan Stop! Listen and click the ice blocks to spell each word before the snowman melts!<br>第二站日本！仔細聽發音，在雪人融化前點選冰塊拼出正確的英文單字！');
    container.innerHTML = `
@@ -13381,7 +13510,7 @@ Investigating why the archive download lacked a direct code viewing option
        div.onclick = () => {
         tiles[slotObj.tileIdx].used = false;
         slotObj.tileIdx = null;
-        playSound('ice'); // ice.mp3
+        playSound('collect');
         renderRoundBoard();
        };
       }
@@ -13400,7 +13529,7 @@ Investigating why the archive download lacked a direct code viewing option
       if (!emptySlot) return;
       t.used = true;
       emptySlot.tileIdx = tIdx;
-      playSound('ice'); // ice.mp3
+      playSound('collect');
       renderRoundBoard();
       checkWord();
      };
@@ -13413,25 +13542,24 @@ Investigating why the archive download lacked a direct code viewing option
     const built = slots.map((s) => (s.isSpace ? ' ' : tiles[s.tileIdx].ch)).join('');
     if (built.toLowerCase() === currentWord.toLowerCase()) {
      clearInterval(roundTimer);
-     stopMeltSound(true);
-     playSound('chime');
+     playSound('correct'); // correctxmas.mp3
      if (firstTry) streak++;
      wordIdx++;
      if (wordIdx >= words.length) {
       completeMission(2, 130 + streak * 20, streak >= words.length - 1 ? 3 : 2);
      } else {
       elfSay(`Great spelling! "${currentWord}"!<br>拼對了！「${currentWord}」！準備挑戰下一題！`);
-      setTimeout(() => startWordRound(true), 650);
+      nextRoundTimer = setTimeout(() => startWordRound(true), 650);
      }
     } else {
-     playSound('buzzer');
+     playSound('wrong'); // wrongxmas.mp3
      firstTry = false;
      streak = 0;
      updateHud();
      elfSay('Almost! Listen again and check the letters!<br>差一點點！按「再聽一次」檢查看看字母順序喔！');
      const board = container.querySelector('.m2-board');
      if (board) board.classList.add('shake-el');
-     setTimeout(() => {
+     nextRoundTimer = setTimeout(() => {
       if (board) board.classList.remove('shake-el');
       slots.forEach((s) => { if (!s.isSpace) s.tileIdx = null; });
       tiles.forEach((t) => { t.used = false; });
@@ -13463,18 +13591,16 @@ Investigating why the archive download lacked a direct code viewing option
     renderSnowman(timeLeft);
     renderRoundBoard();
     speakWord(currentWord);
-    startMeltSound(); // melt.mp3
     roundTimer = setInterval(() => {
      timeLeft--;
      renderSnowman(timeLeft);
      if (timeLeft <= 0) {
       clearInterval(roundTimer);
-      stopMeltSound(true);
-      playSound('buzzer');
+      playSound('wrong'); // wrongxmas.mp3
       firstTry = false;
       streak = 0;
       elfSay('Splash! The snowman melted! Restarting this word!<br>哎呀！雪人融化了！這一題重新挑戰一次喔！');
-      setTimeout(() => startWordRound(false), 750);
+      nextRoundTimer = setTimeout(() => startWordRound(false), 750);
      }
     }, 1000);
    }
@@ -13483,17 +13609,18 @@ Investigating why the archive download lacked a direct code viewing option
     slots.forEach((s) => { if (!s.isSpace) s.tileIdx = null; });
     tiles.forEach((t) => { t.used = false; });
     tiles.sort(() => Math.random() - 0.5);
-    playSound('ice');
+    playSound('collect');
     renderRoundBoard();
    };
    startWordRound(true);
    state.activeCleanup = () => {
     if (roundTimer) clearInterval(roundTimer);
+    if (nextRoundTimer) clearTimeout(nextRoundTimer);
     stopMeltSound(true);
    };
   }
   /* =========================================================================
-   MISSION 3: SOUTH KOREA — BLIZZARD MATCH BLITZ (xmascorrect.mp3 + xmaswrong.mp3)
+   MISSION 3: SOUTH KOREA — BLIZZARD MATCH BLITZ (melt.mp3 + ice.mp3 + correctxmas.mp3 + wrongxmas.mp3)
    ========================================================================= */
   function runMission3(container) {
    const words = [...(VOCAB_BY_GRADE[state.grade] || VOCAB_BY_GRADE['1-2'])];
@@ -13502,6 +13629,7 @@ Investigating why the archive download lacked a direct code viewing option
    let bonusPts = 0;
    let selectedCard = null;
    let rafId = null;
+   startMeltSound(); // melt.mp3 plays in Mission 3 ONLY
    elfSay('South Korea Stop! Click a flying PHOTO and its matching WORD!<br>第三站韓國！快速點擊飛來飛去的「圖片」和對應的「英文單字」配對起來！');
    container.innerHTML = `<div class="m3-arena" id="m3Arena"></div>`;
    const arena = document.getElementById('m3Arena');
@@ -13558,14 +13686,14 @@ Investigating why the archive download lacked a direct code viewing option
       if (!selectedCard) {
        selectedCard = cardObj;
        el.classList.add('selected');
-       playSound('collect');
+       playSound('ice'); // ice.mp3 plays in Mission 3 ONLY
        return;
       }
       if (selectedCard.kind === cardObj.kind) {
        selectedCard.el.classList.remove('selected');
        selectedCard = cardObj;
        el.classList.add('selected');
-       playSound('collect');
+       playSound('ice'); // ice.mp3 plays in Mission 3 ONLY
        return;
       }
       if (selectedCard.word === cardObj.word) {
@@ -13578,9 +13706,10 @@ Investigating why the archive download lacked a direct code viewing option
        matched++;
        combo++;
        bonusPts += 15 * Math.min(3, combo);
-       playSound('correct34'); // xmascorrect.mp3
+       playSound('correct'); // correctxmas.mp3
        updateHud();
        if (matched >= words.length) {
+        stopMeltSound(true);
         completeMission(3, 120 + bonusPts, combo >= 3 ? 3 : 2);
        }
       } else {
@@ -13588,7 +13717,7 @@ Investigating why the archive download lacked a direct code viewing option
        selectedCard = null;
        combo = 0;
        updateHud();
-       playSound('wrong34'); // xmaswrong.mp3
+       playSound('wrong'); // wrongxmas.mp3
        first.el.classList.remove('selected');
        first.el.classList.add('wrong');
        cardObj.el.classList.add('wrong');
@@ -13636,10 +13765,13 @@ Investigating why the archive download lacked a direct code viewing option
     rafId = requestAnimationFrame(tick);
    }
    rafId = requestAnimationFrame(tick);
-   state.activeCleanup = () => { if (rafId) cancelAnimationFrame(rafId); };
+   state.activeCleanup = () => {
+    if (rafId) cancelAnimationFrame(rafId);
+    stopMeltSound(true);
+   };
   }
   /* =========================================================================
-   MISSION 4: ALASKA — SLEIGH CATCH FRENZY (xmascorrect.mp3 + xmaswrong.mp3 + bomp.mp3)
+   MISSION 4: ALASKA — SLEIGH CATCH FRENZY (correctxmas.mp3 + wrongxmas.mp3 + bomp.mp3)
    ========================================================================= */
   function runMission4(container) {
    const LEVELS = [
@@ -13778,16 +13910,16 @@ Investigating why the archive download lacked a direct code viewing option
       items.splice(i, 1);
       if (it.type === 'xmas') {
        score += 5;
-       playSound('correct34'); // xmascorrect.mp3
+       playSound('correct'); // correctxmas.mp3
        popups.push({ x: it.x, y: sleighY, text: '+5', color: '#7dffb3', life: 40 });
       } else if (it.type === 'gold') {
        score += 10;
-       playSound('correct34'); // xmascorrect.mp3
+       playSound('correct'); // correctxmas.mp3
        popups.push({ x: it.x, y: sleighY, text: '+10 ⭐', color: '#ffe28a', life: 48 });
       } else if (it.type === 'distract') {
        const pen = lv.distractPenalty;
        score = Math.max(0, score - pen);
-       playSound('wrong34'); // xmaswrong.mp3
+       playSound('wrong'); // wrongxmas.mp3
        popups.push({ x: it.x, y: sleighY, text: `-${pen}`, color: '#ff7070', life: 46 });
       } else if (it.type === 'bomb') {
        score = Math.max(0, score - 10);
@@ -14054,7 +14186,7 @@ Investigating why the archive download lacked a direct code viewing option
      if (cpPlat && cpPlat.y - player.h - 4 < checkpoint.y) {
       checkpoint = { rx: cpPlat.rx + cpPlat.rw * 0.45, y: cpPlat.y - player.h - 4 };
      }
-     playSound('chime');
+     playSound('correct'); // correctxmas.mp3
      closeModal('m5QuizModal');
      updateHud();
      paused = false;
@@ -14090,7 +14222,7 @@ Investigating why the archive download lacked a direct code viewing option
       renderG12();
       if (chosen.length === words.length) {
        if (chosen.join(' ') === sentence) pass();
-       else { playSound('buzzer'); elfSay('Try again! 順序不太對喔，再試一次！'); chosen = []; renderG12(); }
+       else { playSound('wrong'); elfSay('Try again! 順序不太對喔，再試一次！'); chosen = []; renderG12(); }
       }
      };
      window.clearG12 = () => { chosen = []; renderG12(); };
@@ -14122,7 +14254,7 @@ Investigating why the archive download lacked a direct code viewing option
      photoWrap.appendChild(g34Img);
      window.checkG34 = ans => {
       if (ans === q.word) pass();
-      else { playSound('buzzer'); elfSay('Not quite—look closely at the photo!<br>差一點點！仔細看圖片再選一次喔！'); }
+      else { playSound('wrong'); elfSay('Not quite—look closely at the photo!<br>差一點點！仔細看圖片再選一次喔！'); }
      };
     } else {
      const q = MISSION5_QUESTIONS['5-6'][block.id];
@@ -14174,7 +14306,7 @@ Investigating why the archive download lacked a direct code viewing option
       const verbOk = q.plural ? v === 'are' : v === 'is';
       const subjOk = q.plural ? s === 'They are' : s === 'It is';
       if (verbOk && subjOk && n === q.item && l === q.loc) pass();
-      else { playSound('buzzer'); elfSay('Check singular (is/It is) vs plural (are/They are)!<br>請檢查單數 (is/It is) 還是複數 (are/They are)，還有物品和位置喔！'); }
+      else { playSound('wrong'); elfSay('Check singular (is/It is) vs plural (are/They are)!<br>請檢查單數 (is/It is) 還是複數 (are/They are)，還有物品和位置喔！'); }
      };
     }
    }
@@ -14431,8 +14563,8 @@ Investigating why the archive download lacked a direct code viewing option
      if (inputs[idx] === ch) { cell.classList.add('correct'); cell.classList.remove('wrong'); }
      else { cell.classList.add('wrong'); cell.classList.remove('correct'); ok = false; }
     });
-    if (ok) completeMission(6, 140 + Math.max(20, 140 - elapsed), hints >= 2 ? 3 : 2);
-    else { playSound('buzzer'); elfSay('Red letters need another look!<br>紅色的格子有錯喔，再對照上面的圖案檢查一下！'); }
+    if (ok) { playSound('correct'); completeMission(6, 140 + Math.max(20, 140 - elapsed), hints >= 2 ? 3 : 2); }
+    else { playSound('wrong'); elfSay('Red letters need another look!<br>紅色的格子有錯喔，再對照上面的圖案檢查一下！'); }
    };
    document.getElementById('m6Hint').onclick = () => {
     if (hints <= 0) return;
@@ -14664,7 +14796,7 @@ Investigating why the archive download lacked a direct code viewing option
       if (!recording) {
        try {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('no-mic');
-        pauseBgm(); // Pause xmas.mp3 during voice recording
+        pauseBgm(); // Pause bgm.mp3 during voice recording
         micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
         const ctx = getAudioCtx();
         if (ctx) {
@@ -14726,5 +14858,5 @@ Investigating why the archive download lacked a direct code viewing option
  </script>
 </body>
 </html>
-xmas2026-v3.html
-Displaying xmas2026-v3.html.
+xmas2026-v5.html
+Displaying xmas2026-v5.html.
