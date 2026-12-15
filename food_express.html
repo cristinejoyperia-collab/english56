@@ -12,7 +12,7 @@
 
   <style>
     /* =====================================================================
-       1. DESIGN TOKENS & BASE STYLES (Warm Cheerful Pastel Restaurant Theme)
+1. DESIGN TOKENS & BASE STYLES (Warm Cheerful Pastel Restaurant Theme)
        ===================================================================== */
     :root {
       --bg-cream: #fff8ee;
@@ -44,7 +44,7 @@
       --font-body: 'Comic Sans MS', 'Nunito', 'Trebuchet MS', sans-serif;
     }
 
-    * {
+- {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
@@ -137,7 +137,7 @@
     }
 
     /* =====================================================================
-       2. KID-FRIENDLY BUBBLE BUTTONS & SHARED UI
+2. KID-FRIENDLY BUBBLE BUTTONS & SHARED UI
        ===================================================================== */
     .btn {
       font-family: var(--font-display);
@@ -310,7 +310,7 @@
     }
 
     /* =====================================================================
-       3. FULL-SCREEN TITLE / COVER SCREEN (100vw x 100dvh)
+3. FULL-SCREEN TITLE / COVER SCREEN (100vw x 100dvh)
        ===================================================================== */
     #screenTitle {
       position: relative;
@@ -458,7 +458,7 @@
     }
 
     /* =====================================================================
-       4. LEVEL SELECT HUB (Full-Screen Friendly)
+4. LEVEL SELECT HUB (Full-Screen Friendly)
        ===================================================================== */
     #screenHub {
       min-height: 100dvh;
@@ -549,7 +549,7 @@
     }
 
     /* =====================================================================
-       5. LEVEL 1: FOOD HUNT – FULL-SCREEN (100vw x calc(100dvh - 56px))
+5. LEVEL 1: FOOD HUNT – FULL-SCREEN (100vw x calc(100dvh - 56px))
        ===================================================================== */
     #screenLevel1 {
       width: 100vw;
@@ -828,7 +828,7 @@
     }
 
     /* =====================================================================
-       6. LEVEL 2: RESTAURANT ORDERING – FULL-SCREEN 3-COLUMN LAYOUT
+6. LEVEL 2: RESTAURANT ORDERING – FULL-SCREEN 3-COLUMN LAYOUT
        ===================================================================== */
     #screenLevel2 {
       width: 100vw;
@@ -1193,7 +1193,7 @@
     }
 
     /* =====================================================================
-       7. LEVEL 3: FOOD EXPRESS – FULL-SCREEN + HUGE CONVEYOR & FOOD PLATES
+7. LEVEL 3: FOOD EXPRESS – FULL-SCREEN + HUGE CONVEYOR & FOOD PLATES
        ===================================================================== */
     #screenLevel3 {
       width: 100vw;
@@ -2058,11 +2058,11 @@
       cover: 'foodexpress.gif',
       background: 'foodexpress_bg.jpg',
       foods: {
-        rice:    { file: 'rice.png',    label: 'rice',    emoji: '🍚', color: '#fff3d6' },
-        soup:    { file: 'soup.png',    label: 'soup',    emoji: '🍲', color: '#ffe2d6' },
-        noodles: { file: 'noodles.png', label: 'noodles', emoji: '🍜', color: '#fff0c2' },
-        bread:   { file: 'bread.png',   label: 'bread',   emoji: '🍞', color: '#fce4c4' },
-        chicken: { file: 'chicken.png', label: 'chicken', emoji: '🍗', color: '#ffd9cc' }
+        rice:    { file: 'rice.png',         label: 'rice',    emoji: '🍚', color: '#fff3d6' },
+        soup:    { file: 'soup.png',         label: 'soup',    emoji: '🍲', color: '#ffe2d6' },
+        noodles: { file: 'noodles.png',      label: 'noodles', emoji: '🍜', color: '#fff0c2' },
+        bread:   { file: 'bread.png',        label: 'bread',   emoji: '🍞', color: '#fce4c4' },
+        chicken: { file: 'tab2_chicken.png', label: 'chicken', emoji: '🍗', color: '#ffd9cc' }
       }
     };
 
@@ -2151,8 +2151,8 @@
     }
 
     /**
-     * Builds a food visual element that loads the custom image file if available,
-     * and seamlessly displays the rich SVG illustration otherwise.
+- Builds a food visual element that loads the custom image file if available,
+- and seamlessly displays the rich SVG illustration otherwise.
      */
     function createFoodVisualEl(foodKey) {
       const wrap = document.createElement('div');
