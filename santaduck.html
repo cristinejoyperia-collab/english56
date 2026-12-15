@@ -403,7 +403,7 @@
       opacity: 0.92;
     }
 
-    /* ==================== TAB 1: GIFT SHUFFLE (FAST & CRYSTAL-CLEAR ARCS) ==================== */
+    /* ==================== TAB 1: GIFT SHUFFLE (FAST & CLEAR HORIZONTAL SLIDES) ==================== */
     .t1-layout {
       flex: 1;
       min-height: 0;
@@ -578,24 +578,14 @@
       overflow: hidden;
     }
 
-    /* Curved motion-trail SVG layer behind the swapping boxes */
-    .shuffle-arc-svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 2;
-    }
-
     .gift-slot {
       position: absolute;
       top: 50%;
-      width: 27%;
-      height: 62%;
-      max-height: 325px;
+      width: 29%;
+      height: 86%;
+      max-height: 410px;
       transform: translate(-50%, -50%);
-      transition: border-color 0.16s, background 0.16s, box-shadow 0.16s, opacity 0.12s;
+      transition: border-color 0.14s, background 0.14s, box-shadow 0.14s, opacity 0.1s;
       cursor: pointer;
       display: flex;
       flex-direction: column;
@@ -607,7 +597,7 @@
       padding: 10px;
       overflow: hidden;
       z-index: 6;
-      will-change: left, top, transform;
+      will-change: left, transform;
     }
 
     .gift-slot:hover {
@@ -615,7 +605,7 @@
       background: rgba(255, 255, 255, 0.22);
     }
 
-    /* High-contrast visual cues so even FAST swaps are unmistakably clear */
+    /* High-contrast highlights for swapping boxes */
     .gift-slot.swapping-top {
       border-color: #ffd166;
       border-width: 5px;
@@ -633,7 +623,7 @@
     }
 
     .gift-slot.swapping-still {
-      opacity: 0.48;
+      opacity: 0.45;
       filter: saturate(0.65);
       z-index: 4;
     }
@@ -687,7 +677,7 @@
       border-radius: 18px;
       padding: 8px;
       box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
-      transition: opacity 0.28s, transform 0.28s;
+      transition: opacity 0.25s, transform 0.25s;
       overflow: hidden;
     }
 
@@ -699,18 +689,18 @@
 
     .gift-inside img {
       max-width: 92%;
-      max-height: 62%;
+      max-height: 64%;
       width: auto;
       height: auto;
       object-fit: contain;
     }
 
     .gift-inside .emoji-fb {
-      font-size: clamp(3rem, 5.5vw, 4.6rem);
+      font-size: clamp(3.4rem, 6.2vw, 5.2rem);
     }
 
     .gift-inside-label {
-      margin-top: 4px;
+      margin-top: 6px;
       text-align: center;
       color: #102542;
       line-height: 1.12;
@@ -718,23 +708,23 @@
     }
 
     .gift-inside-label .en-word {
-      font-size: clamp(1rem, 1.65vw, 1.55rem);
+      font-size: clamp(1.1rem, 1.8vw, 1.7rem);
       display: block;
     }
 
     .gift-inside-label .zh-word {
-      font-size: clamp(0.85rem, 1.2vw, 1.12rem);
+      font-size: clamp(0.9rem, 1.3vw, 1.2rem);
       color: #c81d25;
       display: block;
     }
 
     .slot-badge {
-      margin-top: 4px;
-      font-size: clamp(0.95rem, 1.3vw, 1.2rem);
+      margin-top: 6px;
+      font-size: clamp(1rem, 1.35vw, 1.25rem);
       font-weight: 800;
       color: #fff;
       background: rgba(0, 0, 0, 0.48);
-      padding: 2px 15px;
+      padding: 3px 16px;
       border-radius: 999px;
       flex-shrink: 0;
       transition: opacity 0.2s;
@@ -1765,12 +1755,12 @@
         osc.stop(now + 0.32);
       } else if (type === "fastSwap") {
         osc.type = "sine";
-        osc.frequency.setValueAtTime(500, now);
-        osc.frequency.exponentialRampToValueAtTime(780, now + 0.065);
+        osc.frequency.setValueAtTime(540, now);
+        osc.frequency.exponentialRampToValueAtTime(840, now + 0.05);
         gain.gain.setValueAtTime(0.11, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.075);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.06);
         osc.start(now);
-        osc.stop(now + 0.075);
+        osc.stop(now + 0.06);
       } else {
         osc.type = "sine";
         osc.frequency.setValueAtTime(420, now);
@@ -1939,7 +1929,7 @@
       });
     });
 
-    /* ==================== 5. TAB 1: GIFT SHUFFLE (FAST & EVIDENT ARC MOVEMENT) ==================== */
+    /* ==================== 5. TAB 1: GIFT SHUFFLE (FAST & CLEAR HORIZONTAL SLIDES) ==================== */
     let t1Index = 0;
     let t1Speed = "normal";
     let t1Phase = "preview";
@@ -1959,39 +1949,6 @@
 
       const trio = [GIFT_MAP[correctId], ...distractors].sort(() => Math.random() - 0.5);
       return trio.map((g, idx) => ({ gift: g, pos: idx, opened: true }));
-    }
-
-    function clearShuffleArcs() {
-      const svg = document.getElementById("shuffleArcSvg");
-      if (svg) svg.innerHTML = "";
-    }
-
-    function drawShuffleArcs(startLeftA, startLeftB, arcPx) {
-      const arena = document.getElementById("shuffleArena");
-      const svg = document.getElementById("shuffleArcSvg");
-      if (!arena || !svg) return;
-
-      const W = arena.clientWidth;
-      const H = arena.clientHeight;
-      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-
-      const xA = (startLeftA / 100) * W;
-      const xB = (startLeftB / 100) * W;
-      const midX = (xA + xB) / 2;
-      const midY = H / 2;
-
-      // Control points doubled so quadratic Bezier peak matches box arc exactly
-      const topCtrlY = midY - arcPx * 2;
-      const botCtrlY = midY + arcPx * 2;
-
-      svg.innerHTML = `
-        <path d="M ${xA} ${midY} Q ${midX} ${topCtrlY} ${xB} ${midY}"
-              fill="none" stroke="rgba(255, 209, 102, 0.72)" stroke-width="7"
-              stroke-linecap="round" stroke-dasharray="14 10" />
-        <path d="M ${xB} ${midY} Q ${midX} ${botCtrlY} ${xA} ${midY}"
-              fill="none" stroke="rgba(92, 225, 230, 0.65)" stroke-width="7"
-              stroke-linecap="round" stroke-dasharray="14 10" />
-      `;
     }
 
     function renderTab1() {
@@ -2014,11 +1971,6 @@
     function drawTab1Boxes() {
       const arena = document.getElementById("shuffleArena");
       arena.innerHTML = "";
-
-      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      svg.setAttribute("class", "shuffle-arc-svg");
-      svg.setAttribute("id", "shuffleArcSvg");
-      arena.appendChild(svg);
 
       t1Slots.forEach((slot, i) => {
         const card = document.createElement("div");
@@ -2054,7 +2006,6 @@
     }
 
     function updateTab1BoxVisuals(hideNumbers = false) {
-      clearShuffleArcs();
       t1Slots.forEach((slot, i) => {
         const card = document.getElementById(`t1Slot-${i}`);
         if (!card) return;
@@ -2080,57 +2031,42 @@
       });
     }
 
-    /* Smooth, even-velocity curved-arc swap with glowing trail & stationary-box dimming */
+    /* Clean horizontal swap with front/back depth & stationary-box dimming (no arcs) */
     function animateClearSwap(idxA, idxB, config, runId) {
       return new Promise(resolve => {
         const idxStill = 3 - idxA - idxB;
         const cardA = document.getElementById(`t1Slot-${idxA}`);
         const cardB = document.getElementById(`t1Slot-${idxB}`);
         const cardStill = document.getElementById(`t1Slot-${idxStill}`);
-        const arena = document.getElementById("shuffleArena");
-        if (!cardA || !cardB || !arena) { resolve(); return; }
+        if (!cardA || !cardB) { resolve(); return; }
 
         const startLeftA = SLOT_LEFT_PCT[t1Slots[idxA].pos];
         const startLeftB = SLOT_LEFT_PCT[t1Slots[idxB].pos];
-        const arcPx = Math.min(76, Math.max(36, arena.clientHeight * config.arcRatio));
-        const dirA = startLeftB > startLeftA ? 1 : -1;
 
         cardA.classList.add("swapping-top");
         cardB.classList.add("swapping-bottom");
         if (cardStill) cardStill.classList.add("swapping-still");
 
-        drawShuffleArcs(startLeftA, startLeftB, arcPx);
-
         const startTime = performance.now();
 
         function frame(now) {
-          if (runId !== t1ShuffleRunId) {
-            clearShuffleArcs();
-            resolve();
-            return;
-          }
+          if (runId !== t1ShuffleRunId) { resolve(); return; }
 
           const rawT = Math.min(1, (now - startTime) / config.duration);
-          // Ease-in-out sine: steady, readable motion across the center even at high speed
           const easeT = -(Math.cos(Math.PI * rawT) - 1) / 2;
 
           const curLeftA = startLeftA + (startLeftB - startLeftA) * easeT;
           const curLeftB = startLeftB + (startLeftA - startLeftB) * easeT;
-          const arcWave = Math.sin(Math.PI * easeT);
-          const arcOffset = arcWave * arcPx;
+          const depthWave = Math.sin(Math.PI * easeT);
 
-          const scaleA = 1 + arcWave * 0.08;
-          const scaleB = 1 - arcWave * 0.04;
-          const tiltA = arcWave * dirA * 6;
-          const tiltB = -arcWave * dirA * 5;
+          const scaleA = 1 + depthWave * 0.06;
+          const scaleB = 1 - depthWave * 0.05;
 
           cardA.style.left = `${curLeftA}%`;
-          cardA.style.top = `calc(50% - ${arcOffset}px)`;
-          cardA.style.transform = `translate(-50%, -50%) scale(${scaleA}) rotate(${tiltA}deg)`;
+          cardA.style.transform = `translate(-50%, -50%) scale(${scaleA})`;
 
           cardB.style.left = `${curLeftB}%`;
-          cardB.style.top = `calc(50% + ${arcOffset}px)`;
-          cardB.style.transform = `translate(-50%, -50%) scale(${scaleB}) rotate(${tiltB}deg)`;
+          cardB.style.transform = `translate(-50%, -50%) scale(${scaleB})`;
 
           if (rawT < 1) {
             requestAnimationFrame(frame);
@@ -2140,17 +2076,14 @@
             t1Slots[idxB].pos = tmp;
 
             cardA.style.left = `${SLOT_LEFT_PCT[t1Slots[idxA].pos]}%`;
-            cardA.style.top = "50%";
             cardA.style.transform = "translate(-50%, -50%)";
             cardA.classList.remove("swapping-top");
 
             cardB.style.left = `${SLOT_LEFT_PCT[t1Slots[idxB].pos]}%`;
-            cardB.style.top = "50%";
             cardB.style.transform = "translate(-50%, -50%)";
             cardB.classList.remove("swapping-bottom");
 
             if (cardStill) cardStill.classList.remove("swapping-still");
-            clearShuffleArcs();
             resolve();
           }
         }
@@ -2170,13 +2103,13 @@
       document.querySelectorAll(".gift-slot").forEach(el => el.classList.remove("correct", "wrong"));
       updateTab1BoxVisuals(true);
 
-      await sleep(t1Speed === "fast" ? 560 : 720);
+      await sleep(t1Speed === "fast" ? 450 : 680);
       if (runId !== t1ShuffleRunId) return;
 
       const config = {
-        slow:   { swaps: 4, duration: 860, pause: 240, arcRatio: 0.14 },
-        normal: { swaps: 6, duration: 560, pause: 160, arcRatio: 0.16 },
-        fast:   { swaps: 9, duration: 290, pause: 85,  arcRatio: 0.19 }
+        slow:   { swaps: 4,  duration: 800, pause: 220 },
+        normal: { swaps: 6,  duration: 500, pause: 140 },
+        fast:   { swaps: 11, duration: 180, pause: 40  }
       }[t1Speed];
 
       const pairs = [[0, 1], [1, 2], [0, 2]];
