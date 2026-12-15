@@ -1683,12 +1683,20 @@
     let t1Speed = "normal";
     let t1Phase = "preview";
     let t1Slots = [];
+    let t1CorrectGiftId = null;
 
     const SLOT_LEFT = ["18%", "50%", "82%"];
 
-    function pickThreeGifts(correctId) {
-      const others = GIFTS.filter(g => g.id !== correctId);
-      const distractors = others.sort(() => Math.random() - 0.5).slice(0, 2);
+    function pickThreeGifts(animal) {
+      const likedIds = animal.t2Gifts;
+      // Pick 1 correct gift from the animal's liked list
+      const correctId = likedIds[Math.floor(Math.random() * likedIds.length)];
+      t1CorrectGiftId = correctId;
+
+      // Exclude ALL gifts this animal likes so distractors are never also correct
+      const nonLikedGifts = GIFTS.filter(g => !likedIds.includes(g.id));
+      const distractors = nonLikedGifts.sort(() => Math.random() - 0.5).slice(0, 2);
+
       const trio = [GIFT_MAP[correctId], ...distractors].sort(() => Math.random() - 0.5);
       return trio.map((g, idx) => ({ gift: g, pos: idx, opened: true }));
     }
@@ -1702,7 +1710,7 @@
       document.getElementById("t1AnimalEn").textContent = animal.en;
       document.getElementById("t1AnimalZh").textContent = animal.zh;
 
-      t1Slots = pickThreeGifts(animal.t1Gift);
+      t1Slots = pickThreeGifts(animal);
       t1Phase = "preview";
       document.getElementById("t1Status").textContent = "👀 Look at the 3 gifts first! Click Shuffle when ready. 先看清楚三個禮物，準備好再按洗牌！";
       document.getElementById("t1ShuffleBtn").disabled = false;
@@ -1807,7 +1815,7 @@
       slot.opened = true;
       updateTab1BoxVisuals();
 
-      if (slot.gift.id === animal.t1Gift) {
+      if (slot.gift.id === t1CorrectGiftId) {
         t1Phase = "done";
         card.classList.add("correct");
         playSFX("correct");
