@@ -3,12 +3,107 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cristine's Learning Kit — Pink Liquid Glass Portal</title>
+  <title>Cristine's Learning Kit — Liquid Glass Floral Portal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Define global image fallback handlers in <head> before any <img> elements load -->
+  <script>
+    /**
+     * Replaces missing local game cover images with a frosted pastel glass placeholder
+     * so the portal looks polished even before local media assets are loaded.
+     */
+    window.handleImageFallback = function (imgEl, category, title) {
+      try {
+        if (!imgEl || !imgEl.parentElement) return;
+        const container = imgEl.parentElement;
+        if (container.querySelector('.cover-fallback')) return;
+
+        imgEl.style.display = 'none';
+
+        const categoryLabels = {
+          'grade-5': 'Grade 5',
+          'grade-6': 'Grade 6',
+          'studies': 'Studies',
+          'story': 'Story',
+          'english-week': 'English Week'
+        };
+
+        const categoryIcons = {
+          'grade-5': 'G5',
+          'grade-6': 'G6',
+          'studies': 'ST',
+          'story': 'BK',
+          'english-week': 'EW'
+        };
+
+        const fallback = document.createElement('div');
+        fallback.className = 'cover-fallback fallback-' + (category || 'grade-5');
+
+        const icon = document.createElement('div');
+        icon.className = 'cover-fallback-icon';
+        icon.textContent = categoryIcons[category] || '★';
+
+        const label = document.createElement('span');
+        label.className = 'cover-fallback-label';
+        label.textContent = categoryLabels[category] || title || 'Activity';
+
+        fallback.appendChild(icon);
+        fallback.appendChild(label);
+        container.insertBefore(fallback, container.firstChild);
+      } catch (err) {
+        console.error('Image fallback handler error:', err);
+      }
+    };
+
+    /**
+     * Replaces missing Teacher Cristine or ChungShan Elementary School photos
+     * with an elegant frosted glass placeholder and upload hint.
+     */
+    window.handlePortraitFallback = function (imgEl, type) {
+      try {
+        if (!imgEl || !imgEl.parentElement) return;
+        const container = imgEl.parentElement;
+        if (container.querySelector('.portrait-fallback')) return;
+
+        imgEl.style.display = 'none';
+
+        const fallback = document.createElement('div');
+        fallback.className = 'portrait-fallback';
+
+        const badge = document.createElement('div');
+        badge.className = 'portrait-fallback-badge';
+
+        if (type === 'teacher') {
+          badge.innerHTML =
+            '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e0538b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+              '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>' +
+              '<circle cx="12" cy="7" r="4"></circle>' +
+            '</svg>';
+        } else {
+          badge.innerHTML =
+            '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4e6d9c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+              '<path d="M3 21h18"></path>' +
+              '<path d="M5 21V9l7-5 7 5v12"></path>' +
+              '<path d="M9 21v-6h6v6"></path>' +
+            '</svg>';
+        }
+
+        const caption = document.createElement('span');
+        caption.textContent = type === 'teacher' ? 'Picture1.jpg' : 'FRONT PAGE.jpg';
+
+        fallback.appendChild(badge);
+        fallback.appendChild(caption);
+        container.insertBefore(fallback, container.firstChild);
+      } catch (err) {
+        console.error('Portrait fallback handler error:', err);
+      }
+    };
+  </script>
+
   <style>
-    /* ================= GLOBAL RESET & PINK LIQUID GLASS TOKENS ================= */
+    /* ================= GLOBAL RESET & PASTEL PINK / POWDER BLUE LIQUID GLASS TOKENS ================= */
     * {
       box-sizing: border-box;
       margin: 0;
@@ -58,7 +153,7 @@
         linear-gradient(125deg, #c6d8eb 0%, #dce7f3 36%, #f9d4e3 68%, #f5bfd6 100%);
     }
 
-    /* Subtle school photo texture harmonized with the pastel canvas */
+    /* Subtle school photo texture harmonized with the pastel backdrop */
     .bg-school-layer {
       position: absolute;
       inset: 0;
@@ -219,7 +314,66 @@
       filter: drop-shadow(0 10px 26px rgba(124, 146, 178, 0.34));
       transition: opacity 0.8s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
     }
-/* ... existing code ... -->
+
+    #cover-section[data-stage="bloom"] .ring-backdrop-word {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.92) translateY(-22px);
+    }
+
+    /* STAGE A: Full-Screen 3D Orbiting Ring Container */
+    .orbit-fullscreen-wrapper {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      min-height: 76vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition:
+        opacity 0.85s ease,
+        transform 1.05s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0.9s;
+    }
+
+    #cover-section[data-stage="bloom"] .orbit-fullscreen-wrapper {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: scale(0.32) rotate(-16deg);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .orbit-stage {
+      width: 100%;
+      height: clamp(320px, 56vh, 470px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1450px;
+      cursor: grab;
+      user-select: none;
+      touch-action: pan-y;
+    }
+
+    .orbit-stage:active {
+      cursor: grabbing;
+    }
+
+    .ring-tilt {
+      transform-style: preserve-3d;
+      transform: rotateX(-11deg) rotateZ(-5deg);
+    }
+
+    .ring-spinner {
+      position: relative;
+      width: clamp(128px, 16vw, 178px);
+      height: clamp(148px, 19vw, 206px);
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
     .ring-card {
       position: absolute;
       inset: 0;
@@ -329,7 +483,33 @@
       transform: translateY(-1px) scale(1.03);
       box-shadow: 0 10px 22px rgba(248, 117, 166, 0.48);
     }
-/* ... existing code ... -->
+
+    /* ================= STAGE B: BLOOMING LAYERED LIQUID-GLASS DAHLIA FLOWER ================= */
+    .bloom-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+
+    #cover-section[data-stage="bloom"] .bloom-stage {
+      position: relative;
+      inset: auto;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
     /* Sculptural Layered Blooming Flower behind & crowning the Welcome Card */
     .blooming-flower-sculpture {
       position: relative;
@@ -355,7 +535,92 @@
       opacity: 0;
       transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.2s, opacity 1.2s ease 0.2s;
     }
-/* ... existing code ... -->
+
+    #cover-section[data-stage="bloom"] .bloom-halo {
+      transform: scale(1.1);
+      opacity: 1;
+    }
+
+    .dahlia-ring {
+      position: absolute;
+      transform-origin: center center;
+      opacity: 0;
+      transition:
+        transform 1.45s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 1.05s ease;
+    }
+
+    .dahlia-ring-outer {
+      width: 100%;
+      height: 100%;
+      transform: scale(0.18) rotate(-42deg);
+    }
+
+    .dahlia-ring-mid {
+      width: 82%;
+      height: 82%;
+      transform: scale(0.14) rotate(36deg);
+      transition-delay: 0.14s;
+    }
+
+    .dahlia-ring-inner {
+      width: 62%;
+      height: 62%;
+      transform: scale(0.1) rotate(-28deg);
+      transition-delay: 0.26s;
+    }
+
+    .dahlia-core-crown {
+      width: 34%;
+      height: 34%;
+      transform: scale(0.08) rotate(24deg);
+      transition-delay: 0.38s;
+    }
+
+    #cover-section[data-stage="bloom"] .dahlia-ring-outer {
+      opacity: 0.92;
+      transform: scale(1) rotate(0deg);
+      animation: dahliaBreatheOuter 18s ease-in-out 1.6s infinite alternate;
+    }
+
+    #cover-section[data-stage="bloom"] .dahlia-ring-mid {
+      opacity: 0.95;
+      transform: scale(1) rotate(15deg);
+      animation: dahliaBreatheMid 16s ease-in-out 1.75s infinite alternate;
+    }
+
+    #cover-section[data-stage="bloom"] .dahlia-ring-inner {
+      opacity: 0.98;
+      transform: scale(1) rotate(7deg);
+      animation: dahliaBreatheInner 14s ease-in-out 1.9s infinite alternate;
+    }
+
+    #cover-section[data-stage="bloom"] .dahlia-core-crown {
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+      animation: dahliaCoreSpin 22s linear 2s infinite;
+    }
+
+    @keyframes dahliaBreatheOuter {
+      0% { transform: scale(1) rotate(0deg); }
+      100% { transform: scale(1.04) rotate(9deg); }
+    }
+
+    @keyframes dahliaBreatheMid {
+      0% { transform: scale(1) rotate(15deg); }
+      100% { transform: scale(1.05) rotate(6deg); }
+    }
+
+    @keyframes dahliaBreatheInner {
+      0% { transform: scale(1) rotate(7deg); }
+      100% { transform: scale(1.06) rotate(18deg); }
+    }
+
+    @keyframes dahliaCoreSpin {
+      0% { transform: scale(1) rotate(0deg); }
+      100% { transform: scale(1) rotate(360deg); }
+    }
+
     /* Crystal Acrylic Welcome & Dual-Portrait Card emerging from the blooming flower */
     .bloom-welcome-card {
       position: relative;
@@ -550,6 +815,7 @@
       color: var(--text-primary);
       background: rgba(255, 255, 255, 0.78);
       backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       border: 1px solid rgba(255, 255, 255, 0.95);
       border-radius: 999px;
       cursor: pointer;
@@ -740,6 +1006,7 @@
       background: rgba(255, 255, 255, 0.54);
       border: 1.5px solid rgba(255, 255, 255, 0.88);
       backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       box-shadow: 0 8px 20px rgba(114, 134, 166, 0.18);
     }
 
@@ -771,7 +1038,52 @@
       box-shadow: 0 0 16px rgba(248, 117, 166, 0.38);
       z-index: 0;
     }
-/* ... existing code ... -->
+
+    .story-card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 2.25rem 2.4rem;
+      border-radius: 30px;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(42px) scale(0.97);
+      transition:
+        opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.35s ease;
+    }
+
+    .story-card.in-view {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .story-card:hover {
+      box-shadow:
+        0 28px 60px -12px rgba(248, 117, 166, 0.28),
+        0 12px 26px rgba(114, 134, 166, 0.24),
+        var(--glass-specular);
+    }
+
+    .story-card-flower {
+      position: absolute;
+      top: -18px;
+      right: -18px;
+      width: 96px;
+      height: 96px;
+      opacity: 0.42;
+      pointer-events: none;
+    }
+
+    .story-card-flex {
+      display: flex;
+      align-items: center;
+      gap: 1.75rem;
+    }
+
     .story-mini-photo {
       width: 112px;
       height: 112px;
@@ -1112,12 +1424,13 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.5rem;
+      font-size: 1.35rem;
       font-weight: 800;
       color: var(--text-primary);
       background: rgba(255, 255, 255, 0.72);
       border: 1.5px solid rgba(255, 255, 255, 0.95);
       backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       box-shadow: 0 8px 20px rgba(114, 134, 166, 0.2);
     }
 
@@ -1154,6 +1467,7 @@
       border-radius: 999px;
       border: 1px solid rgba(255, 255, 255, 0.9);
       backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
     }
 
     .tag-grade-5 { background: rgba(247, 198, 217, 0.65); color: #9d2758; }
@@ -1181,7 +1495,97 @@
       font-size: 1.05rem;
       font-weight: 600;
     }
-/* ... existing code ... -->
+
+    .empty-state.visible {
+      display: block;
+    }
+
+    /* ================= FOOTER ================= */
+    .portal-footer {
+      max-width: 1360px;
+      margin: 2rem auto 0;
+      padding: 0 2rem;
+      text-align: center;
+    }
+
+    .footer-inner {
+      display: inline-block;
+      padding: 0.95rem 2rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    /* ================= RESPONSIVE ADAPTATIONS ================= */
+    @media (max-width: 768px) {
+      .blooming-flower-sculpture {
+        margin-bottom: -115px;
+      }
+
+      .bloom-welcome-card {
+        padding: 1.85rem 1.4rem;
+        border-radius: 28px;
+      }
+
+      .cover-photos-grid {
+        grid-template-columns: 1fr;
+        max-width: 340px;
+      }
+
+      .story-card {
+        padding: 1.75rem 1.5rem;
+      }
+
+      .story-card-flex {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1.15rem;
+      }
+
+      .story-mini-photo {
+        width: 92px;
+        height: 92px;
+      }
+
+      .top-header {
+        padding: 0.9rem 1.15rem;
+      }
+
+      .main-content {
+        padding: 1.65rem 1.15rem 2rem;
+      }
+
+      .search-box {
+        max-width: 100%;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .orbit-hud {
+        border-radius: 22px;
+        padding: 0.8rem 1rem;
+      }
+
+      .cover-corner-flower {
+        width: 48px;
+        height: 48px;
+      }
+
+      .games-grid {
+        grid-template-columns: 1fr;
+        gap: 1.15rem;
+      }
+
+      .liquid-btn {
+        width: 100%;
+        padding: 0.9rem 1.4rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
   <!-- Reusable SVG Glass Flower & Layered Dahlia Petal Definitions -->
   <svg width="0" height="0" style="position:absolute; pointer-events:none;" aria-hidden="true">
     <defs>
@@ -1236,7 +1640,7 @@
     </defs>
   </svg>
 
-  <!-- Pink & Light Pink Liquid Aurora Stage -->
+  <!-- Pastel Pink & Powder Blue Sculptural Wave Stage -->
   <div class="bg-stage" aria-hidden="true">
     <div class="bg-school-layer"></div>
     <div class="liquid-blob blob-1"></div>
@@ -1270,43 +1674,43 @@
       <div class="orbit-stage" id="orbit-stage" aria-label="Featured Games 3D Carousel (Drag or Click)">
         <div class="ring-tilt">
           <div class="ring-spinner" id="ring-spinner" style="--step: 36deg; --radius: 395px;">
-            <a href="502.html" class="ring-card" style="--i: 0;">
+            <a href="502.html" class="ring-card" data-category="grade-5" style="--i: 0;">
               <img src="fruits-cover.jpg" alt="Fruits Spelling" onerror="handleImageFallback(this, 'grade-5', 'Fruits Spelling')">
               <span class="ring-card-label">Fruits Spelling</span>
             </a>
-            <a href="eatsmart.html" class="ring-card" style="--i: 1;">
+            <a href="eatsmart.html" class="ring-card" data-category="grade-5" style="--i: 1;">
               <img src="covereat.gif" alt="Eat Smart" onerror="handleImageFallback(this, 'grade-5', 'Eat Smart')">
               <span class="ring-card-label">Eat Smart</span>
             </a>
-            <a href="bingo.html" class="ring-card" style="--i: 2;">
+            <a href="bingo.html" class="ring-card" data-category="grade-6" style="--i: 2;">
               <img src="bingo-cover.jpg" alt="Bingo Speaking" onerror="handleImageFallback(this, 'grade-6', 'Bingo Speaking')">
               <span class="ring-card-label">Bingo Speaking</span>
             </a>
-            <a href="phonicsrubiks.html" class="ring-card" style="--i: 3;">
+            <a href="phonicsrubiks.html" class="ring-card" data-category="grade-6" style="--i: 3;">
               <img src="rubiks-cover.jpg" alt="Rubik's Cube" onerror="handleImageFallback(this, 'grade-6', 'Rubik\'s Cube')">
               <span class="ring-card-label">Rubik's Cube</span>
             </a>
-            <a href="chungshanmarket.html" class="ring-card" style="--i: 4;">
+            <a href="chungshanmarket.html" class="ring-card" data-category="grade-6" style="--i: 4;">
               <img src="coverphoto_market.jpg" alt="ChungShan Market" onerror="handleImageFallback(this, 'grade-6', 'ChungShan Market')">
               <span class="ring-card-label">ChungShan Market</span>
             </a>
-            <a href="food_express.html" class="ring-card" style="--i: 5;">
+            <a href="food_express.html" class="ring-card" data-category="grade-6" style="--i: 5;">
               <img src="foodexpress.gif" alt="Food Express" onerror="handleImageFallback(this, 'grade-6', 'Food Express')">
               <span class="ring-card-label">Food Express</span>
             </a>
-            <a href="assessment.html" class="ring-card" style="--i: 6;">
+            <a href="assessment.html" class="ring-card" data-category="studies" style="--i: 6;">
               <img src="assessment.jpg" alt="Assessment" onerror="handleImageFallback(this, 'studies', 'Assessment')">
               <span class="ring-card-label">Assessment</span>
             </a>
-            <a href="santaduck.html" class="ring-card" style="--i: 7;">
+            <a href="santaduck.html" class="ring-card" data-category="story" style="--i: 7;">
               <img src="coversanta.gif" alt="Santa Duck" onerror="handleImageFallback(this, 'story', 'Santa Duck')">
               <span class="ring-card-label">Santa Duck</span>
             </a>
-            <a href="dear_zoo_game.html" class="ring-card" style="--i: 8;">
+            <a href="dear_zoo_game.html" class="ring-card" data-category="story" style="--i: 8;">
               <img src="dzoo_cover.gif" alt="Dear Zoo" onerror="handleImageFallback(this, 'story', 'Dear Zoo')">
               <span class="ring-card-label">Dear Zoo</span>
             </a>
-            <a href="xmas2026.html" class="ring-card" style="--i: 9;">
+            <a href="xmas2026.html" class="ring-card" data-category="english-week" style="--i: 9;">
               <img src="xmascover.gif" alt="Christmas Mission" onerror="handleImageFallback(this, 'english-week', 'Christmas Mission')">
               <span class="ring-card-label">Christmas Mission</span>
             </a>
@@ -1328,9 +1732,9 @@
       </div>
     </div>
 
-    <!-- STAGE B: BLOOMING LAYERED PINK LIQUID-GLASS DAHLIA + GREETING & PORTRAITS -->
+    <!-- STAGE B: BLOOMING LAYERED LIQUID-GLASS DAHLIA + GREETING & PORTRAITS -->
     <div class="bloom-stage" id="bloom-stage">
-      <!-- Multi-Layered Sculptural Pink Glass Dahlia Flower -->
+      <!-- Multi-Layered Sculptural Frosted Glass Dahlia Flower -->
       <div class="blooming-flower-sculpture" aria-hidden="true">
         <div class="bloom-halo"></div>
         <!-- Outer 12-Petal Ring -->
@@ -1343,7 +1747,7 @@
         <svg class="dahlia-ring dahlia-core-crown"><use href="#sakura-glass-flower" /></svg>
       </div>
 
-      <!-- Pink Liquid-Glass Welcome Card Emerging from the Blooming Flower -->
+      <!-- Frosted Acrylic Welcome Card Emerging from the Blooming Flower -->
       <div class="bloom-welcome-card">
         <svg class="cover-corner-flower ccf-tl" aria-hidden="true"><use href="#sakura-glass-flower" /></svg>
         <svg class="cover-corner-flower ccf-tr" aria-hidden="true"><use href="#sakura-glass-flower" /></svg>
@@ -1429,7 +1833,7 @@
     </a>
   </section>
 
-  <!-- ================= SECTION 2: SCROLL-TRIGGERED PINK GLASS STORY ================= -->
+  <!-- ================= SECTION 2: SCROLL-TRIGGERED PASTEL GLASS STORY ================= -->
   <section id="about-section" aria-label="About Teacher Cristine">
     <div class="section-eyebrow">
       <span>&#10047; Meet Teacher Cristine &#10047;</span>
@@ -1511,7 +1915,7 @@
     </div>
   </section>
 
-  <!-- ================= SECTION 3: FULL PINK GLASSMORPHIC LEARNING PORTAL HUB ================= -->
+  <!-- ================= SECTION 3: FULL PASTEL GLASSMORPHIC LEARNING PORTAL HUB ================= -->
   <div id="hub-screen">
     <header class="top-header">
       <div class="header-inner">
@@ -1790,7 +2194,7 @@
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       try {
-        // Trigger graceful fallbacks for any local images that already failed
+        // Trigger graceful fallbacks for any local images that already failed before DOMContentLoaded
         document.querySelectorAll('.game-card, .ring-card').forEach((card) => {
           const img = card.querySelector('img');
           if (img && img.complete && img.naturalWidth === 0) {
@@ -1839,7 +2243,7 @@
       window.addEventListener('resize', updateRingRadius);
 
       let ringAngle = 0;
-      let autoVelocity = -0.24;
+      const autoVelocity = -0.24;
       let isDragging = false;
       let dragStartX = 0;
       let dragMoved = false;
@@ -1964,7 +2368,7 @@
       bindPhotoUpload('upload-teacher-photo', ['teacher-photo-img', 'story-teacher-img']);
       bindPhotoUpload('upload-school-photo', ['school-photo-img', 'story-school-img']);
 
-      /* 4. Interactive Mouse-Following Pink Liquid Glow */
+      /* 4. Interactive Mouse-Following Liquid Prism Glow */
       if (window.matchMedia('(pointer: fine)').matches) {
         window.addEventListener('mousemove', (e) => {
           cursorGlow.style.opacity = '1';
