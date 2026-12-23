@@ -490,9 +490,9 @@
             </div>
           </div>
 
-          <!-- Sentence Clue Card with Show / Hide Toggle -->
-          <div class="bg-amber-50 border-3 border-dashed border-amber-400 rounded-2xl p-3 sm:p-4 text-center relative">
-            <div class="flex items-center justify-between mb-1">
+          <!-- Sentence Clue Card with Show / Hide Toggle (Bigger Classroom Font) -->
+          <div class="bg-amber-50 border-3 border-dashed border-amber-400 rounded-2xl p-3.5 sm:p-5 text-center relative">
+            <div class="flex items-center justify-between mb-1.5">
               <span class="text-xs font-extrabold uppercase tracking-wider text-amber-700">Story Clue <span class="zh-text">故事線索</span></span>
               <button onclick="toggleClueVisibility()" id="clue-toggle-btn"
                 class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-white border border-amber-300 text-stone-700 hover:bg-amber-100">
@@ -500,15 +500,15 @@
               </button>
             </div>
             <div id="fl-clue-wrap">
-              <p id="fl-clue-text" class="font-display text-lg sm:text-xl font-bold text-stone-800 leading-snug">
+              <p id="fl-clue-text" class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-stone-800 leading-tight">
                 "The mouse has stripes like a tiger."
               </p>
-              <p id="fl-clue-zh" class="zh-text font-display text-base sm:text-lg font-bold text-amber-800 mt-1">
+              <p id="fl-clue-zh" class="zh-text font-display text-xl sm:text-2xl font-bold text-amber-800 mt-1.5">
                 「小老鼠有像老虎一樣的條紋。」
               </p>
             </div>
-            <p id="fl-clue-hidden-msg" class="hidden font-display text-base sm:text-lg font-bold text-amber-700 italic">
-              Clue hidden — look closely! <span class="zh-text block not-italic text-sm mt-0.5">句子已隱藏，用眼睛仔細找找看！🔦</span>
+            <p id="fl-clue-hidden-msg" class="hidden font-display text-lg sm:text-xl font-bold text-amber-700 italic">
+              Clue hidden — look closely! <span class="zh-text block not-italic text-base mt-0.5">句子已隱藏，用眼睛仔細找找看！🔦</span>
             </p>
           </div>
 
@@ -679,7 +679,44 @@
   </div>
 
   <!-- =================================================================== -->
-  <!-- 3. TEACHER ASSET MANAGER MODAL (19 EXACT FILES + BULK UPLOAD)       -->
+  <!-- 3. SENTENCE PATTERN POP-UP MODAL (FIND THE MOUSE CORRECT PICK)      -->
+  <!-- =================================================================== -->
+  <div id="pb-sentence-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl border-4 border-amber-400 shadow-2xl max-w-2xl w-full p-6 sm:p-8 text-center animate-pop">
+      <div class="inline-flex items-center gap-2 bg-emerald-100 border-2 border-emerald-400 text-emerald-900 font-display font-bold px-4 py-1.5 rounded-full text-sm sm:text-base mb-4">
+        <span>🎉</span>
+        <span>You found the mouse! <span class="zh-text">你找到小老鼠了！</span></span>
+        <span>🐭</span>
+      </div>
+
+      <!-- Read-Aloud Instruction -->
+      <p class="font-display text-xl sm:text-2xl font-bold text-stone-700">
+        🗣️ Read this sentence pattern out loud!
+      </p>
+      <p class="zh-text font-display text-lg sm:text-xl font-bold text-emerald-700 mt-1 mb-5">
+        請大家一起大聲唸出這個句型！
+      </p>
+
+      <!-- Big Sentence Pattern Card -->
+      <div class="bg-amber-50 border-4 border-dashed border-orange-400 rounded-3xl py-6 sm:py-8 px-4 mb-6 shadow-inner">
+        <div class="text-5xl sm:text-6xl mb-2">🐯</div>
+        <p class="font-display text-5xl sm:text-6xl lg:text-7xl font-bold text-orange-600 drop-shadow-xs leading-tight">
+          I Am A Tiger!
+        </p>
+        <p class="zh-text font-display text-2xl sm:text-3xl font-bold text-amber-800 mt-2">
+          「我是大老虎！」
+        </p>
+      </div>
+
+      <button onclick="closeSentenceModal()"
+        class="btn-3d btn-green px-8 sm:px-10 py-3.5 rounded-2xl text-white font-display font-bold text-xl sm:text-2xl">
+        ✅ We Read It! <span class="zh-text text-emerald-100 text-lg sm:text-xl">我們唸完了！</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- 4. TEACHER ASSET MANAGER MODAL (19 EXACT FILES + BULK UPLOAD)       -->
   <!-- =================================================================== -->
   <div id="upload-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-5">
     <div class="bg-white rounded-3xl border-4 border-amber-300 shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-pop">
@@ -729,7 +766,7 @@
   <!-- =================================================================== -->
   <script>
     /* =========================================================================
-       1. GAME DATA & 18-FILE ASSET REGISTRY
+       1. GAME DATA & 19-FILE ASSET REGISTRY
        ========================================================================= */
     const FLASHLIGHT_ITEMS = [
       {
@@ -790,13 +827,13 @@
 
     // All 7 animal photos in .png format with lowercase English + kid-friendly Traditional Chinese
     const ANIMALS = [
-      { key: 'mouse',     name: 'mouse',     nameZh: '小老鼠', file: 'mouse.png',     emoji: '🐭', color: 'bg-amber-100 border-amber-400' },
-      { key: 'raccoon',   name: 'raccoon',   nameZh: '小浣熊', file: 'raccoon.png',   emoji: '🦝', color: 'bg-slate-100 border-slate-400' },
-      { key: 'fox',       name: 'fox',       nameZh: '小狐狸', file: 'fox.png',       emoji: '🦊', color: 'bg-orange-100 border-orange-400' },
-      { key: 'snake',     name: 'snake',     nameZh: '小蛇',   file: 'snake.png',     emoji: '🐍', color: 'bg-lime-100 border-lime-400' },
-      { key: 'bird',      name: 'bird',      nameZh: '小鳥',   file: 'bird.png',      emoji: '🐦', color: 'bg-sky-100 border-sky-400' },
-      { key: 'tiger',     name: 'tiger',     nameZh: '大老虎', file: 'tiger.png',     emoji: '🐯', color: 'bg-yellow-100 border-yellow-400' },
-      { key: 'crocodile', name: 'crocodile', nameZh: '大鱷魚', file: 'crocodile.png', emoji: '🐊', color: 'bg-emerald-100 border-emerald-400' }
+      { key: 'mouse',     name: 'mouse',     nameZh: '小老鼠', file: 'mouse-story.png', emoji: '🐭', color: 'bg-amber-100 border-amber-400' },
+      { key: 'raccoon',   name: 'raccoon',   nameZh: '小浣熊', file: 'raccoon.png',     emoji: '🦝', color: 'bg-slate-100 border-slate-400' },
+      { key: 'fox',       name: 'fox',       nameZh: '小狐狸', file: 'fox.png',         emoji: '🦊', color: 'bg-orange-100 border-orange-400' },
+      { key: 'snake',     name: 'snake',     nameZh: '小蛇',   file: 'snake.png',       emoji: '🐍', color: 'bg-lime-100 border-lime-400' },
+      { key: 'bird',      name: 'bird',      nameZh: '小鳥',   file: 'bird.png',        emoji: '🐦', color: 'bg-sky-100 border-sky-400' },
+      { key: 'tiger',     name: 'tiger',     nameZh: '大老虎', file: 'tiger.png',       emoji: '🐯', color: 'bg-yellow-100 border-yellow-400' },
+      { key: 'crocodile', name: 'crocodile', nameZh: '大鱷魚', file: 'crocodile.png',   emoji: '🐊', color: 'bg-emerald-100 border-emerald-400' }
     ];
     const ALL_19_FILENAMES = [
       'tiger.gif',
@@ -1629,6 +1666,19 @@
     let pbRoundPlan = [];
     let pbUnits = [];
 
+    function openSentenceModal() {
+      const modal = document.getElementById('pb-sentence-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSentenceModal() {
+      playSound('click');
+      const modal = document.getElementById('pb-sentence-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
     function buildPokeballRoundPlan() {
       const mouse = ANIMALS.find((a) => a.key === 'mouse');
       const decoys = ANIMALS.filter((a) => a.key !== 'mouse');
@@ -1776,7 +1826,7 @@
         unitEl.className = 'cup-unit';
         unitEl.style.left = `${SLOT_POSITIONS[idx]}%`;
 
-        // Starts lifted & OPEN (pokeball_open.png) so students can spot the Mouse
+        // Starts lifted & OPEN (pokeball_open.jpg) so students can spot the Mouse
         const lidWrap = document.createElement('div');
         lidWrap.className = 'cup-lid-wrap lifted';
         setPokeballSprite(lidWrap, true);
@@ -1928,16 +1978,17 @@
         launchConfetti(75);
         promptEl.textContent = '🎉 Yay! You found the mouse! (+1)';
         promptZhEl.textContent = '太棒了！你找到小老鼠了！';
-        subEl.innerHTML = 'Awesome eyes! Ready for the next round? <span class="zh-text text-emerald-700">眼力超棒！準備好下一回合了嗎？</span>';
+        subEl.innerHTML = 'Read the sentence pattern aloud: "I Am A Tiger!" <span class="zh-text text-emerald-700">大聲唸出句型：「I Am A Tiger!」</span>';
 
-        // Reveal the other 3 animals after a short beat
+        // Reveal the other 3 animals and pop up the sentence pattern modal
         setTimeout(() => {
           pbUnits.forEach((u) => {
             u.animalEl.style.opacity = '1';
             setPokeballSprite(u.lidEl, true);
             u.lidEl.classList.add('lifted');
           });
-        }, 480);
+          openSentenceModal();
+        }, 520);
       } else {
         playSound('wrong');
         const stage = document.getElementById('pb-stage');
@@ -1948,7 +1999,7 @@
         promptZhEl.textContent = `哎呀！那是${pickedUnit.animal.nameZh}！`;
         subEl.innerHTML = 'Look! The mouse was hiding in the glowing ball! 🐭 <span class="zh-text text-emerald-700">你看！小老鼠躲在發光的寶貝球裡！</span>';
 
-        // Lift the Pokéball hiding mouse.png right away so students see where it was
+        // Lift the Pokéball hiding mouse-story.png right away so students see where it was
         setTimeout(() => {
           pbUnits.forEach((u) => {
             u.animalEl.style.opacity = '1';
@@ -1967,6 +2018,9 @@
 
     function nextPokeballRound() {
       playSound('click');
+      const modal = document.getElementById('pb-sentence-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
       if (pbRound < TOTAL_PB_ROUNDS) {
         pbRound++;
         setupPokeballRound();
@@ -1983,6 +2037,9 @@
 
     function resetPokeballGame() {
       playSound('click');
+      const modal = document.getElementById('pb-sentence-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
       pbRound = 1;
       pbScore = 0;
       pbRoundPlan = buildPokeballRoundPlan();
@@ -1992,7 +2049,7 @@
     }
 
     /* =========================================================================
-       8. TEACHER ASSET MANAGER MODAL (18 FILES + BULK UPLOAD)
+       8. TEACHER ASSET MANAGER MODAL (19 FILES + BULK UPLOAD)
        ========================================================================= */
     function openUploadModal() {
       playSound('click');
