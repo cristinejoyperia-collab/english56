@@ -180,8 +180,305 @@
     }
 
     /* =========================================================================
-       2B. LOVEFROM-INSPIRED MINIMALIST EDITORIAL COVER (#editorial-cover)
+       2B. CRYSTALLIZE-INSPIRED SAKURA PRELOADER
        ========================================================================= */
+    #sakura-preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: clamp(1.25rem, 3vw, 2.25rem);
+      background: radial-gradient(circle at 50% 48%, #161022 0%, #07090e 72%);
+      color: #f6f4ef;
+      overflow: hidden;
+      opacity: 1;
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s ease;
+    }
+
+    #sakura-preloader.shattering {
+      background: radial-gradient(circle at 50% 48%, rgba(22, 16, 34, 0.52) 0%, rgba(7, 9, 14, 0.38) 72%);
+      transition: background 0.55s ease, opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s ease;
+    }
+
+    #sakura-preloader.done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #sakura-crystal-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+
+    .loader-top-bar,
+    .loader-bottom-bar {
+      position: relative;
+      z-index: 4;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      pointer-events: none;
+    }
+
+    .loader-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(246, 244, 239, 0.62);
+    }
+
+    .loader-skip-btn {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(243, 166, 195, 0.34);
+      border-radius: var(--radius-pill);
+      padding: 6px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #f3a6c3;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .loader-skip-btn:hover {
+      background: #f3a6c3;
+      color: #07090e;
+      border-color: transparent;
+    }
+
+    .loader-stage-verbs {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(246, 244, 239, 0.34);
+    }
+
+    .loader-stage-verbs span {
+      transition: color 0.3s ease, text-shadow 0.3s ease;
+    }
+
+    .loader-stage-verbs span.active {
+      color: #f9a8d4;
+      text-shadow: 0 0 14px rgba(249, 168, 212, 0.65);
+    }
+
+    .loader-percent {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      color: #f6f4ef;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =========================================================================
+       2C. ANIMATED MUSEUM BACKGROUND & LOVEFROM-INSPIRED EDITORIAL COVER
+       ========================================================================= */
+    .museum-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 85% 60% at 50% 0%, rgba(251, 211, 165, 0.08) 0%, transparent 62%),
+        radial-gradient(ellipse 70% 55% at 50% 100%, rgba(244, 114, 182, 0.06) 0%, transparent 65%),
+        linear-gradient(180deg, #0b0d14 0%, #090b11 54%, #11131d 100%);
+      transition: background 0.5s ease;
+    }
+
+    html[data-theme="twilight"] .museum-bg {
+      background:
+        radial-gradient(ellipse 85% 60% at 50% 0%, rgba(216, 180, 254, 0.11) 0%, transparent 62%),
+        radial-gradient(ellipse 70% 55% at 50% 100%, rgba(244, 114, 182, 0.09) 0%, transparent 65%),
+        linear-gradient(180deg, #110d24 0%, #0d1120 55%, #18112b 100%);
+    }
+
+    html[data-theme="day"] .museum-bg {
+      background:
+        radial-gradient(ellipse 85% 60% at 50% 0%, rgba(255, 250, 240, 0.92) 0%, transparent 62%),
+        radial-gradient(ellipse 70% 55% at 50% 100%, rgba(184, 74, 118, 0.07) 0%, transparent 65%),
+        linear-gradient(180deg, #f7f4ee 0%, #efeae0 55%, #e8e1d5 100%);
+    }
+
+    .museum-arch-layer {
+      position: absolute;
+      inset: -4%;
+      width: 108%;
+      height: 108%;
+      opacity: 0.72;
+      transition: transform 0.22s ease-out;
+      will-change: transform;
+    }
+
+    html[data-theme="day"] .museum-arch-layer {
+      opacity: 0.55;
+    }
+
+    .museum-spotlights {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    .museum-beam {
+      position: absolute;
+      top: -12%;
+      width: 34vw;
+      min-width: 280px;
+      height: 118vh;
+      transform-origin: top center;
+      filter: blur(26px);
+      opacity: 0.24;
+      mix-blend-mode: screen;
+    }
+
+    html[data-theme="day"] .museum-beam {
+      mix-blend-mode: soft-light;
+      opacity: 0.42;
+    }
+
+    .beam-left {
+      left: 8%;
+      background: conic-gradient(from 168deg at 50% 0%, transparent 0deg, rgba(254, 226, 179, 0.46) 14deg, rgba(244, 114, 182, 0.18) 24deg, transparent 36deg);
+      animation: museumSwayLeft 14s ease-in-out infinite alternate;
+    }
+
+    .beam-center {
+      left: 50%;
+      margin-left: -17vw;
+      background: conic-gradient(from 166deg at 50% 0%, transparent 0deg, rgba(255, 244, 224, 0.44) 15deg, rgba(243, 166, 195, 0.22) 26deg, transparent 38deg);
+      animation: museumSwayCenter 16s ease-in-out infinite alternate;
+    }
+
+    .beam-right {
+      right: 8%;
+      background: conic-gradient(from 168deg at 50% 0%, transparent 0deg, rgba(196, 181, 253, 0.34) 14deg, rgba(254, 226, 179, 0.38) 24deg, transparent 36deg);
+      animation: museumSwayRight 15s ease-in-out infinite alternate;
+    }
+
+    @keyframes museumSwayLeft {
+      0% { transform: rotate(-9deg); opacity: 0.2; }
+      100% { transform: rotate(4deg); opacity: 0.3; }
+    }
+    @keyframes museumSwayCenter {
+      0% { transform: rotate(3deg); opacity: 0.24; }
+      100% { transform: rotate(-3deg); opacity: 0.34; }
+    }
+    @keyframes museumSwayRight {
+      0% { transform: rotate(8deg); opacity: 0.2; }
+      100% { transform: rotate(-5deg); opacity: 0.28; }
+    }
+
+    /* Curated Gallery Wing Exhibition Frames (Left & Right Museum Wings) */
+    .museum-frames-layer {
+      position: absolute;
+      inset: 0;
+      transition: transform 0.25s ease-out;
+      will-change: transform;
+    }
+
+    .museum-frame {
+      position: absolute;
+      border: 1px solid rgba(246, 244, 239, 0.14);
+      border-radius: 4px;
+      padding: 10px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.008));
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      opacity: 0.65;
+    }
+
+    html[data-theme="day"] .museum-frame {
+      border-color: rgba(23, 25, 30, 0.14);
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.65), rgba(235, 228, 215, 0.35));
+      box-shadow: 0 18px 34px rgba(15, 23, 42, 0.08);
+    }
+
+    .museum-frame-inner {
+      width: 100%;
+      height: 100%;
+      border: 1px solid rgba(243, 166, 195, 0.16);
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(circle at 40% 35%, rgba(243, 166, 195, 0.14), rgba(15, 23, 42, 0.45) 75%);
+    }
+
+    html[data-theme="day"] .museum-frame-inner {
+      background: radial-gradient(circle at 40% 35%, rgba(184, 74, 118, 0.12), rgba(226, 218, 204, 0.5) 75%);
+    }
+
+    .museum-frame-plaque {
+      position: absolute;
+      bottom: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--cover-muted);
+      white-space: nowrap;
+      opacity: 0.6;
+    }
+
+    .mf-left-1 { width: 138px; height: 184px; top: 20%; left: 4.5%; animation: frameFloat 12s ease-in-out infinite alternate; }
+    .mf-left-2 { width: 104px; height: 136px; bottom: 18%; left: 10.5%; animation: frameFloat 15s ease-in-out -4s infinite alternate; }
+    .mf-right-1 { width: 144px; height: 192px; top: 18%; right: 4.5%; animation: frameFloat 13s ease-in-out -2s infinite alternate; }
+    .mf-right-2 { width: 108px; height: 140px; bottom: 19%; right: 10.5%; animation: frameFloat 14s ease-in-out -6s infinite alternate; }
+
+    @keyframes frameFloat {
+      0% { transform: translateY(0px); }
+      100% { transform: translateY(-10px); }
+    }
+
+    .museum-floor-reflect {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 18vh;
+      background: linear-gradient(180deg, transparent 0%, rgba(243, 166, 195, 0.045) 45%, rgba(0, 0, 0, 0.35) 100%);
+      border-top: 1px solid rgba(246, 244, 239, 0.06);
+    }
+
+    html[data-theme="day"] .museum-floor-reflect {
+      background: linear-gradient(180deg, transparent 0%, rgba(184, 74, 118, 0.05) 50%, rgba(180, 168, 150, 0.22) 100%);
+      border-top-color: rgba(23, 25, 30, 0.08);
+    }
+
+    #museum-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    @media (max-width: 1024px) {
+      .mf-left-2, .mf-right-2 { display: none; }
+      .mf-left-1, .mf-right-1 { width: 96px; height: 130px; opacity: 0.35; }
+    }
+    @media (max-width: 720px) {
+      .museum-frames-layer { display: none; }
+    }
+
     #editorial-cover {
       position: fixed;
       inset: 0;
@@ -192,7 +489,6 @@
       overflow-x: hidden;
       scroll-behavior: smooth;
       background-color: var(--cover-bg);
-      background-image: radial-gradient(circle at 50% 24%, var(--cover-glow) 0%, transparent 58%);
       color: var(--cover-ink);
       opacity: 1;
       transform: translateY(0);
@@ -753,7 +1049,9 @@
     @media (prefers-reduced-motion: reduce) {
       .cover-period,
       .tw-caret,
-      .cover-scroll-line {
+      .cover-scroll-line,
+      .museum-beam,
+      .museum-frame {
         animation: none;
       }
       .intro-reveal {
@@ -1732,14 +2030,124 @@
 </head>
 <body>
 
+  <!-- ================= CRYSTALLIZE-INSPIRED SAKURA LOADING EFFECT ================= -->
+  <div id="sakura-preloader" role="status" aria-live="polite" aria-label="Crystallizing Sakura Loading">
+    <canvas id="sakura-crystal-canvas" aria-hidden="true"></canvas>
+
+    <div class="loader-top-bar">
+      <span class="loader-label">CRYSTALLIZING &middot; SAKURA EXHIBITION</span>
+      <button id="loader-skip-btn" class="loader-skip-btn" type="button">Skip &rarr;</button>
+    </div>
+
+    <div class="loader-bottom-bar">
+      <div class="loader-stage-verbs" aria-hidden="true">
+        <span id="verb-grow" class="active">GROW</span>
+        <span>&middot;</span>
+        <span id="verb-bloom">BLOOM</span>
+        <span>&middot;</span>
+        <span id="verb-shatter">SHATTER</span>
+      </div>
+      <span id="loader-percent" class="loader-percent">00%</span>
+    </div>
+  </div>
+
   <!-- ================= LOVEFROM-INSPIRED EDITORIAL COVER + SCROLL INTRO ================= -->
   <section id="editorial-cover" aria-label="Editorial Cover and Self-Introduction">
+    <!-- Animated Contemporary Art Museum Background -->
+    <div class="museum-bg" aria-hidden="true">
+      <!-- Architectural Vaulted Gallery Arches & Perspective Grid -->
+      <svg id="museum-arch-layer" class="museum-arch-layer" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="archStroke" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f3a6c3" stop-opacity="0.28"/>
+            <stop offset="55%" stop-color="#f6f4ef" stop-opacity="0.14"/>
+            <stop offset="100%" stop-color="#f6f4ef" stop-opacity="0.02"/>
+          </linearGradient>
+          <linearGradient id="columnGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.06"/>
+            <stop offset="50%" stop-color="#ffffff" stop-opacity="0.01"/>
+            <stop offset="100%" stop-color="#000000" stop-opacity="0.18"/>
+          </linearGradient>
+        </defs>
+        <!-- Outer Monumental Museum Vault -->
+        <path d="M 140 880 L 140 330 A 580 310 0 0 1 1300 330 L 1300 880" stroke="url(#archStroke)" stroke-width="1.4"/>
+        <!-- Mid Gallery Vault -->
+        <path d="M 275 840 L 275 360 A 445 245 0 0 1 1165 360 L 1165 840" stroke="url(#archStroke)" stroke-width="1.15"/>
+        <!-- Inner Sanctuary Arch -->
+        <path d="M 415 800 L 415 385 A 305 175 0 0 1 1025 385 L 1025 800" stroke="url(#archStroke)" stroke-width="0.95"/>
+        <!-- Gallery Columns -->
+        <rect x="116" y="330" width="26" height="550" fill="url(#columnGrad)"/>
+        <rect x="1298" y="330" width="26" height="550" fill="url(#columnGrad)"/>
+        <rect x="262" y="360" width="18" height="480" fill="url(#columnGrad)"/>
+        <rect x="1160" y="360" width="18" height="480" fill="url(#columnGrad)"/>
+        <!-- Floor Perspective Sightlines -->
+        <line x1="0" y1="780" x2="1440" y2="780" stroke="#f6f4ef" stroke-opacity="0.07" stroke-width="1"/>
+        <line x1="140" y1="880" x2="415" y2="780" stroke="#f6f4ef" stroke-opacity="0.08" stroke-width="1"/>
+        <line x1="1300" y1="880" x2="1025" y2="780" stroke="#f6f4ef" stroke-opacity="0.08" stroke-width="1"/>
+        <line x1="480" y1="900" x2="600" y2="780" stroke="#f6f4ef" stroke-opacity="0.06" stroke-width="1"/>
+        <line x1="960" y1="900" x2="840" y2="780" stroke="#f6f4ef" stroke-opacity="0.06" stroke-width="1"/>
+        <!-- Subtle Ceiling Ocular Skylight -->
+        <ellipse cx="720" cy="78" rx="190" ry="26" stroke="#f3a6c3" stroke-opacity="0.22" stroke-width="1"/>
+        <ellipse cx="720" cy="78" rx="125" ry="15" stroke="#f6f4ef" stroke-opacity="0.14" stroke-width="0.8"/>
+      </svg>
+
+      <!-- Volumetric Museum Ceiling Spotlights -->
+      <div class="museum-spotlights">
+        <div class="museum-beam beam-left"></div>
+        <div class="museum-beam beam-center"></div>
+        <div class="museum-beam beam-right"></div>
+      </div>
+
+      <!-- Curated Gallery Wing Exhibition Frames -->
+      <div id="museum-frames-layer" class="museum-frames-layer">
+        <div class="museum-frame mf-left-1">
+          <div class="museum-frame-inner">
+            <svg viewBox="0 0 120 160" width="100%" height="100%" fill="none">
+              <circle cx="60" cy="64" r="32" stroke="#f3a6c3" stroke-opacity="0.45" stroke-width="1.2"/>
+              <path d="M24 128 Q60 88 96 128" stroke="#f6f4ef" stroke-opacity="0.32" stroke-width="1.2"/>
+            </svg>
+          </div>
+          <span class="museum-frame-plaque">GAL. I &middot; LANGUAGE</span>
+        </div>
+        <div class="museum-frame mf-left-2">
+          <div class="museum-frame-inner">
+            <svg viewBox="0 0 100 130" width="100%" height="100%" fill="none">
+              <rect x="22" y="24" width="56" height="56" rx="28" stroke="#38bdf8" stroke-opacity="0.4" stroke-width="1.2"/>
+              <line x1="22" y1="98" x2="78" y2="98" stroke="#f6f4ef" stroke-opacity="0.26" stroke-width="1"/>
+            </svg>
+          </div>
+          <span class="museum-frame-plaque">GAL. II &middot; PHONICS</span>
+        </div>
+        <div class="museum-frame mf-right-1">
+          <div class="museum-frame-inner">
+            <svg viewBox="0 0 120 160" width="100%" height="100%" fill="none">
+              <polygon points="60,24 96,104 24,104" stroke="#c084fc" stroke-opacity="0.44" stroke-width="1.2"/>
+              <circle cx="60" cy="78" r="14" fill="#f3a6c3" fill-opacity="0.22"/>
+            </svg>
+          </div>
+          <span class="museum-frame-plaque">GAL. III &middot; STORIES</span>
+        </div>
+        <div class="museum-frame mf-right-2">
+          <div class="museum-frame-inner">
+            <svg viewBox="0 0 100 130" width="100%" height="100%" fill="none">
+              <path d="M50 22 L58 48 L84 56 L58 64 L50 90 L42 64 L16 56 L42 48 Z" stroke="#fbbf24" stroke-opacity="0.42" stroke-width="1.1"/>
+            </svg>
+          </div>
+          <span class="museum-frame-plaque">GAL. IV &middot; PLAY</span>
+        </div>
+      </div>
+
+      <!-- Ambient Museum Dust Motes Canvas -->
+      <canvas id="museum-canvas"></canvas>
+      <div class="museum-floor-reflect"></div>
+    </div>
+
     <header class="cover-header">
       <div class="cover-brand">Cristine&rsquo;s Learning Kit</div>
       <div class="cover-meta-right">
         <span id="cover-clock" class="cover-clock">CHANGHUA &middot; --:-- CST</span>
         <button id="cover-lang-btn" class="cover-text-btn" type="button">EN / 繁中</button>
-        <button id="cover-theme-btn" class="cover-text-btn" type="button">Obsidian &middot; Day</button>
+        <button id="cover-theme-btn" class="cover-text-btn" type="button">Obsidian &middot; Twilight</button>
         <button id="cover-skip-btn" class="cover-text-btn accent-skip" type="button" data-i18n="cover_skip">Skip to Campus &rarr;</button>
       </div>
     </header>
@@ -2199,28 +2607,171 @@
         return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
 
+      function getGameIllustration(href, accent) {
+        var illustrations = {
+          '502.html':
+            '<circle cx="468" cy="128" r="46" fill="#fb7185" opacity="0.88"/>' +
+            '<path d="M468 82 C474 62 492 58 498 66 C488 74 478 82 468 82 Z" fill="#4ade80"/>' +
+            '<path d="M518 156 C546 142 560 108 544 82 C540 112 526 132 500 144 Z" fill="#facc15" opacity="0.92"/>' +
+            '<rect x="382" y="138" width="38" height="38" rx="8" fill="#0f172a" stroke="#fb7185" stroke-width="2.5"/><text x="401" y="164" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="800" fill="#fff">F</text>',
+          'eatsmart.html':
+            '<circle cx="486" cy="124" r="62" fill="#0f172a" stroke="#fb7185" stroke-width="3.5"/>' +
+            '<path d="M486 68 A56 56 0 0 1 542 124 L486 124 Z" fill="#4ade80" opacity="0.78"/>' +
+            '<path d="M486 124 L542 124 A56 56 0 0 1 486 180 Z" fill="#fb923c" opacity="0.82"/>' +
+            '<path d="M486 124 L486 180 A56 56 0 0 1 430 124 Z" fill="#38bdf8" opacity="0.75"/>' +
+            '<path d="M486 124 L430 124 A56 56 0 0 1 486 68 Z" fill="#f472b6" opacity="0.8"/>',
+          'whiteboard.html':
+            '<rect x="402" y="64" width="164" height="108" rx="12" fill="#0f172a" stroke="#f8fafc" stroke-width="3.5"/>' +
+            '<text x="484" y="114" text-anchor="middle" font-family="sans-serif" font-size="26" font-weight="800" fill="#fb7185">ABC · 123</text>' +
+            '<line x1="428" y1="138" x2="540" y2="138" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>' +
+            '<rect x="454" y="172" width="60" height="8" rx="4" fill="#94a3b8"/>',
+          'practicewhiteboard.html':
+            '<rect x="408" y="62" width="154" height="114" rx="12" fill="#0f172a" stroke="#fb7185" stroke-width="3"/>' +
+            '<path d="M442 118 L462 138 L506 92" fill="none" stroke="#4ade80" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '<circle cx="534" cy="144" r="18" fill="#facc15" opacity="0.9"/>',
+          'phonics_game.html':
+            '<circle cx="448" cy="122" r="34" fill="#fb7185" opacity="0.85"/>' +
+            '<text x="448" y="132" text-anchor="middle" font-family="sans-serif" font-size="30" font-weight="900" fill="#090d16">P4</text>' +
+            '<path d="M494 94 A38 38 0 0 1 494 150" fill="none" stroke="#f8fafc" stroke-width="4.5" stroke-linecap="round"/>' +
+            '<path d="M514 78 A58 58 0 0 1 514 166" fill="none" stroke="#fb7185" stroke-width="4.5" stroke-linecap="round" opacity="0.85"/>',
+          'bingo.html':
+            '<rect x="418" y="58" width="128" height="128" rx="14" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>' +
+            '<line x1="461" y1="58" x2="461" y2="186" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="2"/>' +
+            '<line x1="503" y1="58" x2="503" y2="186" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="2"/>' +
+            '<line x1="418" y1="101" x2="546" y2="101" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="2"/>' +
+            '<line x1="418" y1="143" x2="546" y2="143" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="2"/>' +
+            '<circle cx="440" cy="80" r="11" fill="#f472b6"/><circle cx="482" cy="122" r="11" fill="#facc15"/><circle cx="524" cy="164" r="11" fill="#38bdf8"/>' +
+            '<line x1="432" y1="72" x2="532" y2="172" stroke="#f8fafc" stroke-width="3.5" stroke-linecap="round"/>',
+          'sentencebuilding.html':
+            '<rect x="382" y="76" width="66" height="36" rx="9" fill="#38bdf8"/><text x="415" y="100" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="800" fill="#090d16">WHO</text>' +
+            '<rect x="456" y="76" width="84" height="36" rx="9" fill="#f472b6"/><text x="498" y="100" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="800" fill="#090d16">ACTION</text>' +
+            '<rect x="412" y="124" width="136" height="38" rx="9" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/><text x="480" y="149" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="700" fill="#f8fafc">SENTENCE L1-L2</text>',
+          'phonicsrubiks.html':
+            '<polygon points="484,54 544,86 484,118 424,86" fill="#38bdf8" stroke="#090d16" stroke-width="3"/>' +
+            '<polygon points="424,86 484,118 484,182 424,150" fill="#f472b6" stroke="#090d16" stroke-width="3"/>' +
+            '<polygon points="544,86 484,118 484,182 544,150" fill="#facc15" stroke="#090d16" stroke-width="3"/>' +
+            '<line x1="454" y1="102" x2="454" y2="166" stroke="#090d16" stroke-width="2.5"/><line x1="514" y1="102" x2="514" y2="166" stroke="#090d16" stroke-width="2.5"/>',
+          'chungshanmarket.html':
+            '<path d="M406 104 L424 68 L544 68 L562 104 Z" fill="#f472b6"/>' +
+            '<rect x="420" y="104" width="128" height="72" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>' +
+            '<circle cx="452" cy="144" r="14" fill="#fb923c"/><circle cx="484" cy="144" r="14" fill="#4ade80"/><circle cx="516" cy="144" r="14" fill="#facc15"/>' +
+            '<text x="484" y="92" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="900" fill="#090d16">MARKET</text>',
+          'flick.html':
+            '<rect x="406" y="112" width="46" height="46" rx="10" fill="#38bdf8" transform="rotate(-14 429 135)"/><text x="426" y="143" text-anchor="middle" font-family="sans-serif" font-size="24" font-weight="900" fill="#090d16">A</text>' +
+            '<rect x="468" y="66" width="52" height="52" rx="10" fill="#f472b6" transform="rotate(10 494 92)"/><text x="494" y="101" text-anchor="middle" font-family="sans-serif" font-size="26" font-weight="900" fill="#090d16">Z</text>' +
+            '<path d="M386 164 Q456 146 544 96" fill="none" stroke="#f8fafc" stroke-width="3" stroke-dasharray="6 6"/>',
+          'rubiksoyoi.html':
+            '<polygon points="484,56 542,88 484,120 426,88" fill="#c084fc" stroke="#090d16" stroke-width="3"/>' +
+            '<polygon points="426,88 484,120 484,182 426,150" fill="#38bdf8" stroke="#090d16" stroke-width="3"/>' +
+            '<polygon points="542,88 484,120 484,182 542,150" fill="#fb7185" stroke="#090d16" stroke-width="3"/>' +
+            '<text x="454" y="142" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="900" fill="#090d16">OY</text>' +
+            '<text x="514" y="142" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="900" fill="#090d16">OI</text>',
+          'partner.html':
+            '<rect x="404" y="72" width="76" height="102" rx="12" fill="#38bdf8" transform="rotate(-10 442 123)"/>' +
+            '<rect x="478" y="72" width="76" height="102" rx="12" fill="#f472b6" transform="rotate(10 516 123)"/>' +
+            '<text x="440" y="132" text-anchor="middle" font-family="sans-serif" font-size="28" font-weight="900" fill="#090d16">P1</text>' +
+            '<text x="518" y="132" text-anchor="middle" font-family="sans-serif" font-size="28" font-weight="900" fill="#090d16">P2</text>',
+          'food_express.html':
+            '<path d="M412 142 A68 62 0 0 1 548 142 Z" fill="#38bdf8" opacity="0.9"/>' +
+            '<rect x="402" y="142" width="156" height="14" rx="7" fill="#f8fafc"/>' +
+            '<circle cx="480" cy="76" r="10" fill="#f472b6"/>' +
+            '<line x1="364" y1="108" x2="404" y2="108" stroke="#facc15" stroke-width="4" stroke-linecap="round"/>' +
+            '<line x1="352" y1="126" x2="394" y2="126" stroke="#f472b6" stroke-width="4" stroke-linecap="round"/>',
+          'food_detective.html':
+            '<circle cx="472" cy="112" r="44" fill="#0f172a" stroke="#38bdf8" stroke-width="8"/>' +
+            '<line x1="504" y1="144" x2="544" y2="182" stroke="#f472b6" stroke-width="11" stroke-linecap="round"/>' +
+            '<text x="472" y="122" text-anchor="middle" font-family="sans-serif" font-size="34" font-weight="900" fill="#facc15">?</text>',
+          'taiwan_farm_presentation.html':
+            '<circle cx="536" cy="76" r="22" fill="#facc15" opacity="0.9"/>' +
+            '<path d="M376 176 Q442 122 508 156 T592 146 L592 190 L376 190 Z" fill="#22c55e" opacity="0.72"/>' +
+            '<rect x="424" y="114" width="66" height="52" fill="#ef4444"/><polygon points="416,114 457,80 498,114" fill="#fb7185"/>' +
+            '<rect x="447" y="136" width="20" height="30" fill="#0f172a"/>',
+          'assessment.html':
+            '<rect x="426" y="56" width="114" height="136" rx="14" fill="#0f172a" stroke="#818cf8" stroke-width="3.5"/>' +
+            '<rect x="458" y="46" width="50" height="20" rx="6" fill="#818cf8"/>' +
+            '<path d="M454 118 L474 138 L514 96" fill="none" stroke="#4ade80" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '<line x1="448" y1="162" x2="518" y2="162" stroke="#818cf8" stroke-width="5" stroke-linecap="round"/>',
+          'minitask.html':
+            '<circle cx="484" cy="122" r="56" fill="none" stroke="#818cf8" stroke-width="8"/>' +
+            '<circle cx="484" cy="122" r="34" fill="none" stroke="#f472b6" stroke-width="8"/>' +
+            '<circle cx="484" cy="122" r="14" fill="#facc15"/>',
+          'santaduck.html':
+            '<circle cx="482" cy="134" r="44" fill="#facc15"/>' +
+            '<polygon points="444,102 486,48 524,102" fill="#ef4444"/>' +
+            '<rect x="440" y="96" width="88" height="14" rx="7" fill="#f8fafc"/>' +
+            '<circle cx="486" cy="46" r="10" fill="#f8fafc"/>' +
+            '<ellipse cx="524" cy="138" rx="18" ry="10" fill="#fb923c"/>' +
+            '<circle cx="496" cy="124" r="5" fill="#090d16"/>',
+          'i_am_a_tiger_game.html':
+            '<circle cx="444" cy="78" r="18" fill="#fb923c"/><circle cx="524" cy="78" r="18" fill="#fb923c"/>' +
+            '<circle cx="484" cy="124" r="52" fill="#fb923c"/>' +
+            '<path d="M472 74 L484 96 L496 74" fill="#090d16"/><path d="M436 116 L454 122 L436 128" fill="#090d16"/><path d="M532 116 L514 122 L532 128" fill="#090d16"/>' +
+            '<circle cx="466" cy="116" r="6" fill="#090d16"/><circle cx="502" cy="116" r="6" fill="#090d16"/>' +
+            '<polygon points="476,132 492,132 484,142" fill="#090d16"/>',
+          'dear_zoo_game.html':
+            '<rect x="418" y="64" width="132" height="118" rx="10" fill="#92400e" stroke="#fb923c" stroke-width="4"/>' +
+            '<line x1="418" y1="102" x2="550" y2="102" stroke="#090d16" stroke-width="5"/>' +
+            '<line x1="418" y1="142" x2="550" y2="142" stroke="#090d16" stroke-width="5"/>' +
+            '<rect x="442" y="108" width="84" height="28" rx="5" fill="#fef3c7"/><text x="484" y="128" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="900" fill="#92400e">ZOO</text>',
+          'halloween.html':
+            '<ellipse cx="484" cy="134" rx="58" ry="46" fill="#f97316"/>' +
+            '<rect x="478" y="72" width="12" height="22" rx="4" fill="#4ade80"/>' +
+            '<polygon points="454,124 470,112 474,130" fill="#090d16"/><polygon points="514,124 498,112 494,130" fill="#090d16"/>' +
+            '<path d="M454 150 Q484 168 514 150" fill="none" stroke="#090d16" stroke-width="6" stroke-linecap="round"/>',
+          'halloweenfeud.html':
+            '<rect x="404" y="66" width="160" height="112" rx="16" fill="#0f172a" stroke="#c084fc" stroke-width="4"/>' +
+            '<text x="484" y="114" text-anchor="middle" font-family="sans-serif" font-size="24" font-weight="900" fill="#facc15">FEUD</text>' +
+            '<rect x="424" y="130" width="120" height="26" rx="6" fill="#c084fc" opacity="0.35"/><text x="484" y="148" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="800" fill="#f8fafc">TEAM BATTLE</text>',
+          'time.html':
+            '<circle cx="484" cy="122" r="58" fill="#0f172a" stroke="#c084fc" stroke-width="6"/>' +
+            '<line x1="484" y1="122" x2="484" y2="82" stroke="#f8fafc" stroke-width="6" stroke-linecap="round"/>' +
+            '<line x1="484" y1="122" x2="518" y2="134" stroke="#f472b6" stroke-width="5" stroke-linecap="round"/>' +
+            '<circle cx="484" cy="122" r="6" fill="#facc15"/>',
+          'poptheletters.html':
+            '<circle cx="442" cy="108" r="28" fill="#f472b6"/><text x="442" y="116" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="900" fill="#090d16">A</text>' +
+            '<circle cx="494" cy="88" r="30" fill="#38bdf8"/><text x="494" y="96" text-anchor="middle" font-family="sans-serif" font-size="24" font-weight="900" fill="#090d16">B</text>' +
+            '<circle cx="534" cy="128" r="26" fill="#c084fc"/><text x="534" y="136" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="900" fill="#090d16">C</text>' +
+            '<line x1="442" y1="136" x2="442" y2="176" stroke="#94a3b8" stroke-width="2"/><line x1="494" y1="118" x2="494" y2="176" stroke="#94a3b8" stroke-width="2"/>',
+          'mission5.html':
+            '<rect x="466" y="70" width="36" height="62" rx="18" fill="#c084fc"/>' +
+            '<path d="M448 118 A36 36 0 0 0 520 118" fill="none" stroke="#f8fafc" stroke-width="5" stroke-linecap="round"/>' +
+            '<line x1="484" y1="154" x2="484" y2="178" stroke="#f8fafc" stroke-width="5" stroke-linecap="round"/>' +
+            '<line x1="464" y1="178" x2="504" y2="178" stroke="#f472b6" stroke-width="5" stroke-linecap="round"/>',
+          'mission2.html':
+            '<polygon points="484,54 548,90 548,154 484,190 420,154 420,90" fill="#0f172a" stroke="#c084fc" stroke-width="4"/>' +
+            '<text x="484" y="134" text-anchor="middle" font-family="sans-serif" font-size="36" font-weight="900" fill="#f472b6">2.0</text>',
+          'hidden.html':
+            '<polygon points="424,166 544,62 562,138" fill="#facc15" opacity="0.22"/>' +
+            '<circle cx="516" cy="112" r="28" fill="none" stroke="#c084fc" stroke-width="4" stroke-dasharray="6 5"/>' +
+            '<circle cx="446" cy="144" r="18" fill="#f472b6" opacity="0.85"/>',
+          'xmas2026.html':
+            '<polygon points="484,56 440,118 528,118" fill="#22c55e"/><polygon points="484,92 428,164 540,164" fill="#16a34a"/>' +
+            '<rect x="474" y="164" width="20" height="20" fill="#92400e"/>' +
+            '<circle cx="484" cy="54" r="11" fill="#facc15"/><circle cx="468" cy="126" r="6" fill="#f472b6"/><circle cx="502" cy="146" r="6" fill="#38bdf8"/>',
+          'xmaspresentation.html':
+            '<rect x="404" y="64" width="160" height="114" rx="14" fill="#0f172a" stroke="#f472b6" stroke-width="3.5"/>' +
+            '<polygon points="484,78 494,106 524,106 500,122 508,150 484,134 460,150 468,122 444,106 474,106" fill="#facc15"/>' +
+            '<circle cx="426" cy="88" r="6" fill="#c084fc"/><circle cx="542" cy="154" r="6" fill="#38bdf8"/>'
+        };
+        return illustrations[href] || ('<circle cx="484" cy="122" r="56" fill="' + accent + '" opacity="0.28"/><circle cx="484" cy="122" r="32" fill="none" stroke="' + accent + '" stroke-width="3.5"/>');
+      }
+
       function makeDarkCoverSvg(item) {
         var accent = CAT_COLORS[item.category] || '#f472b6';
         var num = item.id < 10 ? '0' + item.id : String(item.id);
-        var motif = item.category === 'grade-5'
-          ? '<circle cx="490" cy="120" r="88" fill="' + accent + '" opacity="0.22"/><rect x="445" y="75" width="90" height="90" rx="22" fill="none" stroke="' + accent + '" stroke-width="3" opacity="0.7"/>'
-          : item.category === 'grade-6'
-          ? '<polygon points="490,48 565,175 415,175" fill="' + accent + '" opacity="0.2"/><circle cx="490" cy="130" r="56" fill="none" stroke="' + accent + '" stroke-width="3" opacity="0.7"/>'
-          : item.category === 'studies'
-          ? '<rect x="425" y="65" width="130" height="100" rx="16" fill="' + accent + '" opacity="0.22"/><line x1="450" y1="100" x2="530" y2="100" stroke="' + accent + '" stroke-width="4"/><line x1="450" y1="125" x2="510" y2="125" stroke="' + accent + '" stroke-width="4"/>'
-          : item.category === 'story'
-          ? '<path d="M430 165 Q490 95 550 165" fill="none" stroke="' + accent + '" stroke-width="5"/><circle cx="490" cy="95" r="34" fill="' + accent + '" opacity="0.28"/>'
-          : '<polygon points="490,46 510,104 570,104 522,138 540,194 490,160 440,194 458,138 410,104 470,104" fill="' + accent + '" opacity="0.26" stroke="' + accent + '" stroke-width="2.5"/>';
+        var art = getGameIllustration(item.href, accent);
 
         var svg =
           '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320">' +
-          '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e293b"/></linearGradient></defs>' +
+          '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b1120"/><stop offset="55%" stop-color="#151f36"/><stop offset="100%" stop-color="#1e1b38"/></linearGradient></defs>' +
           '<rect width="600" height="320" fill="url(#g)"/>' +
-          '<circle cx="100" cy="280" r="140" fill="' + accent + '" opacity="0.14"/>' +
-          motif +
-          '<text x="564" y="54" text-anchor="end" font-family="sans-serif" font-size="22" font-weight="800" fill="' + accent + '" opacity="0.85">' + num + '</text>' +
-          '<text x="32" y="256" font-family="sans-serif" font-size="28" font-weight="800" fill="#f8fafc">' + escXml(item.title) + '</text>' +
-          '<text x="32" y="286" font-family="sans-serif" font-size="14" font-weight="600" fill="#94a3b8">' + escXml(item.skills.join('  •  ')) + '</text>' +
+          '<circle cx="96" cy="275" r="150" fill="' + accent + '" opacity="0.16"/>' +
+          '<circle cx="488" cy="122" r="108" fill="' + accent + '" opacity="0.12"/>' +
+          '<rect x="18" y="18" width="564" height="284" rx="18" fill="none" stroke="' + accent + '" stroke-opacity="0.24" stroke-width="1.5"/>' +
+          art +
+          '<text x="562" y="52" text-anchor="end" font-family="sans-serif" font-size="20" font-weight="800" fill="' + accent + '" opacity="0.88">#' + num + '</text>' +
+          '<text x="34" y="248" font-family="sans-serif" font-size="28" font-weight="800" fill="#f8fafc">' + escXml(item.title) + '</text>' +
+          '<text x="34" y="278" font-family="sans-serif" font-size="14" font-weight="600" fill="#cbd5e1">' + escXml(item.skills.join('  •  ')) + '</text>' +
           '</svg>';
         return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
       }
@@ -2533,7 +3084,7 @@
 
           card.innerHTML =
             '<div class="card-cover-box">' +
-              '<img class="card-cover-img" src="' + item.img + '" alt="' + escXml(item.title) + '">' +
+              '<img class="card-cover-img" alt="' + escXml(item.title) + '">' +
               '<span class="card-cat-badge"><span class="card-cat-dot"></span>' + escXml(item.catLabel) + '</span>' +
               '<button class="card-stamp-btn' + (isSt ? ' stamped' : '') + '" type="button" title="Stamp Blossom">' +
                 '<svg width="15" height="15" viewBox="0 0 24 24" fill="' + (isSt ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>' +
@@ -2549,11 +3100,13 @@
             '</div>';
 
           var imgEl = card.querySelector('.card-cover-img');
+          var fallbackArt = makeDarkCoverSvg(item);
           imgEl.onerror = function () {
             if (imgEl.dataset.fb === '1') return;
             imgEl.dataset.fb = '1';
-            imgEl.src = makeDarkCoverSvg(item);
+            imgEl.src = fallbackArt;
           };
+          imgEl.src = item.img ? item.img : fallbackArt;
           if (imgEl.complete && imgEl.naturalWidth === 0) {
             imgEl.onerror();
           }
@@ -2598,12 +3151,13 @@
         if (window.__autopilotToZone) window.__autopilotToZone(picked.category, false);
 
         luckyImg.dataset.fb = '';
+        var luckyFallback = makeDarkCoverSvg(picked);
         luckyImg.onerror = function () {
           if (luckyImg.dataset.fb === '1') return;
           luckyImg.dataset.fb = '1';
-          luckyImg.src = makeDarkCoverSvg(picked);
+          luckyImg.src = luckyFallback;
         };
-        luckyImg.src = picked.img;
+        luckyImg.src = picked.img ? picked.img : luckyFallback;
         luckyImg.alt = picked.title;
         luckyTitle.textContent = picked.title;
         luckyDesc.textContent = picked.desc;
@@ -2709,6 +3263,9 @@
         langBtn.classList.toggle('active', lang === 'zh');
         if (coverLangBtn) coverLangBtn.textContent = lang === 'en' ? 'EN / 繁中' : '繁中 / EN';
         if (coverZhSub) coverZhSub.classList.toggle('visible', lang === 'zh');
+        if (state.activePadZone) {
+          zonePromptText.textContent = dict.press_explore + getZoneLabel(state.activePadZone);
+        }
         updateDynamicCounts();
         if (drawer.classList.contains('open')) renderDrawerCards();
       }
@@ -2744,7 +3301,7 @@
       if (coverThemeBtn) coverThemeBtn.addEventListener('click', cycleTheme);
 
       /* =========================================================================
-         6B. EDITORIAL COVER TYPEWRITER, SCROLL INTRO, 3D TITLE & BEAR TRACKING
+         6B. CRYSTALLIZE SAKURA LOADER, MUSEUM BACKGROUND, TYPEWRITER & COVER
          ========================================================================= */
       var editorialCover = document.getElementById('editorial-cover');
       var coverIntroSection = document.getElementById('cover-intro-section');
@@ -2754,6 +3311,8 @@
       var hudCoverBtn = document.getElementById('hud-cover-btn');
       var coverEmblem = document.getElementById('cover-emblem');
       var cover3dTitle = document.getElementById('cover-3d-title');
+      var museumArchLayer = document.getElementById('museum-arch-layer');
+      var museumFramesLayer = document.getElementById('museum-frames-layer');
       var eyeL = document.getElementById('emblem-eye-l');
       var eyeR = document.getElementById('emblem-eye-r');
       var twTextEl = document.getElementById('tw-text');
@@ -2806,10 +3365,351 @@
           else if (lastChar === ' ') delay = 95;
           twTimer = setTimeout(step, delay);
         }
-        twTimer = setTimeout(step, 260);
+        twTimer = setTimeout(step, 220);
       }
 
-      startTypewriter();
+      /* Crystallize-Inspired Faceted 3D Sakura Preloader (Grow -> Bloom -> Shatter) */
+      function initSakuraPreloader(onComplete) {
+        var overlay = document.getElementById('sakura-preloader');
+        var canvas = document.getElementById('sakura-crystal-canvas');
+        var pctEl = document.getElementById('loader-percent');
+        var skipBtn = document.getElementById('loader-skip-btn');
+        var verbGrow = document.getElementById('verb-grow');
+        var verbBloom = document.getElementById('verb-bloom');
+        var verbShatter = document.getElementById('verb-shatter');
+
+        var finished = false;
+        function finishNow() {
+          if (finished) return;
+          finished = true;
+          if (overlay) overlay.classList.add('done');
+          if (typeof onComplete === 'function') onComplete();
+        }
+
+        var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!overlay || !canvas || prefersReduced) {
+          finishNow();
+          return;
+        }
+
+        var ctx = canvas.getContext('2d');
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var W = window.innerWidth;
+        var H = window.innerHeight;
+
+        function resizeLoader() {
+          if (finished) return;
+          W = window.innerWidth;
+          H = window.innerHeight;
+          canvas.width = Math.floor(W * dpr);
+          canvas.height = Math.floor(H * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        resizeLoader();
+        window.addEventListener('resize', resizeLoader);
+
+        var spinBoost = 0;
+        var pointerTiltX = 0;
+        var pointerTiltY = 0;
+        overlay.addEventListener('pointermove', function (e) {
+          if (finished) return;
+          pointerTiltX = (e.clientX / W - 0.5) * 0.5;
+          pointerTiltY = (e.clientY / H - 0.5) * 0.35;
+          spinBoost = Math.min(0.06, spinBoost + 0.008);
+        });
+
+        if (skipBtn) skipBtn.addEventListener('click', finishNow);
+
+        /* Pre-generate 42 crystalline sakura shatter shards */
+        var shards = [];
+        var shardPalette = [
+          'rgba(255, 240, 247, 0.92)',
+          'rgba(249, 168, 212, 0.88)',
+          'rgba(244, 114, 182, 0.82)',
+          'rgba(216, 180, 254, 0.76)',
+          'rgba(255, 255, 255, 0.95)'
+        ];
+        var baseRadius = Math.min(W, H) * 0.2;
+
+        function buildShards() {
+          shards = [];
+          for (var i = 0; i < 42; i++) {
+            var petalIdx = i % 5;
+            var baseAng = (petalIdx * Math.PI * 2) / 5 - Math.PI / 2 + (Math.random() - 0.5) * 0.52;
+            var dist = (0.15 + Math.random() * 0.85) * baseRadius;
+            var spd = 2.6 + Math.random() * 6.5;
+            shards.push({
+              x: Math.cos(baseAng) * dist,
+              y: Math.sin(baseAng) * dist,
+              vx: Math.cos(baseAng) * spd + (Math.random() - 0.5) * 1.4,
+              vy: Math.sin(baseAng) * spd + (Math.random() - 0.5) * 1.4,
+              size: 7 + Math.random() * 18,
+              rot: Math.random() * Math.PI * 2,
+              vrot: (Math.random() - 0.5) * 0.16,
+              color: shardPalette[i % shardPalette.length],
+              alpha: 1
+            });
+          }
+        }
+        buildShards();
+
+        function drawFacetedSakura(cx, cy, radius, growT, rotAngle, shimmer) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(1 - Math.abs(pointerTiltX) * 0.12, 1 - Math.abs(pointerTiltY) * 0.08);
+          ctx.rotate(rotAngle);
+
+          /* Fine Crystallize reference orbit rings & tick marks */
+          ctx.strokeStyle = 'rgba(249, 168, 212, ' + (0.22 * growT) + ')';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(0, 0, radius * 1.24, 0, Math.PI * 2 * growT);
+          ctx.stroke();
+
+          for (var tk = 0; tk < 20; tk++) {
+            var ta = (tk / 20) * Math.PI * 2;
+            var r1 = radius * 1.18;
+            var r2 = radius * (tk % 4 === 0 ? 1.3 : 1.23);
+            ctx.strokeStyle = 'rgba(255, 255, 255, ' + (0.18 * growT) + ')';
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(ta) * r1, Math.sin(ta) * r1);
+            ctx.lineTo(Math.cos(ta) * r2, Math.sin(ta) * r2);
+            ctx.stroke();
+          }
+
+          /* 5 Faceted Crystal Sakura Petals (with characteristic sakura notch) */
+          var petalLen = radius * (0.22 + 0.78 * growT);
+          var petalW = petalLen * 0.44;
+          for (var p = 0; p < 5; p++) {
+            ctx.save();
+            ctx.rotate((p * Math.PI * 2) / 5 - Math.PI / 2);
+
+            /* Left Facet of Petal */
+            var gradL = ctx.createLinearGradient(0, 0, -petalW, -petalLen);
+            gradL.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+            gradL.addColorStop(0.45, 'rgba(249, 168, 212, 0.76)');
+            gradL.addColorStop(1, 'rgba(216, 180, 254, 0.58)');
+            ctx.beginPath();
+            ctx.moveTo(0, -radius * 0.08);
+            ctx.lineTo(-petalW * 0.78, -petalLen * 0.45);
+            ctx.lineTo(-petalW * 0.46, -petalLen * 0.98);
+            ctx.lineTo(0, -petalLen * 0.84);
+            ctx.closePath();
+            ctx.fillStyle = gradL;
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            /* Right Facet of Petal (contrasting prism refraction) */
+            var gradR = ctx.createLinearGradient(0, 0, petalW, -petalLen);
+            gradR.addColorStop(0, 'rgba(253, 242, 248, 0.88)');
+            gradR.addColorStop(0.5, 'rgba(244, 114, 182, 0.72)');
+            gradR.addColorStop(1, 'rgba(186, 230, 253, 0.56)');
+            ctx.beginPath();
+            ctx.moveTo(0, -radius * 0.08);
+            ctx.lineTo(petalW * 0.78, -petalLen * 0.45);
+            ctx.lineTo(petalW * 0.46, -petalLen * 0.98);
+            ctx.lineTo(0, -petalLen * 0.84);
+            ctx.closePath();
+            ctx.fillStyle = gradR;
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.58)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            /* Internal Crystal Vein Lines */
+            ctx.strokeStyle = 'rgba(255, 255, 255, ' + (0.55 + shimmer * 0.4) + ')';
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.moveTo(0, -radius * 0.1);
+            ctx.lineTo(0, -petalLen * 0.84);
+            ctx.moveTo(0, -petalLen * 0.42);
+            ctx.lineTo(-petalW * 0.52, -petalLen * 0.68);
+            ctx.moveTo(0, -petalLen * 0.42);
+            ctx.lineTo(petalW * 0.52, -petalLen * 0.68);
+            ctx.stroke();
+
+            /* Outer Crystalline Stamen Filament */
+            if (growT > 0.45) {
+              var stT = (growT - 0.45) / 0.55;
+              var stLen = radius * 0.44 * stT;
+              ctx.strokeStyle = 'rgba(254, 240, 138, 0.85)';
+              ctx.lineWidth = 1.2;
+              ctx.beginPath();
+              ctx.moveTo(0, 0);
+              ctx.lineTo(Math.sin(0.28) * stLen, -Math.cos(0.28) * stLen);
+              ctx.stroke();
+              ctx.fillStyle = '#fef08a';
+              ctx.beginPath();
+              ctx.arc(Math.sin(0.28) * stLen, -Math.cos(0.28) * stLen, 2.6, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            ctx.restore();
+          }
+
+          /* Luminous Prism Core Gem */
+          var coreGrad = ctx.createRadialGradient(0, 0, 2, 0, 0, radius * 0.22);
+          coreGrad.addColorStop(0, '#ffffff');
+          coreGrad.addColorStop(0.5, 'rgba(249, 168, 212, 0.92)');
+          coreGrad.addColorStop(1, 'rgba(244, 114, 182, 0)');
+          ctx.fillStyle = coreGrad;
+          ctx.beginPath();
+          ctx.arc(0, 0, radius * 0.22, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.restore();
+        }
+
+        var startTime = performance.now();
+        var GROW_MS = 1650;
+        var BLOOM_MS = 550;
+        var SHATTER_MS = 780;
+        var TOTAL_MS = GROW_MS + BLOOM_MS + SHATTER_MS;
+        var angle = 0;
+        var shatterStarted = false;
+
+        function tick(now) {
+          if (finished) return;
+          var elapsed = now - startTime;
+          var pct = Math.min(100, Math.floor((elapsed / (GROW_MS + BLOOM_MS)) * 100));
+          if (pctEl) pctEl.textContent = (pct < 10 ? '0' : '') + pct + '%';
+
+          ctx.clearRect(0, 0, W, H);
+          var cx = W / 2;
+          var cy = H / 2;
+          baseRadius = Math.min(W, H) * 0.2;
+
+          spinBoost *= 0.95;
+          angle += 0.011 + spinBoost;
+
+          if (elapsed < GROW_MS) {
+            var g = elapsed / GROW_MS;
+            var eased = 1 - Math.pow(1 - g, 3);
+            drawFacetedSakura(cx, cy, baseRadius, eased, angle, 0.2);
+          } else if (elapsed < GROW_MS + BLOOM_MS) {
+            if (verbGrow) verbGrow.classList.remove('active');
+            if (verbBloom) verbBloom.classList.add('active');
+            var b = (elapsed - GROW_MS) / BLOOM_MS;
+            var pulse = 1 + Math.sin(b * Math.PI) * 0.08;
+            drawFacetedSakura(cx, cy, baseRadius * pulse, 1, angle + b * 0.5, Math.sin(b * Math.PI));
+          } else {
+            if (!shatterStarted) {
+              shatterStarted = true;
+              if (verbBloom) verbBloom.classList.remove('active');
+              if (verbShatter) verbShatter.classList.add('active');
+              overlay.classList.add('shattering');
+            }
+            var s = Math.min(1, (elapsed - GROW_MS - BLOOM_MS) / SHATTER_MS);
+
+            /* Expanding prism shockwave ring */
+            ctx.strokeStyle = 'rgba(249, 168, 212, ' + ((1 - s) * 0.65) + ')';
+            ctx.lineWidth = 2 * (1 - s) + 0.5;
+            ctx.beginPath();
+            ctx.arc(cx, cy, baseRadius * (1 + s * 2.2), 0, Math.PI * 2);
+            ctx.stroke();
+
+            /* Faceted Sakura Shards bursting outward */
+            for (var i = 0; i < shards.length; i++) {
+              var sh = shards[i];
+              sh.x += sh.vx;
+              sh.y += sh.vy;
+              sh.vx *= 0.985;
+              sh.vy *= 0.985;
+              sh.rot += sh.vrot;
+              sh.alpha = Math.max(0, 1 - s * 1.12);
+
+              ctx.save();
+              ctx.translate(cx + sh.x, cy + sh.y);
+              ctx.rotate(sh.rot);
+              ctx.globalAlpha = sh.alpha;
+              ctx.beginPath();
+              ctx.moveTo(0, -sh.size);
+              ctx.lineTo(sh.size * 0.68, sh.size * 0.48);
+              ctx.lineTo(-sh.size * 0.55, sh.size * 0.72);
+              ctx.closePath();
+              ctx.fillStyle = sh.color;
+              ctx.fill();
+              ctx.strokeStyle = '#ffffff';
+              ctx.lineWidth = 0.9;
+              ctx.stroke();
+              ctx.restore();
+            }
+
+            if (elapsed >= TOTAL_MS) {
+              finishNow();
+              return;
+            }
+          }
+
+          requestAnimationFrame(tick);
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      /* Animated Museum Gallery Dust Motes & Warm Light Particles on Cover */
+      function initMuseumBackground() {
+        var mCanvas = document.getElementById('museum-canvas');
+        if (!mCanvas) return;
+        var mCtx = mCanvas.getContext('2d');
+        var motes = [];
+        var mW = window.innerWidth;
+        var mH = window.innerHeight;
+
+        function resizeMuseum() {
+          mW = window.innerWidth;
+          mH = window.innerHeight;
+          mCanvas.width = mW;
+          mCanvas.height = mH;
+        }
+        resizeMuseum();
+        window.addEventListener('resize', resizeMuseum);
+
+        for (var i = 0; i < 46; i++) {
+          motes.push({
+            x: Math.random() * mW,
+            y: Math.random() * mH,
+            r: 0.8 + Math.random() * 2.1,
+            vx: (Math.random() - 0.5) * 0.18,
+            vy: -0.08 - Math.random() * 0.24,
+            phase: Math.random() * Math.PI * 2,
+            warm: i % 3 !== 0
+          });
+        }
+
+        function animateMuseum() {
+          requestAnimationFrame(animateMuseum);
+          if (!state.coverOpen) return;
+          mCtx.clearRect(0, 0, mW, mH);
+          var isDay = state.theme === 'day';
+
+          for (var j = 0; j < motes.length; j++) {
+            var m = motes[j];
+            m.phase += 0.015;
+            m.x += m.vx + Math.sin(m.phase) * 0.14;
+            m.y += m.vy;
+            if (m.y < -10) { m.y = mH + 10; m.x = Math.random() * mW; }
+            if (m.x < -10) m.x = mW + 10;
+            if (m.x > mW + 10) m.x = -10;
+
+            var alpha = (0.22 + Math.sin(m.phase * 1.4) * 0.16);
+            mCtx.fillStyle = isDay
+              ? (m.warm ? 'rgba(184, 74, 118, ' + (alpha * 0.75) + ')' : 'rgba(148, 125, 96, ' + (alpha * 0.65) + ')')
+              : (m.warm ? 'rgba(254, 226, 179, ' + alpha + ')' : 'rgba(243, 166, 195, ' + alpha + ')');
+            mCtx.beginPath();
+            mCtx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+            mCtx.fill();
+          }
+        }
+        requestAnimationFrame(animateMuseum);
+      }
+
+      initMuseumBackground();
+      initSakuraPreloader(function () {
+        startTypewriter();
+      });
 
       /* Scroll-reveal observer for Chapter 2 (Self-Introduction inside cover) */
       var introRevealEls = document.querySelectorAll('.intro-reveal');
@@ -2872,6 +3772,14 @@
           var ny = (e.clientY / window.innerHeight - 0.5) * 2;
           cover3dTitle.style.transform =
             'rotateX(' + (10 - ny * 7).toFixed(2) + 'deg) rotateY(' + (nx * 9).toFixed(2) + 'deg)';
+          if (museumArchLayer) {
+            museumArchLayer.style.transform =
+              'translate3d(' + (-nx * 10).toFixed(1) + 'px,' + (-ny * 6).toFixed(1) + 'px,0)';
+          }
+          if (museumFramesLayer) {
+            museumFramesLayer.style.transform =
+              'translate3d(' + (-nx * 18).toFixed(1) + 'px,' + (-ny * 10).toFixed(1) + 'px,0)';
+          }
         }
       });
 
@@ -3118,7 +4026,11 @@
           var ctx = c.getContext('2d');
           ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
           ctx.beginPath();
-          ctx.roundRect(10, 10, 492, 140, 24);
+          if (typeof ctx.roundRect === 'function') {
+            ctx.roundRect(10, 10, 492, 140, 24);
+          } else {
+            ctx.rect(10, 10, 492, 140);
+          }
           ctx.fill();
           ctx.lineWidth = 5;
           ctx.strokeStyle = hex;
@@ -3536,333 +4448,4 @@
           if (code === 'KeyS' || code === 'ArrowDown') keys.down = pressed;
           if (code === 'KeyA' || code === 'ArrowLeft') keys.left = pressed;
           if (code === 'KeyD' || code === 'ArrowRight') keys.right = pressed;
-          if (code === 'ShiftLeft' || code === 'ShiftRight' || code === 'Space') keys.boost = pressed;
-          if (pressed && (keys.up || keys.down || keys.left || keys.right)) {
-            autopilotTarget = null;
-            autopilotOpenZone = null;
-          }
-        }
-
-        window.addEventListener('keydown', function (e) {
-          if (state.coverOpen) {
-            if (e.key === 'Enter') {
-              e.preventDefault();
-              if (editorialCover && editorialCover.scrollTop < window.innerHeight * 0.4 && coverIntroSection) {
-                coverIntroSection.scrollIntoView({ behavior: 'smooth' });
-              } else {
-                dismissCover();
-              }
-            }
-            return;
-          }
-          if (document.activeElement === drawerSearch) return;
-          if (e.key === 'Escape') {
-            closeDrawer();
-            aboutModal.classList.remove('open');
-            luckyModal.classList.remove('open');
-            return;
-          }
-          if (e.key === 'Enter' && state.activePadZone && !drawer.classList.contains('open') && !aboutModal.classList.contains('open')) {
-            e.preventDefault();
-            triggerZoneAction(state.activePadZone);
-            return;
-          }
-          setKey(e.code, true);
-        });
-        window.addEventListener('keyup', function (e) { setKey(e.code, false); });
-
-        document.querySelectorAll('.dpad-btn').forEach(function (btn) {
-          var dir = btn.dataset.dpad;
-          function start(e) { e.preventDefault(); btn.classList.add('pressed'); keys[dir] = true; autopilotTarget = null; }
-          function end(e) { e.preventDefault(); btn.classList.remove('pressed'); keys[dir] = false; }
-          btn.addEventListener('pointerdown', start);
-          btn.addEventListener('pointerup', end);
-          btn.addEventListener('pointerleave', end);
-          btn.addEventListener('pointercancel', end);
-        });
-
-        function triggerZoneAction(zoneKey) {
-          playChime('click');
-          if (zoneKey === 'about') openAboutModal();
-          else openDrawer(zoneKey, false);
-        }
-
-        zonePromptPill.addEventListener('click', function () {
-          if (state.activePadZone) triggerZoneAction(state.activePadZone);
-        });
-
-        function autopilotToZone(zoneKey, openOnArrive) {
-          var z = ZONES.find(function (item) { return item.key === zoneKey; });
-          if (!z) return;
-          autopilotTarget = new THREE.Vector3(z.padX, 0, z.padZ);
-          autopilotOpenZone = openOnArrive ? zoneKey : null;
-          targetRing.position.set(z.padX, 0.22, z.padZ);
-          targetRing.material.opacity = 0.85;
-          document.querySelectorAll('.dock-chip').forEach(function (c) {
-            c.classList.toggle('active', c.dataset.zone === zoneKey);
-          });
-        }
-        window.__autopilotToZone = autopilotToZone;
-
-        document.querySelectorAll('.dock-chip').forEach(function (chip) {
-          chip.addEventListener('click', function () {
-            var zKey = chip.dataset.zone;
-            playChime('click');
-            autopilotToZone(zKey, false);
-            triggerZoneAction(zKey);
-          });
-        });
-
-        document.getElementById('brand-home-btn').addEventListener('click', function () {
-          playChime('click');
-          closeDrawer();
-          aboutModal.classList.remove('open');
-          autopilotToZone('about', false);
-        });
-
-        /* Raycasting */
-        var raycaster = new THREE.Raycaster();
-        var pointer = new THREE.Vector2();
-        var downPos = { x: 0, y: 0 };
-        renderer.domElement.addEventListener('pointerdown', function (e) { downPos.x = e.clientX; downPos.y = e.clientY; });
-        renderer.domElement.addEventListener('pointerup', function (e) {
-          if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 8) return;
-          pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
-          pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
-          raycaster.setFromCamera(pointer, camera);
-
-          var pavHits = raycaster.intersectObjects(clickablePavilions, false);
-          if (pavHits.length > 0) {
-            playChime('click');
-            autopilotToZone(pavHits[0].object.userData.zoneKey, true);
-            return;
-          }
-          var groundHits = raycaster.intersectObject(groundMesh, false);
-          if (groundHits.length > 0) {
-            var pt = groundHits[0].point;
-            pt.x = Math.max(-36, Math.min(36, pt.x));
-            pt.z = Math.max(-36, Math.min(36, pt.z));
-            autopilotTarget = new THREE.Vector3(pt.x, 0, pt.z);
-            autopilotOpenZone = null;
-            targetRing.position.set(pt.x, 0.22, pt.z);
-            targetRing.material.opacity = 0.85;
-          }
-        });
-
-        /* Mini-Map */
-        var mmCanvas = document.getElementById('minimap-canvas');
-        var mmCtx = mmCanvas.getContext('2d');
-        mmCanvas.addEventListener('click', function (e) {
-          var rect = mmCanvas.getBoundingClientRect();
-          var nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-          var ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-          var wx = Math.max(-34, Math.min(34, nx * 36));
-          var wz = Math.max(-34, Math.min(34, ny * 36));
-          autopilotTarget = new THREE.Vector3(wx, 0, wz);
-          autopilotOpenZone = null;
-          targetRing.position.set(wx, 0.22, wz);
-          targetRing.material.opacity = 0.85;
-        });
-
-        function drawMiniMap() {
-          var w = mmCanvas.width;
-          var h = mmCanvas.height;
-          var cx = w / 2;
-          var cy = h / 2;
-          var scale = (w * 0.44) / 34;
-          mmCtx.clearRect(0, 0, w, h);
-          mmCtx.strokeStyle = 'rgba(148,163,184,0.22)';
-          mmCtx.lineWidth = 2;
-          mmCtx.beginPath(); mmCtx.arc(cx, cy, w * 0.34, 0, Math.PI * 2); mmCtx.stroke();
-
-          ZONES.forEach(function (z) {
-            mmCtx.fillStyle = z.color;
-            mmCtx.beginPath();
-            mmCtx.arc(cx + z.x * scale, cy + z.z * scale, 7, 0, Math.PI * 2);
-            mmCtx.fill();
-          });
-
-          var sx = cx + shuttle.position.x * scale;
-          var sy = cy + shuttle.position.z * scale;
-          mmCtx.save();
-          mmCtx.translate(sx, sy);
-          mmCtx.rotate(-shuttle.rotation.y + Math.PI);
-          mmCtx.fillStyle = state.theme === 'day' ? '#0f172a' : '#f8fafc';
-          mmCtx.beginPath();
-          mmCtx.moveTo(0, -10);
-          mmCtx.lineTo(7, 8);
-          mmCtx.lineTo(-7, 8);
-          mmCtx.closePath();
-          mmCtx.fill();
-          mmCtx.restore();
-        }
-
-        /* =========================================================================
-           11. ANIMATION LOOP (60FPS, CAPPED DT)
-           ========================================================================= */
-        var lastTime = performance.now();
-        var elapsedTotal = 0;
-        var camTargetPos = new THREE.Vector3();
-
-        function animate(now) {
-          requestAnimationFrame(animate);
-          var dt = Math.min((now - lastTime) / 1000, 0.05);
-          lastTime = now;
-          elapsedTotal += dt;
-
-          /* Smooth Sky & Lighting Transitions */
-          var targetSky = skyColors[state.theme] || skyColors.obsidian;
-          scene.background.lerp(targetSky, dt * 3.5);
-          scene.fog.color.copy(scene.background);
-          var isDay = state.theme === 'day';
-          moonLight.intensity += ((isDay ? 1.15 : 0.72) - moonLight.intensity) * dt * 3.5;
-          hemiLight.intensity += ((isDay ? 0.95 : 0.55) - hemiLight.intensity) * dt * 3.5;
-          beamMat.opacity = isDay ? 0.04 : 0.16;
-
-          /* Gently Drift Fireflies & Rotate Sculptures */
-          fireflies.rotation.y += dt * 0.03;
-          fireflies.position.y = Math.sin(elapsedTotal * 0.8) * 0.35;
-          animatedLandmarks.forEach(function (lm, idx) {
-            lm.rotation.y += dt * (0.6 + idx * 0.12);
-          });
-
-          /* Shuttle Physics */
-          var maxSpeed = keys.boost ? 17.5 : 12.0;
-          if (autopilotTarget) {
-            var toTarget = new THREE.Vector3().subVectors(autopilotTarget, shuttle.position);
-            toTarget.y = 0;
-            var dist = toTarget.length();
-            if (dist < 1.1) {
-              autopilotTarget = null;
-              targetRing.material.opacity = 0;
-              carSpeed *= 0.5;
-              if (autopilotOpenZone) {
-                var zOpen = autopilotOpenZone;
-                autopilotOpenZone = null;
-                triggerZoneAction(zOpen);
-              }
-            } else {
-              var desiredAngle = Math.atan2(toTarget.x, toTarget.z);
-              var diff = desiredAngle - shuttle.rotation.y;
-              while (diff > Math.PI) diff -= Math.PI * 2;
-              while (diff < -Math.PI) diff += Math.PI * 2;
-              shuttle.rotation.y += diff * Math.min(1, dt * 6.5);
-              carSpeed += (Math.min(11.5, dist * 2.2) - carSpeed) * dt * 5;
-            }
-          } else {
-            if (keys.up) carSpeed += 26 * dt;
-            else if (keys.down) carSpeed -= 20 * dt;
-            else carSpeed *= Math.pow(0.08, dt);
-            carSpeed = Math.max(-7, Math.min(maxSpeed, carSpeed));
-            if (Math.abs(carSpeed) > 0.2) {
-              var turnDir = carSpeed >= 0 ? 1 : -1;
-              if (keys.left) shuttle.rotation.y += 2.6 * dt * turnDir;
-              if (keys.right) shuttle.rotation.y -= 2.6 * dt * turnDir;
-            }
-          }
-
-          tailMat.emissiveIntensity = keys.down ? 2.4 : 0.85;
-
-          var fx = Math.sin(shuttle.rotation.y);
-          var fz = Math.cos(shuttle.rotation.y);
-          shuttle.position.x = Math.max(-38, Math.min(38, shuttle.position.x + fx * carSpeed * dt));
-          shuttle.position.z = Math.max(-38, Math.min(38, shuttle.position.z + fz * carSpeed * dt));
-
-          wheels.forEach(function (w) { w.rotation.x += carSpeed * dt * 1.4; });
-          bodyGroup.position.y = Math.abs(Math.sin(elapsedTotal * 12)) * Math.min(0.05, Math.abs(carSpeed) * 0.004);
-
-          if (targetRing.material.opacity > 0) {
-            var s = 1 + Math.sin(elapsedTotal * 7) * 0.14;
-            targetRing.scale.set(s, s, 1);
-          }
-
-          /* Prop Collisions */
-          for (var j = 0; j < physicsProps.length; j++) {
-            var p = physicsProps[j];
-            var dx = p.mesh.position.x - shuttle.position.x;
-            var dz = p.mesh.position.z - shuttle.position.z;
-            var distSq = dx * dx + dz * dz;
-            var hitDist = 1.45 + p.radius;
-            if (distSq < hitDist * hitDist && distSq > 0.0001) {
-              var distP = Math.sqrt(distSq);
-              var nx = dx / distP;
-              var nz = dz / distP;
-              var impulse = Math.max(4.5, Math.abs(carSpeed) * 1.15);
-              p.vel.x += nx * impulse;
-              p.vel.z += nz * impulse;
-              p.vel.y = Math.max(p.vel.y, 3.2 + Math.random() * 2.0);
-              p.angVel.set((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9);
-              p.mesh.position.x = shuttle.position.x + nx * hitDist;
-              p.mesh.position.z = shuttle.position.z + nz * hitDist;
-              playChime('bump');
-            }
-            p.vel.y -= 16 * dt;
-            p.mesh.position.addScaledVector(p.vel, dt);
-            p.mesh.rotation.x += p.angVel.x * dt;
-            p.mesh.rotation.y += p.angVel.y * dt;
-            p.mesh.rotation.z += p.angVel.z * dt;
-            if (p.mesh.position.y < p.restY) {
-              p.mesh.position.y = p.restY;
-              p.vel.y = Math.abs(p.vel.y) > 1.2 ? p.vel.y * -0.42 : 0;
-              p.vel.x *= Math.pow(0.18, dt);
-              p.vel.z *= Math.pow(0.18, dt);
-              p.angVel.multiplyScalar(Math.pow(0.15, dt));
-            }
-          }
-
-          /* Active Parking Pad Check */
-          var foundZone = null;
-          for (var zIdx = 0; zIdx < ZONES.length; zIdx++) {
-            var zn = ZONES[zIdx];
-            var pDist = Math.hypot(shuttle.position.x - zn.padX, shuttle.position.z - zn.padZ);
-            var padObj = padMeshes[zn.key];
-            if (pDist < 2.8) {
-              foundZone = zn.key;
-              if (padObj) {
-                var ps = 1.06 + Math.sin(elapsedTotal * 6) * 0.05;
-                padObj.group.scale.set(ps, 1, ps);
-                padObj.fill.material.opacity = 0.36;
-              }
-            } else if (padObj) {
-              padObj.group.scale.set(1, 1, 1);
-              padObj.fill.material.opacity = 0.16;
-            }
-          }
-
-          if (foundZone !== state.activePadZone) {
-            state.activePadZone = foundZone;
-            if (foundZone) {
-              playChime('pad');
-              zonePromptText.textContent = I18N[state.lang].press_explore + getZoneLabel(foundZone);
-              zonePromptPill.classList.add('visible');
-            } else {
-              zonePromptPill.classList.remove('visible');
-            }
-          }
-
-          camTargetPos.set(shuttle.position.x + 14, 19.5, shuttle.position.z + 18.5);
-          camera.position.lerp(camTargetPos, 1 - Math.exp(-4.5 * dt));
-          camera.lookAt(shuttle.position.x, 0.8, shuttle.position.z);
-
-          renderer.render(scene, camera);
-          drawMiniMap();
-        }
-
-        window.addEventListener('resize', function () {
-          camera.aspect = window.innerWidth / window.innerHeight;
-          camera.updateProjectionMatrix();
-          renderer.setSize(window.innerWidth, window.innerHeight);
-        });
-
-        requestAnimationFrame(animate);
-      }
-
-      window.onload = function () {
-        updateDynamicCounts();
-        updatePassportUI();
-        initCampus3D();
-      };
-    })();
-  </script>
-</body>
-</html>
+          if (code === 'ShiftLeft' || code === 'ShiftRight'
