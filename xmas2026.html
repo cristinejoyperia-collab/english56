@@ -2750,21 +2750,20 @@
   }
   async function fetchAllLeaderboards(limitPerGrade = 0) {
    const result = { '1-2': [], '3-4': [], '5-6': [] };
-   try {
-    const res = await fetch(`${FIREBASE_DB_URL}/leaderboard.json`, { cache: 'no-store' });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = (await res.json()) || {};
-    GRADE_KEYS.forEach((g) => {
-     result[g] = normalizeLbEntries(data[g], g, limitPerGrade);
+   let anyOnline = false;
+   await Promise.all(GRADE_KEYS.map(async (g) => {
+    try {
+     const res = await fetch(`${FIREBASE_DB_URL}/leaderboard/${encodeURIComponent(g)}.json`, { cache: 'no-store' });
+     if (!res.ok) throw new Error(`HTTP ${res.status}`);
+     const data = await res.json();
+     result[g] = normalizeLbEntries(data, g, limitPerGrade);
      memoryLeaderboard[g] = result[g];
-    });
-    setLbSyncStatus('🟢 Firebase 即時同步中', true);
-   } catch (err) {
-    setLbSyncStatus('🟡 離線模式', false);
-    GRADE_KEYS.forEach((g) => {
+     anyOnline = true;
+    } catch (err) {
      result[g] = normalizeLbEntries(memoryLeaderboard[g], g, limitPerGrade);
-    });
-   }
+    }
+   }));
+   setLbSyncStatus(anyOnline ? '🟢 Firebase 即時同步中' : '🟡 離線模式', anyOnline);
    return result;
   }
   async function saveScoreToLeaderboard() {
@@ -2973,7 +2972,7 @@
      const ref = `${xlsxColLetter(cIdx)}${rNum}`;
      const s = cell.s != null ? cell.s : 0;
      const t = cell.t || 's';
-     if (t === 'f') return `<c r="${ref}" s="${s}"><f>${xlsxXmlEscape(cell.v)}</f></c>`;
+     if (t === 'f') return `<c r="${ref}" s="${s}"><f>${xlsxXmlEscape(cell.v)}</f>${cell.cv != null ? `<v>${Number(cell.cv) || 0}</v>` : ''}</c>`;
      if (t === 'n') return `<c r="${ref}" s="${s}"><v>${Number(cell.v) || 0}</v></c>`;
      return `<c r="${ref}" s="${s}" t="inlineStr"><is><t>${xlsxXmlEscape(cell.v)}</t></is></c>`;
     }).join('');
@@ -3003,4 +3002,2618 @@
     '<fill><patternFill patternType="solid"><fgColor rgb="FF102A4D"/></patternFill></fill>' +
     '<fill><patternFill patternType="solid"><fgColor rgb="FFF2F6FC"/></patternFill></fill>' +
     '<fill><patternFill patternType="solid"><fgColor rgb="FFDCFCE7"/></patternFill></fill>' +
-    '<fi
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFE0F2FE"/></patternFill></fill>' +
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFFEF3C7"/></patternFill></fill>' +
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFE2E8F0"/></patternFill></fill>' +
+    '</fills>' +
+    '<borders count="2">' +
+    '<border><left/><right/><top/><bottom/><diagonal/></border>' +
+    '<border><left style="thin"><color rgb="FFCBD5E1"/></left><right style="thin"><color rgb="FFCBD5E1"/></right><top style="thin"><color rgb="FFCBD5E1"/></top><bottom style="thin"><color rgb="FFCBD5E1"/></bottom><diagonal/></border>' +
+    '</borders>' +
+    '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+    '<cellXfs count="10">' +
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center" horizontal="left"/></xf>' +
+    '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" horizontal="center" wrapText="1"/></xf>' +
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center" horizontal="center"/></xf>' +
+    '<xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" horizontal="left"/></xf>' +
+    '<xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" horizontal="center"/></xf>' +
+    '<xf numFmtId="0" fontId="2" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" horizontal="center"/></xf>' +
+    '<xf numFmtId="0" fontId="3" fillId="5" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" horizontal="center"/></xf>' +
+    '<xf numFmtId="0" fontId="4" fillId="6" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" horizontal="center"/></xf>' +
+    '<xf numFmtId="0" fontId="5" fillId="6" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" horizontal="center"/></xf>' +
+    '<xf numFmtId="0" fontId="5" fillId="7" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" horizontal="center"/></xf>' +
+    '</cellXfs>' +
+    '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
+    '</styleSheet>';
+  }
+  function xlsxCreateZipBlob(fileEntries) {
+   const enc = new TextEncoder();
+   const nowD = new Date();
+   const dosTime = ((nowD.getHours() & 31) << 11) | ((nowD.getMinutes() & 63) << 5) | ((nowD.getSeconds() >> 1) & 31);
+   const dosDate = (((Math.max(1980, nowD.getFullYear()) - 1980) & 127) << 9) | (((nowD.getMonth() + 1) & 15) << 5) | (nowD.getDate() & 31);
+   const localParts = [];
+   const centralParts = [];
+   let offset = 0;
+   fileEntries.forEach(([name, text]) => {
+    const nameBytes = enc.encode(name);
+    const dataBytes = enc.encode(text);
+    const crc = xlsxCrc32(dataBytes);
+    const size = dataBytes.length;
+    const localHdr = new ArrayBuffer(30);
+    const lv = new DataView(localHdr);
+    lv.setUint32(0, 0x04034B50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x0800, true);
+    lv.setUint16(8, 0, true);
+    lv.setUint16(10, dosTime, true);
+    lv.setUint16(12, dosDate, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, size, true);
+    lv.setUint32(22, size, true);
+    lv.setUint16(26, nameBytes.length, true);
+    lv.setUint16(28, 0, true);
+    localParts.push(new Uint8Array(localHdr), nameBytes, dataBytes);
+    const centralHdr = new ArrayBuffer(46);
+    const cv = new DataView(centralHdr);
+    cv.setUint32(0, 0x02014B50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, 0, true);
+    cv.setUint16(12, dosTime, true);
+    cv.setUint16(14, dosDate, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, size, true);
+    cv.setUint32(24, size, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint16(30, 0, true);
+    cv.setUint16(32, 0, true);
+    cv.setUint16(34, 0, true);
+    cv.setUint16(36, 0, true);
+    cv.setUint32(38, 0, true);
+    cv.setUint32(42, offset, true);
+    centralParts.push(new Uint8Array(centralHdr), nameBytes);
+    offset += 30 + nameBytes.length + size;
+   });
+   const centralSize = centralParts.reduce((sum, u) => sum + u.length, 0);
+   const eocd = new ArrayBuffer(22);
+   const ev = new DataView(eocd);
+   ev.setUint32(0, 0x06054B50, true);
+   ev.setUint16(4, 0, true);
+   ev.setUint16(6, 0, true);
+   ev.setUint16(8, fileEntries.length, true);
+   ev.setUint16(10, fileEntries.length, true);
+   ev.setUint32(12, centralSize, true);
+   ev.setUint32(16, offset, true);
+   ev.setUint16(20, 0, true);
+   return new Blob([...localParts, ...centralParts, new Uint8Array(eocd)], {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+   });
+  }
+  function buildPlayerRowsForSheet(entries) {
+   const headers = [
+    'Rank 名次',
+    'Grade 年級',
+    'Explorer 探險家',
+    'Progress 進度',
+    'Missions Done 完成數',
+    'Status 狀態',
+    'Last Stop 最後完成站',
+    'Score 分數',
+    'Stars 星星',
+    'Time 時間',
+    'Time (sec) 秒數',
+    'M1 台灣',
+    'M2 日本',
+    'M3 韓國',
+    'M4 阿拉斯加',
+    'M5 北極海',
+    'M6 挪威',
+    'M7 北極',
+    'Last Updated 更新時間'
+   ];
+   const rows = [headers.map((h) => ({ v: h, s: 1 }))];
+   entries.forEach((e, idx) => {
+    const zebra = idx % 2 === 1;
+    const sLeft = zebra ? 3 : 0;
+    const sCenter = zebra ? 4 : 2;
+    const done = e.progress != null ? Number(e.progress) : 7;
+    const lastLv = e.lastLevel != null ? Number(e.lastLevel) : done;
+    const stopInfo = STOPS.find((st) => st.id === lastLv);
+    const stopText = done <= 0 ? 'Not yet 尚未完成' : (stopInfo ? `${stopInfo.id}. ${stopInfo.name} (${stopInfo.zh})` : `Level ${lastLv}`);
+    const statusText = done >= 7 ? 'Completed 已完成' : (done > 0 ? 'In Progress 進行中' : 'Started 剛開始');
+    const statusStyle = done >= 7 ? 5 : (done > 0 ? 6 : 7);
+    const completedSet = new Set(
+     Array.isArray(e.completedMissions)
+      ? e.completedMissions.map(Number)
+      : Array.from({ length: Math.min(7, Math.max(0, done)) }, (_, k) => k + 1)
+    );
+    const missionCells = [1, 2, 3, 4, 5, 6, 7].map((mId) => ({
+     v: completedSet.has(mId) ? '✅' : '⬜',
+     s: completedSet.has(mId) ? 5 : sCenter
+    }));
+    const updatedStr = e.updatedAt ? new Date(e.updatedAt).toLocaleString('zh-TW', { hour12: false }) : '';
+    rows.push([
+     { v: idx + 1, t: 'n', s: sCenter },
+     { v: e.grade || '', s: sCenter },
+     { v: e.name || '', s: sLeft },
+     { v: `${done}/7`, s: statusStyle },
+     { v: done, t: 'n', s: sCenter },
+     { v: statusText, s: statusStyle },
+     { v: stopText, s: sLeft },
+     { v: Number(e.score || 0), t: 'n', s: 8 },
+     { v: Number(e.stars || 0), t: 'n', s: sCenter },
+     { v: formatTimeSec(e.time), s: sCenter },
+     { v: Number(e.time || 0), t: 'n', s: sCenter },
+     ...missionCells,
+     { v: updatedStr, s: sCenter }
+    ]);
+   });
+   return rows;
+  }
+  async function exportLeaderboardToExcel(triggerBtn = null) {
+   const origText = triggerBtn ? triggerBtn.textContent : '';
+   if (triggerBtn) {
+    triggerBtn.disabled = true;
+    triggerBtn.textContent = '⏳ 正在匯出...';
+   }
+   try {
+    const allByGrade = await fetchAllLeaderboards(0);
+    const allPlayers = normalizeLbEntries(
+     [...allByGrade['1-2'], ...allByGrade['3-4'], ...allByGrade['5-6']],
+     null,
+     0
+    );
+    const lastDataRow = Math.max(2, allPlayers.length + 1);
+    const summaryRows = [
+     [
+      { v: 'Grade 年級', s: 1 },
+      { v: 'Total Players 玩家總數', s: 1 },
+      { v: 'Completed (7/7) 全部完成', s: 1 },
+      { v: 'In Progress 進行中', s: 1 },
+      { v: 'Avg Score 平均分數', s: 1 },
+      { v: 'Highest Score 最高分', s: 1 },
+      { v: 'Avg Stars 平均星星', s: 1 }
+     ],
+     ...GRADE_KEYS.map((g, i) => {
+      const z = i % 2 === 1;
+      const sc = z ? 4 : 2;
+      const gList = allByGrade[g];
+      const doneCnt = gList.filter((p) => (p.progress != null ? Number(p.progress) : 7) >= 7).length;
+      const progCnt = gList.length - doneCnt;
+      const avgScore = gList.length ? Math.round((gList.reduce((s, p) => s + Number(p.score || 0), 0) / gList.length) * 10) / 10 : 0;
+      const topScore = gList.length ? Math.max(...gList.map((p) => Number(p.score || 0))) : 0;
+      const avgStars = gList.length ? Math.round((gList.reduce((s, p) => s + Number(p.stars || 0), 0) / gList.length) * 10) / 10 : 0;
+      return [
+       { v: `Grades ${g}`, s: sc },
+       { v: `COUNTIF('All Players'!B2:B${lastDataRow},"${g}")`, t: 'f', cv: gList.length, s: sc },
+       { v: `COUNTIFS('All Players'!B2:B${lastDataRow},"${g}",'All Players'!E2:E${lastDataRow},7)`, t: 'f', cv: doneCnt, s: 5 },
+       { v: `COUNTIFS('All Players'!B2:B${lastDataRow},"${g}",'All Players'!E2:E${lastDataRow},"<7")`, t: 'f', cv: progCnt, s: 6 },
+       { v: `IFERROR(ROUND(AVERAGEIF('All Players'!B2:B${lastDataRow},"${g}",'All Players'!H2:H${lastDataRow}),1),0)`, t: 'f', cv: avgScore, s: sc },
+       { v: topScore, t: 'n', s: 8 },
+       { v: `IFERROR(ROUND(AVERAGEIF('All Players'!B2:B${lastDataRow},"${g}",'All Players'!I2:I${lastDataRow}),1),0)`, t: 'f', cv: avgStars, s: sc }
+      ];
+     }),
+     (() => {
+      const totDone = allPlayers.filter((p) => (p.progress != null ? Number(p.progress) : 7) >= 7).length;
+      const totProg = allPlayers.length - totDone;
+      const totAvgScore = allPlayers.length ? Math.round((allPlayers.reduce((s, p) => s + Number(p.score || 0), 0) / allPlayers.length) * 10) / 10 : 0;
+      const totTopScore = allPlayers.length ? Math.max(...allPlayers.map((p) => Number(p.score || 0))) : 0;
+      const totAvgStars = allPlayers.length ? Math.round((allPlayers.reduce((s, p) => s + Number(p.stars || 0), 0) / allPlayers.length) * 10) / 10 : 0;
+      return [
+       { v: 'TOTAL 總計', s: 9 },
+       { v: 'SUM(B2:B4)', t: 'f', cv: allPlayers.length, s: 9 },
+       { v: 'SUM(C2:C4)', t: 'f', cv: totDone, s: 9 },
+       { v: 'SUM(D2:D4)', t: 'f', cv: totProg, s: 9 },
+       { v: `IFERROR(ROUND(AVERAGE('All Players'!H2:H${lastDataRow}),1),0)`, t: 'f', cv: totAvgScore, s: 9 },
+       { v: 'MAX(F2:F4)', t: 'f', cv: totTopScore, s: 9 },
+       { v: `IFERROR(ROUND(AVERAGE('All Players'!I2:I${lastDataRow}),1),0)`, t: 'f', cv: totAvgStars, s: 9 }
+      ];
+     })()
+    ];
+    const playerWidths = [11, 12, 22, 13, 18, 20, 28, 12, 11, 12, 14, 10, 10, 10, 12, 11, 10, 10, 22];
+    const summaryWidths = [16, 22, 24, 20, 20, 20, 20];
+    const sheets = [
+     { name: 'Summary 統計總覽', rows: summaryRows, widths: summaryWidths, autoFilter: false },
+     { name: 'All Players', rows: buildPlayerRowsForSheet(allPlayers), widths: playerWidths, autoFilter: true },
+     { name: 'Grades 1-2', rows: buildPlayerRowsForSheet(allByGrade['1-2']), widths: playerWidths, autoFilter: true },
+     { name: 'Grades 3-4', rows: buildPlayerRowsForSheet(allByGrade['3-4']), widths: playerWidths, autoFilter: true },
+     { name: 'Grades 5-6', rows: buildPlayerRowsForSheet(allByGrade['5-6']), widths: playerWidths, autoFilter: true }
+    ];
+    const fileEntries = [];
+    const ctOverrides = [];
+    const wbSheets = [];
+    const wbRels = [];
+    sheets.forEach((sh, i) => {
+     const id = i + 1;
+     fileEntries.push([`xl/worksheets/sheet${id}.xml`, xlsxBuildSheetXml(sh.rows, sh.widths, 1, sh.autoFilter)]);
+     ctOverrides.push(`<Override PartName="/xl/worksheets/sheet${id}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`);
+     wbSheets.push(`<sheet name="${xlsxXmlEscape(sh.name)}" sheetId="${id}" r:id="rId${id}"/>`);
+     wbRels.push(`<Relationship Id="rId${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${id}.xml"/>`);
+    });
+    const styleRid = sheets.length + 1;
+    wbRels.push(`<Relationship Id="rId${styleRid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>`);
+    fileEntries.push([
+     '[Content_Types].xml',
+     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+     '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+     '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+     '<Default Extension="xml" ContentType="application/xml"/>' +
+     '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+     '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+     ctOverrides.join('') + '</Types>'
+    ]);
+    fileEntries.push([
+     '_rels/.rels',
+     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+     '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+     '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+     '</Relationships>'
+    ]);
+    fileEntries.push([
+     'xl/workbook.xml',
+     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+     '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+     '<sheets>' + wbSheets.join('') + '</sheets></workbook>'
+    ]);
+    fileEntries.push([
+     'xl/_rels/workbook.xml.rels',
+     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+     '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+     wbRels.join('') + '</Relationships>'
+    ]);
+    fileEntries.push(['xl/styles.xml', xlsxBuildStylesXml()]);
+    const blob = xlsxCreateZipBlob(fileEntries);
+    const now = new Date();
+    const stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}_${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `MerryMission_Players_Progress_${stamp}.xlsx`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    playSound('chime');
+    elfSay(`Excel exported! Downloaded progress for ${allPlayers.length} explorer(s) across all grades!<br>已成功匯出 Excel (.xlsx) 進度表！共包含 ${allPlayers.length} 位探險家的即時進度！`);
+   } catch (err) {
+    playSound('buzzer');
+    elfSay('Could not export Excel file. Please try again!<br>匯出 Excel 失敗，請再試一次喔！');
+   } finally {
+    if (triggerBtn) {
+     triggerBtn.disabled = false;
+     triggerBtn.textContent = origText;
+    }
+   }
+  }
+  function openTeacherResetModal() {
+   document.getElementById('teacherPinInput').value = '';
+   document.getElementById('teacherPinError').textContent = '';
+   openModal('teacherResetModal');
+   setTimeout(() => document.getElementById('teacherPinInput').focus(), 80);
+  }
+  async function verifyAndResetLeaderboard(scope) {
+   const pinVal = document.getElementById('teacherPinInput').value.trim();
+   const errEl = document.getElementById('teacherPinError');
+   if (pinVal !== TEACHER_PIN) {
+    errEl.textContent = '密碼錯誤喔！僅限老師操作。(Incorrect PIN)';
+    playSound('buzzer');
+    return;
+   }
+   if (scope === 'current' && activeLeaderboardGrade === 'all') {
+    errEl.textContent = '目前在「全部年級」分頁，請先切換到特定年級，或直接點「清除全部年級」。';
+    playSound('buzzer');
+    return;
+   }
+   errEl.textContent = '正在清除排行榜...';
+   try {
+    if (scope === 'all') {
+     await Promise.all(GRADE_KEYS.map(async (g) => {
+      const r = await fetch(`${FIREBASE_DB_URL}/leaderboard/${encodeURIComponent(g)}.json`, { method: 'DELETE' });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+     }));
+    } else {
+     const res = await fetch(`${FIREBASE_DB_URL}/leaderboard/${encodeURIComponent(activeLeaderboardGrade)}.json`, { method: 'DELETE' });
+     if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    }
+    if (scope === 'all') {
+     memoryLeaderboard['1-2'] = [];
+     memoryLeaderboard['3-4'] = [];
+     memoryLeaderboard['5-6'] = [];
+    } else {
+     memoryLeaderboard[activeLeaderboardGrade] = [];
+    }
+    playSound('chime');
+    closeModal('teacherResetModal');
+    renderLeaderboard(activeLeaderboardGrade);
+    elfSay(scope === 'all'
+     ? 'Teacher reset complete! 老師已清除全部年級的排行榜！'
+     : `Teacher reset complete! 老師已清除 Grades ${activeLeaderboardGrade} 的排行榜！`);
+   } catch (err) {
+    errEl.textContent = '無法連線到 Firebase，請檢查網路設定。';
+    playSound('buzzer');
+   }
+  }
+  /* =========================================================================
+   7. TITLE SCREEN, MAP NAVIGATION & SLEIGH ANIMATION
+   ========================================================================= */
+  (function setupRegistration() {
+   const gradeButtons = document.querySelectorAll('.grade-btn');
+   gradeButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+     gradeButtons.forEach((b) => b.classList.remove('selected'));
+     btn.classList.add('selected');
+     state.grade = btn.dataset.grade;
+     document.getElementById('regErrorMsg').textContent = '';
+     playSound('collect');
+    });
+   });
+   document.getElementById('startMissionBtn').addEventListener('click', () => {
+    const nameVal = document.getElementById('playerNameInput').value.trim();
+    const err = document.getElementById('regErrorMsg');
+    if (!nameVal) {
+     err.textContent = 'Please type your name! 請先輸入你的探險家名字喔！';
+     document.getElementById('titleCard').classList.add('shake-el');
+     setTimeout(() => document.getElementById('titleCard').classList.remove('shake-el'), 400);
+     playSound('buzzer');
+     return;
+    }
+    if (!state.grade) {
+     err.textContent = 'Please choose your grade! 請先選擇你的年級喔！';
+     document.getElementById('titleCard').classList.add('shake-el');
+     setTimeout(() => document.getElementById('titleCard').classList.remove('shake-el'), 400);
+     playSound('buzzer');
+     return;
+    }
+    state.playerName = nameVal;
+    state.startTimeMs = Date.now();
+    updateTopHud();
+    saveScoreToLeaderboard();
+    startBgm();
+    playSound('fanfare');
+    showScreen('mapScreen');
+    renderMapPins();
+    positionSleigh(1, false);
+    elfSay(`Welcome, ${escapeHtml(state.playerName)}! Click Stop 1 (Taiwan) to start!<br>歡迎 ${escapeHtml(state.playerName)}！點擊第 1 站「台灣」開始聖誕任務吧！`);
+   });
+  })();
+  function showScreen(screenId) {
+   if (screenId !== 'missionScreen') stopMeltSound(true);
+   document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
+   document.getElementById(screenId).classList.add('active');
+   const hud = document.getElementById('topHud');
+   const backBtn = document.getElementById('hudBackBtn');
+   const statusBadge = document.getElementById('hudMissionStatus');
+   if (screenId === 'titleScreen') {
+    hud.classList.remove('visible');
+   } else {
+    hud.classList.add('visible');
+    backBtn.style.display = screenId === 'missionScreen' ? 'inline-flex' : 'none';
+    statusBadge.style.display = screenId === 'missionScreen' ? 'inline-flex' : 'none';
+   }
+  }
+  function renderMapPins() {
+   const container = document.getElementById('mapHotspots');
+   container.innerHTML = '';
+   STOPS.forEach((stop) => {
+    const isCompleted = !!state.completed[stop.id];
+    const isUnlocked = stop.id <= state.unlockedStop;
+    const isCurrent = stop.id === state.unlockedStop && !isCompleted;
+    const pin = document.createElement('div');
+    pin.className = `map-hotspot ${isCompleted ? 'completed' : isCurrent ? 'current' : isUnlocked ? '' : 'locked'}`;
+    pin.style.left = `${stop.x}%`;
+    pin.style.top = `${stop.y}%`;
+    pin.title = `${stop.id}. ${stop.name} (${stop.zh}) — ${stop.title} ${stop.titleZh}`;
+    pin.innerHTML = `
+     <div class="hotspot-ring">
+      ${isCompleted ? '✅' : isUnlocked ? stop.icon : '🔒'}
+     </div>
+    `;
+    pin.addEventListener('click', () => {
+     if (!isUnlocked) {
+      pin.classList.add('shake-el');
+      setTimeout(() => pin.classList.remove('shake-el'), 400);
+      playSound('buzzer');
+      const reqStop = STOPS[state.unlockedStop - 1];
+      elfSay(`Stop ${stop.id} (${stop.name}) is locked! Finish ${reqStop.name} first!<br>第 ${stop.id} 站「${stop.zh}」還沒解鎖喔！請先完成第 ${reqStop.id} 站「${reqStop.zh}」！`);
+      return;
+     }
+     startMission(stop.id);
+    });
+    container.appendChild(pin);
+   });
+  }
+  let sleighFlightRaf = null;
+  function renderCompletedRouteLines(upToStopId) {
+   const svg = document.getElementById('sleighRouteSvg');
+   if (!svg) return;
+   let pathsHtml = '';
+   for (let i = 0; i < Math.min(upToStopId - 1, STOPS.length - 1); i++) {
+    const a = STOPS[i];
+    const b = STOPS[i + 1];
+    const mx = (a.x + b.x) / 2;
+    const dist = Math.hypot(b.x - a.x, b.y - a.y);
+    const cy = Math.max(4, Math.min(a.y, b.y) - Math.max(7, dist * 0.24));
+    pathsHtml += `<path d="M ${a.x} ${a.y} Q ${mx} ${cy} ${b.x} ${b.y}" fill="none" stroke="rgba(255,226,138,0.75)" stroke-width="0.65" stroke-dasharray="1.6 1.2" stroke-linecap="round" />`;
+   }
+   svg.innerHTML = pathsHtml;
+  }
+  function positionSleigh(stopId, animateFlight = false, fromStopIdOverride = null) {
+   const target = STOPS.find((s) => s.id === stopId) || STOPS[0];
+   const sleigh = document.getElementById('sleighMarker');
+   const stage = document.getElementById('mapStage');
+   const svg = document.getElementById('sleighRouteSvg');
+   const banner = document.getElementById('mapFlightBanner');
+   if (sleighFlightRaf) {
+    cancelAnimationFrame(sleighFlightRaf);
+    sleighFlightRaf = null;
+   }
+   const startId = fromStopIdOverride != null ? fromStopIdOverride : state.sleighStopId;
+   const prev = STOPS.find((s) => s.id === startId) || STOPS[0];
+   if (!animateFlight || prev.id === target.id) {
+    state.sleighStopId = target.id;
+    sleigh.classList.remove('flying');
+    sleigh.style.left = `${target.x}%`;
+    sleigh.style.top = `${target.y}%`;
+    sleigh.style.transform = 'translate(-50%, -110%) scale(1)';
+    renderCompletedRouteLines(state.unlockedStop);
+    return;
+   }
+   // Start at previous station, then visibly fly along a glowing curved arc to the next station!
+   const mx = (prev.x + target.x) / 2;
+   const dist = Math.hypot(target.x - prev.x, target.y - prev.y);
+   const cy = Math.max(4, Math.min(prev.y, target.y) - Math.max(9, dist * 0.26));
+   const facingLeft = target.x < prev.x;
+   const durationMs = 1900;
+   const startTs = performance.now();
+   let lastSparkleTs = 0;
+   renderCompletedRouteLines(prev.id);
+   if (svg) {
+    const activePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    activePath.setAttribute('id', 'activeFlightArc');
+    activePath.setAttribute('d', `M ${prev.x} ${prev.y} Q ${mx} ${cy} ${target.x} ${target.y}`);
+    activePath.setAttribute('fill', 'none');
+    activePath.setAttribute('stroke', '#ffe28a');
+    activePath.setAttribute('stroke-width', '0.9');
+    activePath.setAttribute('stroke-dasharray', '2 1.2');
+    activePath.setAttribute('stroke-linecap', 'round');
+    svg.appendChild(activePath);
+   }
+   if (banner) {
+    banner.textContent = `🛷 Flying: ${prev.name} (${prev.zh}) ➔ ${target.name} (${target.zh})!`;
+    banner.classList.add('show');
+   }
+   sleigh.classList.add('flying');
+   sleigh.style.left = `${prev.x}%`;
+   sleigh.style.top = `${prev.y}%`;
+   playSound('sleigh'); // sleigh.mp3
+   function stepFlight(now) {
+    const rawT = Math.min(1, (now - startTs) / durationMs);
+    // Smooth ease-in-out
+    const t = rawT < 0.5 ? 2 * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 2) / 2;
+    const oneMinusT = 1 - t;
+    // Quadratic Bezier position
+    const curX = oneMinusT * oneMinusT * prev.x + 2 * oneMinusT * t * mx + t * t * target.x;
+    const curY = oneMinusT * oneMinusT * prev.y + 2 * oneMinusT * t * cy + t * t * target.y;
+    // Tangent for realistic nose tilt
+    const dx = 2 * oneMinusT * (mx - prev.x) + 2 * t * (target.x - mx);
+    const dy = 2 * oneMinusT * (cy - prev.y) + 2 * t * (target.y - cy);
+    const rawAngle = Math.atan2(dy, Math.abs(dx) + 0.01) * (180 / Math.PI);
+    const clampedTilt = Math.max(-22, Math.min(22, rawAngle * 0.45));
+    const soarScale = 1 + Math.sin(t * Math.PI) * 0.34;
+    sleigh.style.left = `${curX}%`;
+    sleigh.style.top = `${curY}%`;
+    sleigh.style.transform = `translate(-50%, -110%) scale(${soarScale.toFixed(3)}) ${facingLeft ? 'scaleX(-1)' : ''} rotate(${clampedTilt.toFixed(1)}deg)`;
+    if (now - lastSparkleTs > 50 && rawT < 0.96) {
+     lastSparkleTs = now;
+     const dot = document.createElement('div');
+     dot.className = 'sparkle-dot';
+     dot.style.left = `${curX + (Math.random() - 0.5) * 1.4}%`;
+     dot.style.top = `${curY + (Math.random() - 0.5) * 1.4}%`;
+     stage.appendChild(dot);
+     setTimeout(() => dot.remove(), 820);
+    }
+    if (rawT < 1) {
+     sleighFlightRaf = requestAnimationFrame(stepFlight);
+    } else {
+     sleighFlightRaf = null;
+     state.sleighStopId = target.id;
+     sleigh.classList.remove('flying');
+     sleigh.style.left = `${target.x}%`;
+     sleigh.style.top = `${target.y}%`;
+     sleigh.style.transform = 'translate(-50%, -110%) scale(1)';
+     renderCompletedRouteLines(Math.max(state.unlockedStop, target.id));
+     if (banner) {
+      setTimeout(() => banner.classList.remove('show'), 700);
+     }
+    }
+   }
+   sleighFlightRaf = requestAnimationFrame(stepFlight);
+  }
+  /* =========================================================================
+   8. MISSION COVER SCREEN, DISPATCHER, COMPLETION & FINALE CERTIFICATE
+   ========================================================================= */
+  function cleanupCurrentMission() {
+   document.body.classList.remove('canvas-game-active');
+   stopMeltSound(true);
+   if (typeof state.activeCleanup === 'function') {
+    try { state.activeCleanup(); } catch (e) {}
+    state.activeCleanup = null;
+   }
+   try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+  }
+  function exitMissionToMap() {
+   cleanupCurrentMission();
+   state.currentMissionId = null;
+   showScreen('mapScreen');
+   renderMapPins();
+   const nextStop = STOPS[Math.min(state.unlockedStop - 1, 6)];
+   elfSay(`Back on the map! Next stop: ${nextStop.name}!<br>回到地圖囉！下一站是：${nextStop.zh}！`);
+  }
+  function startMission(stopId) {
+   cleanupCurrentMission();
+   state.currentMissionId = stopId;
+   showScreen('missionScreen');
+   const bgEl = document.getElementById('missionBgImg');
+   loadAssetWithFallback(
+    bgEl,
+    ASSETS.bgs[stopId],
+    () => { bgEl.style.display = 'none'; },
+    () => { bgEl.style.display = 'block'; }
+   );
+   const content = document.getElementById('missionContent');
+   showMissionCover(stopId, content);
+  }
+  function showMissionCover(stopId, container) {
+   const stop = STOPS.find((s) => s.id === stopId) || STOPS[0];
+   document.getElementById('hudMissionStatus').textContent = `${stop.icon} Mission ${stop.id}: ${stop.name} ${stop.zh}`;
+   elfSay(`Mission ${stop.id}: ${stop.title}! Press START when you're ready!<br>第 ${stop.id} 關「${stop.titleZh}」！準備好就按下「開始任務」吧！`);
+   container.innerHTML = `
+    <div class="mission-cover-screen" id="missionCoverScreen">
+     <img id="missionCoverImg" class="mission-cover-img" alt="Mission ${stop.id} Cover" />
+     <div class="mission-cover-fallback">
+      <div style="font-size:4rem; margin-bottom:6px;">${stop.icon}</div>
+      <div style="font-size:1.15rem; font-weight:700; color:#9be2ff; letter-spacing:1px;">
+       MISSION ${stop.id} • ${stop.name.toUpperCase()} (${stop.zh})
+      </div>
+      <h2 class="festive-title" style="font-size:clamp(2.3rem, 4.8vw, 3.6rem); margin:8px 0 4px; color:var(--gold-light);">
+       ${stop.title}
+      </h2>
+      <div style="font-size:1.35rem; font-weight:700; color:#ffffff;">
+       ${stop.titleZh}
+      </div>
+     </div>
+     <div class="mission-cover-cta">
+      <button id="missionCoverStartBtn" class="btn btn-green glow-pulse mission-cover-start-btn">
+       ▶ Start 開始任務
+      </button>
+     </div>
+    </div>
+   `;
+   const coverScreen = document.getElementById('missionCoverScreen');
+   const coverImg = document.getElementById('missionCoverImg');
+   loadAssetWithFallback(
+    coverImg,
+    ASSETS.missionCovers[stopId],
+    () => {
+     coverImg.style.display = 'none';
+     coverScreen.classList.remove('has-cover-img');
+    },
+    () => {
+     coverImg.style.display = 'block';
+     coverScreen.classList.add('has-cover-img');
+    }
+   );
+   document.getElementById('missionCoverStartBtn').onclick = () => {
+    playSound('chime');
+    launchMissionGameplay(stopId, container);
+   };
+  }
+  function launchMissionGameplay(stopId, content) {
+   document.body.classList.toggle('canvas-game-active', stopId === 4 || stopId === 5);
+   content.innerHTML = '';
+   if (stopId === 1) runMission1(content);
+   else if (stopId === 2) runMission2(content);
+   else if (stopId === 3) runMission3(content);
+   else if (stopId === 4) runMission4(content);
+   else if (stopId === 5) runMission5(content);
+   else if (stopId === 6) runMission6(content);
+   else if (stopId === 7) runMission7(content);
+  }
+  function completeMission(stopId, earnedScore, stars) {
+   cleanupCurrentMission();
+   const prev = state.completed[stopId];
+   if (!prev) {
+    state.score += earnedScore;
+    state.completed[stopId] = { score: earnedScore, stars };
+   } else if (earnedScore > prev.score) {
+    state.score += (earnedScore - prev.score);
+    state.completed[stopId] = { score: earnedScore, stars: Math.max(prev.stars, stars) };
+   }
+   const newlyUnlocked = stopId < 7 && state.unlockedStop <= stopId;
+   if (newlyUnlocked) state.unlockedStop = stopId + 1;
+   updateTopHud();
+   state.currentMissionId = null;
+   showScreen('mapScreen');
+   renderMapPins();
+   saveScoreToLeaderboard();
+   if (stopId === 7) {
+    playSound('fanfare');
+    pendingPassportCloseAction = () => {
+     openFinale();
+    };
+    openPassportModal(7);
+   } else {
+    const nextStopId = Math.min(stopId + 1, 7);
+    // Keep sleigh at the completed station until the student closes the passport, then fly it visibly across the map!
+    positionSleigh(stopId, false);
+    pendingPassportCloseAction = () => {
+     setTimeout(() => {
+      positionSleigh(nextStopId, true, stopId);
+     }, 180);
+    };
+    openPassportModal(stopId);
+    const curStop = STOPS[stopId - 1];
+    const nextStop = STOPS[Math.min(stopId, 6)];
+    elfSay(`Bravo, ${escapeHtml(state.playerName)}! You got the ${curStop.name} stamp!<br>太棒了 ${escapeHtml(state.playerName)}！你拿到「${curStop.zh}」印章了！關閉護照看雪橇飛往「${nextStop.zh}」！`);
+   }
+  }
+  function openFinale() {
+   startFireworks();
+   playSound('fanfare');
+   const certBox = document.getElementById('certPrintable');
+   const certBg = document.getElementById('certBgImg');
+   loadAssetWithFallback(
+    certBg,
+    ASSETS.certificateBg,
+    () => {
+     certBg.style.display = 'none';
+     certBox.classList.remove('has-custom-bg');
+     certBox.style.aspectRatio = '';
+    },
+    () => {
+     certBg.style.display = 'block';
+     certBox.classList.add('has-custom-bg');
+     if (certBg.naturalWidth > 0 && certBg.naturalHeight > 0) {
+      certBox.style.aspectRatio = `${certBg.naturalWidth} / ${certBg.naturalHeight}`;
+     }
+    }
+   );
+   // Default certificate photo + Custom "Santa's Nice List" upper-left wreath frame photo
+   const photoFrame = document.getElementById('certPhotoFrame');
+   const photoImg = document.getElementById('certPhotoImg');
+   const customPhoto = document.getElementById('certCustomPhoto');
+   if (state.playerPhoto) {
+    photoImg.src = state.playerPhoto;
+    photoFrame.style.display = 'flex';
+    customPhoto.src = state.playerPhoto;
+    customPhoto.style.display = 'block';
+   } else {
+    photoFrame.style.display = 'none';
+    customPhoto.style.display = 'none';
+   }
+   const totalStars = Object.values(state.completed).reduce((s, r) => s + (r.stars || 0), 0);
+   document.getElementById('certName').textContent = state.playerName;
+   document.getElementById('certCustomName').textContent = state.playerName;
+   document.getElementById('certDetails').textContent =
+    `Grades ${state.grade} 年級 • 完成從 ${state.playerFrom || '台灣'} 到北極的 7 大聖誕任務！ • 總分：${state.score} • ⭐ ${totalStars}/21`;
+   const wishNote = document.getElementById('certWishNote');
+   if (state.santaWish) {
+    wishNote.textContent = `「Dear Santa Claus! 親愛的聖誕老公公，我最想要的聖誕禮物是：${state.santaWish}」`;
+    wishNote.style.display = 'block';
+   } else {
+    wishNote.style.display = 'none';
+   }
+   document.getElementById('certDate').textContent = `頒發日期：${new Date().toLocaleDateString('zh-TW', { year: 'numeric', month: 'long', day: 'numeric' })}`;
+   openModal('finaleModal');
+  }
+  function downloadCertificatePng() {
+   const certBg = document.getElementById('certBgImg');
+   const hasCustom = document.getElementById('certPrintable').classList.contains('has-custom-bg') && certBg.complete && certBg.naturalWidth > 0;
+   const c = document.createElement('canvas');
+   c.width = hasCustom ? certBg.naturalWidth : 1200;
+   c.height = hasCustom ? certBg.naturalHeight : 850;
+   const ctx = c.getContext('2d');
+   const finishSave = () => {
+    try {
+     const a = document.createElement('a');
+     a.download = `MerryMission_Certificate_${(state.playerName || 'Explorer').replace(/\s+/g, '_')}.png`;
+     a.href = c.toDataURL('image/png');
+     a.click();
+     playSound('chime');
+    } catch (err) {
+     elfSay('請使用「列印證書」或直接截圖保存你的證書喔！');
+    }
+   };
+   const drawPhotoAndName = () => {
+    if (hasCustom) {
+     ctx.drawImage(certBg, 0, 0, c.width, c.height);
+     ctx.fillStyle = '#b5121b';
+     ctx.font = `700 ${Math.round(c.height * 0.082)}px "Mountains of Christmas", "Noto Sans TC", sans-serif`;
+     ctx.textAlign = 'center';
+     ctx.textBaseline = 'middle';
+     ctx.fillText(state.playerName || 'Explorer', c.width * 0.506, c.height * 0.562);
+    } else {
+     ctx.fillStyle = '#fffdf5';
+     ctx.fillRect(0, 0, c.width, c.height);
+     ctx.strokeStyle = '#c89228';
+     ctx.lineWidth = 18;
+     ctx.strokeRect(24, 24, c.width - 48, c.height - 48);
+     ctx.fillStyle = '#961616';
+     ctx.font = 'bold 62px "Mountains of Christmas", "Noto Sans TC", sans-serif';
+     ctx.textAlign = 'center';
+     ctx.fillText('Certified North Pole Explorer', c.width / 2, 130);
+     ctx.font = 'bold 34px "Noto Sans TC", sans-serif';
+     ctx.fillText('北極聖誕小探險家榮譽證書', c.width / 2, 185);
+     ctx.fillStyle = '#1b7a43';
+     ctx.font = 'bold 76px "Mountains of Christmas", "Noto Sans TC", sans-serif';
+     ctx.fillText(state.playerName || 'Explorer', c.width / 2, 520);
+     ctx.fillStyle = '#3d2b1f';
+     ctx.font = 'bold 28px "Noto Sans TC", sans-serif';
+     ctx.fillText(document.getElementById('certDetails').textContent, c.width / 2, 600);
+    }
+    if (state.playerPhoto) {
+     const pImg = new Image();
+     pImg.onload = () => {
+      if (hasCustom) {
+       const fx = c.width * 0.0615;
+       const fy = c.height * 0.1107;
+       const fw = c.width * 0.1406;
+       const fh = c.height * 0.1992;
+       const scale = Math.max(fw / pImg.width, fh / pImg.height);
+       const sw = fw / scale;
+       const sh = fh / scale;
+       const sx = (pImg.width - sw) / 2;
+       const sy = (pImg.height - sh) / 2;
+       ctx.drawImage(pImg, sx, sy, sw, sh, fx, fy, fw, fh);
+      } else {
+       const r = 95;
+       ctx.save();
+       ctx.beginPath();
+       ctx.arc(c.width / 2, 330, r, 0, Math.PI * 2);
+       ctx.closePath();
+       ctx.clip();
+       ctx.drawImage(pImg, c.width / 2 - r, 330 - r, r * 2, r * 2);
+       ctx.restore();
+       ctx.strokeStyle = '#d62828';
+       ctx.lineWidth = 8;
+       ctx.beginPath();
+       ctx.arc(c.width / 2, 330, r, 0, Math.PI * 2);
+       ctx.stroke();
+      }
+      finishSave();
+     };
+     pImg.onerror = finishSave;
+     pImg.src = state.playerPhoto;
+    } else {
+     finishSave();
+    }
+   };
+   drawPhotoAndName();
+  }
+  function closeFinale() {
+   stopFireworks();
+   closeModal('finaleModal');
+  }
+  /* =========================================================================
+   MISSION 1: TAIWAN — MIDNIGHT SANTA SEARCH (hohoho.mp3 + bomp.mp3)
+   ========================================================================= */
+  function runMission1(container) {
+   const TOTAL_SANTAS = 5;
+   const TOTAL_BOMBS = 5;
+   const PREVIEW_SEC = 5;
+   elfSay('Taiwan Stop! Memorize where the 5 Santas are hidden for 5 seconds!<br>第一站台灣！先看 5 秒記住 5 個聖誕老公公藏在哪裡，關燈後再用手電筒找出來！');
+   let santasFound = 0, hearts = 3, timeLeft = 120, previewLeft = PREVIEW_SEC;
+   let gameStarted = false, ended = false;
+   let popupTimer = null, completeTimer = null, restartTimer = null;
+   container.innerHTML = `
+    <div class="m1-arena" id="m1Arena">
+     <div class="m1-darkness preview-lit" id="m1Dark"></div>
+     <div class="m1-preview-banner" id="m1PreviewBanner">👀 Memorize the 5 Santas! 記住位置：${previewLeft}s</div>
+     <div class="m1-santa-popup" id="m1SantaPopup">
+      <div class="m1-santa-popup-sleigh" id="m1PopupSleigh"></div>
+      <div class="m1-santa-popup-text" id="m1PopupText"></div>
+     </div>
+    </div>
+   `;
+   const arena = document.getElementById('m1Arena');
+   const dark = document.getElementById('m1Dark');
+   const previewBanner = document.getElementById('m1PreviewBanner');
+   const popup = document.getElementById('m1SantaPopup');
+   const popupSleigh = document.getElementById('m1PopupSleigh');
+   const popupText = document.getElementById('m1PopupText');
+   const popSleighImg = new Image();
+   popSleighImg.style.cssText = 'width:100%;height:100%;object-fit:contain;';
+   loadAssetWithFallback(
+    popSleighImg,
+    ASSETS.sleigh,
+    () => { popupSleigh.innerHTML = SLEIGH_SVG; },
+    () => { popupSleigh.innerHTML = ''; popupSleigh.appendChild(popSleighImg); }
+   );
+   function showSantaSleighPopup(customMsg) {
+    popupText.textContent = customMsg || `Merry Christmas, ${state.playerName}! 聖誕快樂！`;
+    popup.classList.remove('show');
+    void popup.offsetWidth;
+    popup.classList.add('show');
+    if (popupTimer) clearTimeout(popupTimer);
+    popupTimer = setTimeout(() => {
+     popup.classList.remove('show');
+    }, 1700);
+   }
+   function updateHud() {
+    if (!gameStarted) {
+     document.getElementById('hudMissionStatus').textContent = `👀 記憶倒數: ${previewLeft}秒 | 🎅 0/${TOTAL_SANTAS}`;
+    } else {
+     document.getElementById('hudMissionStatus').textContent = `🎅 找到 ${santasFound}/${TOTAL_SANTAS} | ${'❤️'.repeat(hearts)} | ⏱️ ${formatTimeSec(timeLeft)}`;
+    }
+   }
+   updateHud();
+   const placed = [];
+   for (let i = 0; i < TOTAL_SANTAS + TOTAL_BOMBS; i++) {
+    const isSanta = i < TOTAL_SANTAS;
+    let x, y, tries = 0;
+    do {
+     x = 8 + Math.random() * 84;
+     y = 14 + Math.random() * 74;
+     tries++;
+    } while (tries < 40 && placed.some(p => Math.hypot(p.x - x, p.y - y) < 12));
+    placed.push({ x, y });
+    const el = document.createElement('div');
+    el.className = 'm1-item';
+    el.style.left = `${x}%`;
+    el.style.top = `${y}%`;
+    el.textContent = isSanta ? '🎅' : '💣';
+    const handlePick = (e) => {
+     if (!gameStarted) return;
+     moveBeam(e.clientX, e.clientY);
+     e.stopPropagation();
+     if (ended || el.dataset.picked === '1') return;
+     el.dataset.picked = '1';
+     if (isSanta) {
+      el.classList.add('found');
+      santasFound++;
+      updateHud();
+      if (santasFound === TOTAL_SANTAS) {
+       ended = true;
+       playSound('hohoho'); // hohoho.mp3 plays ONLY once ALL 5 Santa Clauses are found!
+       showSantaSleighPopup(`Ho! Ho! Ho! All 5 Santas Found! 全部找到了！`);
+       const finalScore = 100 + timeLeft * 2 + hearts * 15;
+       const finalStars = hearts === 3 ? 3 : hearts === 2 ? 2 : 1;
+       completeTimer = setTimeout(() => completeMission(1, finalScore, finalStars), 2600);
+      } else {
+       playSound('correct'); // correctxmas.mp3
+       showSantaSleighPopup();
+       if (santasFound === 3) elfSay('Only 2 Santas left! Flashlight beam got smaller!<br>只剩最後 2 個聖誕老公公！手電筒光圈變小囉，加油！');
+      }
+     } else {
+      el.classList.add('found');
+      hearts--;
+      playSound('boom'); // bomb.mp3
+      arena.style.boxShadow = '0 0 40px #ff3333 inset';
+      setTimeout(() => { arena.style.boxShadow = ''; }, 300);
+      updateHud();
+      if (hearts <= 0) {
+       ended = true;
+       elfSay('Boom! Out of hearts—let’s try again!<br>碰！愛心用完了，沒關係，我們再挑戰一次台灣站！');
+       restartTimer = setTimeout(() => runMission1(container), 850);
+      }
+     }
+    };
+    el.addEventListener('pointerdown', handlePick);
+    arena.appendChild(el);
+   }
+   function moveBeam(cx, cy) {
+    if (!gameStarted) return;
+    const r = arena.getBoundingClientRect();
+    const px = cx - r.left;
+    const py = cy - r.top;
+    const radius = santasFound >= 3 ? 48 : 62;
+    dark.style.background = `radial-gradient(circle ${radius}px at ${px}px ${py}px, transparent 0%, rgba(2, 6, 16, 0.22) 65%, rgba(2, 6, 16, 0.98) 100%)`;
+   }
+   arena.addEventListener('pointermove', e => moveBeam(e.clientX, e.clientY));
+   arena.addEventListener('pointerdown', e => moveBeam(e.clientX, e.clientY));
+   arena.addEventListener('touchmove', e => { if (e.touches[0]) moveBeam(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+   const previewInterval = setInterval(() => {
+    previewLeft--;
+    if (previewLeft > 0) {
+     previewBanner.textContent = `👀 Memorize the 5 Santas! 記住位置：${previewLeft}s`;
+     updateHud();
+    } else {
+     clearInterval(previewInterval);
+     previewBanner.remove();
+     dark.style.background = 'rgba(2, 6, 16, 0.98)'; // Flashlight off & screen dimmed
+     dark.classList.remove('preview-lit');
+     gameStarted = true;
+     updateHud();
+     playSound('collect');
+     elfSay('Lights out! Move or tap to find the 5 hidden Santas and avoid 5 bombs!<br>關燈囉！用手電筒找出躲起來的 5 個聖誕老公公，小心不要點到 5 顆炸彈！');
+    }
+   }, 1000);
+   const timer = setInterval(() => {
+    if (!gameStarted || ended) return;
+    timeLeft--;
+    updateHud();
+    if (timeLeft <= 0) {
+     ended = true;
+     playSound('wrong'); // wrongxmas.mp3
+     elfSay('Time is up! Let’s try Taiwan again!<br>時間到囉！再試一次吧！');
+     restartTimer = setTimeout(() => runMission1(container), 850);
+    }
+   }, 1000);
+   state.activeCleanup = () => {
+    clearInterval(previewInterval);
+    clearInterval(timer);
+    if (popupTimer) clearTimeout(popupTimer);
+    if (completeTimer) clearTimeout(completeTimer);
+    if (restartTimer) clearTimeout(restartTimer);
+   };
+  }
+  /* =========================================================================
+   MISSION 2: JAPAN — SNOWY WORD SCRAMBLE (melt.mp3 + correctxmas.mp3 + wrongxmas.mp3)
+   ========================================================================= */
+  function runMission2(container) {
+   stopMeltSound(true);
+   const words = [...(VOCAB_BY_GRADE[state.grade] || VOCAB_BY_GRADE['1-2'])];
+   let wordIdx = 0;
+   let streak = 0;
+   let firstTry = true;
+   let roundTimer = null;
+   let nextRoundTimer = null;
+   const M2_TIME_LIMIT = 60;
+   let timeLeft = M2_TIME_LIMIT;
+   let roundLocked = false;
+   elfSay('Japan Stop! Listen and click the ice blocks to spell each word before the snowman melts!<br>第二站日本！仔細聽發音，在雪人融化前點選冰塊拼出正確的英文單字！');
+   container.innerHTML = `
+    <div class="m2-wrap">
+     <div class="m2-board" id="m2Board">
+      <div class="m2-controls">
+       <button class="btn btn-sm btn-gold" id="m2SpeakBtn">🔊 Listen Again 再聽一次</button>
+       <button class="btn btn-sm btn-green" id="m2ShuffleBtn">🔀 Shuffle 重新洗牌</button>
+      </div>
+      <div class="m2-slots" id="m2Slots"></div>
+      <div class="m2-tiles" id="m2Tiles"></div>
+     </div>
+     <div class="snowman-panel">
+      <div style="font-weight:700; color:#9be2ff; font-size:1.25rem; margin-bottom:10px;">Melting Timer<br>雪人融化倒數</div>
+      <div id="m2SnowmanGraphic" style="height:195px; display:flex; align-items:flex-end; justify-content:center;"></div>
+      <div id="m2TimeText" style="font-size:2.1rem; font-weight:700; color:var(--gold-light); margin-top:10px;">1:00</div>
+     </div>
+    </div>
+   `;
+   let currentWord = '';
+   let tiles = [];
+   let slots = [];
+   function updateHud() {
+    document.getElementById('hudMissionStatus').textContent = `⛄ 第 ${wordIdx + 1}/${words.length} 題 | 🔥 連續答對: ${streak}`;
+   }
+   function renderSnowman(sec) {
+    const ratio = Math.max(0, sec / M2_TIME_LIMIT);
+    const scaleY = 0.22 + ratio * 0.78;
+    const puddleW = 40 + (1 - ratio) * 90;
+    document.getElementById('m2TimeText').textContent = formatTimeSec(sec);
+    document.getElementById('m2SnowmanGraphic').innerHTML = `
+     <svg viewBox="0 0 140 150" width="175" height="190">
+      <ellipse cx="70" cy="138" rx="${puddleW / 2}" ry="9" fill="#5ec8ff" opacity="0.75"/>
+      <g transform="translate(70, 134) scale(${1 + (1 - ratio) * 0.25}, ${scaleY}) translate(-70, -134)">
+       <circle cx="70" cy="108" r="28" fill="#ffffff"/>
+       <circle cx="70" cy="68" r="21" fill="#ffffff"/>
+       <circle cx="70" cy="38" r="15" fill="#ffffff"/>
+       <circle cx="65" cy="35" r="2.2" fill="#091b34"/>
+       <circle cx="75" cy="35" r="2.2" fill="#091b34"/>
+       <polygon points="70,38 86,42 70,44" fill="#ff7b00"/>
+       <rect x="52" y="21" width="36" height="5" rx="2" fill="#d62828"/>
+       <rect x="58" y="6" width="24" height="16" rx="3" fill="#1b263b"/>
+       <rect x="52" y="49" width="36" height="7" rx="3" fill="#d62828"/>
+      </g>
+     </svg>
+    `;
+   }
+   function applyIceBlockStyle(el) {
+    if (resolvedSnowblockUrl) {
+     el.style.backgroundImage = `url('${resolvedSnowblockUrl}')`;
+    } else {
+     el.style.backgroundImage = '';
+    }
+   }
+   function renderRoundBoard() {
+    const slotsEl = document.getElementById('m2Slots');
+    const tilesEl = document.getElementById('m2Tiles');
+    slotsEl.innerHTML = '';
+    tilesEl.innerHTML = '';
+    slots.forEach((slotObj) => {
+     const div = document.createElement('div');
+     if (slotObj.isSpace) {
+      div.className = 'm2-slot space';
+     } else {
+      div.className = `m2-slot ${slotObj.tileIdx !== null ? 'filled' : ''}`;
+      if (slotObj.tileIdx !== null) {
+       div.textContent = tiles[slotObj.tileIdx].ch;
+       applyIceBlockStyle(div);
+       div.onclick = () => {
+        if (roundLocked) return;
+        tiles[slotObj.tileIdx].used = false;
+        slotObj.tileIdx = null;
+
+        renderRoundBoard();
+       };
+      }
+     }
+     slotsEl.appendChild(div);
+    });
+    tiles.forEach((t, tIdx) => {
+     const btn = document.createElement('button');
+     btn.type = 'button';
+     btn.className = `snow-tile ${t.used ? 'used' : ''}`;
+     btn.textContent = t.ch;
+     applyIceBlockStyle(btn);
+     btn.onclick = () => {
+      if (roundLocked || t.used) return;
+      const emptySlot = slots.find((s) => !s.isSpace && s.tileIdx === null);
+      if (!emptySlot) return;
+      t.used = true;
+      emptySlot.tileIdx = tIdx;
+
+      renderRoundBoard();
+      checkWord();
+     };
+     tilesEl.appendChild(btn);
+    });
+   }
+   function checkWord() {
+    if (roundLocked) return;
+    const allFilled = slots.every((s) => s.isSpace || s.tileIdx !== null);
+    if (!allFilled) return;
+    const built = slots.map((s) => (s.isSpace ? ' ' : tiles[s.tileIdx].ch)).join('');
+    if (built.toLowerCase() === currentWord.toLowerCase()) {
+     roundLocked = true;
+     clearInterval(roundTimer);
+     stopMeltSound(true);
+     playSound('correct'); // correctxmas.mp3
+     if (firstTry) streak++;
+     wordIdx++;
+     if (wordIdx >= words.length) {
+      completeMission(2, 130 + streak * 20, streak >= words.length - 1 ? 3 : 2);
+     } else {
+      elfSay(`Great spelling! "${currentWord}"!<br>拼對了！「${currentWord}」！準備挑戰下一題！`);
+      nextRoundTimer = setTimeout(() => startWordRound(true), 650);
+     }
+    } else {
+     roundLocked = true;
+     playSound('wrong'); // wrongxmas.mp3
+     firstTry = false;
+     streak = 0;
+     updateHud();
+     elfSay('Almost! Listen again and check the letters!<br>差一點點！按「再聽一次」檢查看看字母順序喔！');
+     const board = container.querySelector('.m2-board');
+     if (board) board.classList.add('shake-el');
+     nextRoundTimer = setTimeout(() => {
+      if (board) board.classList.remove('shake-el');
+      roundLocked = false;
+      slots.forEach((s) => { if (!s.isSpace) s.tileIdx = null; });
+      tiles.forEach((t) => { t.used = false; });
+      renderRoundBoard();
+     }, 420);
+    }
+   }
+   function startWordRound(isNewWord) {
+    if (roundTimer) clearInterval(roundTimer);
+    if (nextRoundTimer) clearTimeout(nextRoundTimer);
+    roundLocked = false;
+    if (isNewWord) firstTry = true;
+    currentWord = words[wordIdx];
+    timeLeft = M2_TIME_LIMIT;
+    const boardEl = document.getElementById('m2Board');
+    if (boardEl) {
+     const letterLen = currentWord.replace(/\s+/g, '').length;
+     boardEl.classList.remove('word-med', 'word-long');
+     if (letterLen >= 13) boardEl.classList.add('word-long');
+     else if (letterLen >= 10) boardEl.classList.add('word-med');
+    }
+    const letters = currentWord.replace(/\s+/g, '').split('');
+    tiles = letters
+     .map((ch) => ({ ch, used: false }))
+     .sort(() => Math.random() - 0.5);
+    slots = currentWord.split('').map((ch) => ({
+     isSpace: ch === ' ',
+     tileIdx: null
+    }));
+    updateHud();
+    renderSnowman(timeLeft);
+    renderRoundBoard();
+    speakWord(currentWord);
+    startMeltSound(); // melt.mp3 plays in Mission 2 ONLY during melting snowman timer
+    roundTimer = setInterval(() => {
+     timeLeft--;
+     renderSnowman(timeLeft);
+     if (timeLeft <= 0) {
+      roundLocked = true;
+      if (nextRoundTimer) clearTimeout(nextRoundTimer);
+      clearInterval(roundTimer);
+      stopMeltSound(true);
+      playSound('wrong'); // wrongxmas.mp3
+      firstTry = false;
+      streak = 0;
+      elfSay('Splash! The snowman melted! Restarting this word!<br>哎呀！雪人融化了！這一題重新挑戰一次喔！');
+      nextRoundTimer = setTimeout(() => startWordRound(false), 750);
+     }
+    }, 1000);
+   }
+   document.getElementById('m2SpeakBtn').onclick = () => speakWord(currentWord);
+   document.getElementById('m2ShuffleBtn').onclick = () => {
+    if (roundLocked) return;
+    slots.forEach((s) => { if (!s.isSpace) s.tileIdx = null; });
+    tiles.forEach((t) => { t.used = false; });
+    tiles.sort(() => Math.random() - 0.5);
+
+    renderRoundBoard();
+   };
+   startWordRound(true);
+   state.activeCleanup = () => {
+    if (roundTimer) clearInterval(roundTimer);
+    if (nextRoundTimer) clearTimeout(nextRoundTimer);
+    stopMeltSound(true);
+   };
+  }
+  /* =========================================================================
+   MISSION 3: SOUTH KOREA — BLIZZARD MATCH BLITZ (correctxmas.mp3 + wrongxmas.mp3)
+   ========================================================================= */
+  function runMission3(container) {
+   stopMeltSound(true);
+   const words = [...(VOCAB_BY_GRADE[state.grade] || VOCAB_BY_GRADE['1-2'])];
+   let matched = 0;
+   let combo = 0;
+   let bonusPts = 0;
+   let selectedCard = null;
+   let rafId = null;
+   elfSay('South Korea Stop! Click a flying PHOTO and its matching WORD!<br>第三站韓國！快速點擊飛來飛去的「圖片」和對應的「英文單字」配對起來！');
+   container.innerHTML = `<div class="m3-arena" id="m3Arena"></div>`;
+   const arena = document.getElementById('m3Arena');
+   function updateHud() {
+    document.getElementById('hudMissionStatus').textContent = `❄️ 配對: ${matched}/${words.length} | ⚡ 連擊 x${Math.max(1, combo)}`;
+   }
+   updateHud();
+   const cards = [];
+   const wW = arena.clientWidth || window.innerWidth;
+   const wH = arena.clientHeight || (window.innerHeight - 58);
+   words.forEach((word, idx) => {
+    const key = word.toLowerCase();
+    const vocab = ASSETS.vocab[key] || { img: '', emoji: '🎄' };
+    ['photo', 'word'].forEach((kind, kIdx) => {
+     const el = document.createElement('div');
+     el.className = 'fly-card';
+     if (kind === 'photo') {
+      const img = new Image();
+      loadAssetWithFallback(
+       img,
+       vocab.img,
+       () => { el.innerHTML = `<div style="font-size:4.5rem;">${vocab.emoji}</div>`; },
+       () => { el.innerHTML = ''; el.appendChild(img); }
+      );
+     } else {
+      el.textContent = word;
+     }
+     const goingRight = (idx + kIdx) % 2 === 0;
+     const totalCards = words.length * 2;
+     const slotIndex = idx * 2 + kIdx;
+     const laneY = 24 + ((slotIndex % 4) / 4) * Math.max(180, wH - 210) + Math.random() * 45;
+     const startX = goingRight
+      ? -220 - (slotIndex % 3) * 190 - Math.random() * 120
+      : wW + 40 + (slotIndex % 3) * 190 + Math.random() * 120;
+     const cardObj = {
+      el,
+      word: key,
+      kind,
+      matched: false,
+      x: startX,
+      y: Math.min(Math.max(20, laneY), Math.max(40, wH - 170)),
+      vx: (goingRight ? 1 : -1) * (1.7 + Math.random() * 1.15),
+      vy: (Math.random() - 0.5) * 0.7,
+      phase: idx + kIdx * 1.7
+     };
+     el.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      if (cardObj.matched) return;
+      if (selectedCard === cardObj) {
+       el.classList.remove('selected');
+       selectedCard = null;
+       return;
+      }
+      if (!selectedCard) {
+       selectedCard = cardObj;
+       el.classList.add('selected');
+       playSound('collect');
+       return;
+      }
+      if (selectedCard.kind === cardObj.kind) {
+       selectedCard.el.classList.remove('selected');
+       selectedCard = cardObj;
+       el.classList.add('selected');
+       playSound('collect');
+       return;
+      }
+      if (selectedCard.word === cardObj.word) {
+       const first = selectedCard;
+       selectedCard = null;
+       first.matched = true;
+       cardObj.matched = true;
+       first.el.remove();
+       cardObj.el.remove();
+       matched++;
+       combo++;
+       bonusPts += 15 * Math.min(3, combo);
+       playSound('correct'); // correctxmas.mp3
+       updateHud();
+       if (matched >= words.length) {
+        stopMeltSound(true);
+        completeMission(3, 120 + bonusPts, combo >= 3 ? 3 : 2);
+       }
+      } else {
+       const first = selectedCard;
+       selectedCard = null;
+       combo = 0;
+       updateHud();
+       playSound('wrong'); // wrongxmas.mp3
+       first.el.classList.remove('selected');
+       first.el.classList.add('wrong');
+       cardObj.el.classList.add('wrong');
+       setTimeout(() => {
+        first.el.classList.remove('wrong');
+        cardObj.el.classList.remove('wrong');
+       }, 360);
+      }
+     });
+     arena.appendChild(el);
+     cards.push(cardObj);
+    });
+   });
+   function tick() {
+    const aw = arena.clientWidth;
+    const ah = arena.clientHeight;
+    const speedMult = 1 + matched * 0.12;
+    for (const c of cards) {
+     if (c.matched) continue;
+     c.phase += 0.032;
+     const slowIfSelected = selectedCard === c ? 0.45 : 1;
+     c.x += c.vx * speedMult * slowIfSelected;
+     c.y += (c.vy * speedMult + Math.sin(c.phase) * 0.95) * slowIfSelected;
+     const cw = c.el.offsetWidth || 200;
+     const ch = c.el.offsetHeight || 136;
+     // Fly completely out of the screen, then smoothly fly back in from outside the opposite edge!
+     if (c.vx > 0 && c.x > aw + 36) {
+      c.x = -cw - 36 - Math.random() * 80;
+      c.y = 24 + Math.random() * Math.max(120, ah - ch - 48);
+      c.vy = (Math.random() - 0.5) * 0.8;
+     } else if (c.vx < 0 && c.x < -cw - 36) {
+      c.x = aw + 36 + Math.random() * 80;
+      c.y = 24 + Math.random() * Math.max(120, ah - ch - 48);
+      c.vy = (Math.random() - 0.5) * 0.8;
+     }
+     // Vertical fly-out & re-entry wrap
+     if (c.y > ah + 30) {
+      c.y = -ch - 24;
+     } else if (c.y < -ch - 30) {
+      c.y = ah + 24;
+     }
+     c.el.style.left = `${c.x}px`;
+     c.el.style.top = `${c.y}px`;
+    }
+    rafId = requestAnimationFrame(tick);
+   }
+   rafId = requestAnimationFrame(tick);
+   state.activeCleanup = () => {
+    if (rafId) cancelAnimationFrame(rafId);
+    stopMeltSound(true);
+   };
+  }
+  /* =========================================================================
+   MISSION 4: ALASKA — SLEIGH CATCH FRENZY (correctxmas.mp3 + wrongxmas.mp3 + bomp.mp3)
+   ========================================================================= */
+  function runMission4(container) {
+   const LEVELS = [
+    // Probability values are cumulative only when used in spawnItem.
+    // Level 1 remains accessible; Levels 2 and 3 raise speed, spawn rate and hazard frequency.
+    { num: 1, target: 50, speedBase: 3.1, spawnMs: 820, distractPenalty: 1, goldRate: 0.08, bombRate: 0.13, distractRate: 0.21 },
+    { num: 2, target: 100, speedBase: 5.6, spawnMs: 520, distractPenalty: 10, goldRate: 0.08, bombRate: 0.13, distractRate: 0.34 },
+    { num: 3, target: 150, speedBase: 7.4, spawnMs: 390, distractPenalty: 20, goldRate: 0.10, bombRate: 0.14, distractRate: 0.41 }
+   ];
+   let lvlIdx = 0;
+   let score = 0;
+   let stunFrames = 0;
+   let bannerText = 'Level 1 第一關：目標 50 分！';
+   let bannerTimer = 95;
+   let rafId = null;
+   let spawnElapsed = 0;
+   let lastFrame = null;
+   let ended = false;
+   elfSay('Alaska Stop! Catch Christmas items (+5) & Stars (+10)! Watch out: 🎃👻🦃🦇 deduct -1 (L1), -10 (L2), -20 (L3), and 💣 is -10!<br>第四站阿拉斯加！接住聖誕禮物 (+5) 和星星 (+10)，閃開干擾物（第1關-1、第2關-10、第3關-20）與炸彈 (-10)！');
+   container.innerHTML = `<div class="canvas-stage"><canvas id="m4Canvas"></canvas></div>`;
+   const canvas = document.getElementById('m4Canvas');
+   const ctx = canvas.getContext('2d');
+   // Native CSS-pixel canvas: avoids oversized Retina backing stores.
+   canvas.width = Math.max(1, canvas.parentElement.clientWidth);
+   canvas.height = Math.max(1, canvas.parentElement.clientHeight);
+   const sleighImg = new Image();
+   sleighImg.loaded = false;
+   loadAssetWithFallback(sleighImg, ASSETS.sleigh, null, () => { sleighImg.loaded = true; });
+   // Pre-render small falling-item sprites once instead of clipping/scaling
+   // full-size JPEGs on every animation frame.
+   const xmasPool = Object.values(ASSETS.vocab).map((v) => {
+    const entry = { img: null, emoji: v.emoji };
+    const img = new Image();
+    img.decoding = 'async';
+    loadAssetWithFallback(img, v.img, null, () => {
+     if (ended || !img.naturalWidth || !img.naturalHeight) return;
+     const sprite = document.createElement('canvas');
+     sprite.width = sprite.height = 64;
+     const sc = sprite.getContext('2d');
+     if (!sc) return;
+     try {
+      sc.beginPath(); sc.arc(32, 32, 30, 0, Math.PI * 2); sc.clip();
+      sc.drawImage(img, 2, 2, 60, 60);
+      sc.strokeStyle = '#ffe28a'; sc.lineWidth = 3;
+      sc.beginPath(); sc.arc(32, 32, 29, 0, Math.PI * 2); sc.stroke();
+      entry.img = sprite;
+     } catch (e) { /* use the existing emoji fallback */ }
+    });
+    return entry;
+   });
+   const distractions = ['🎃', '👻', '🦃', '🦇'];
+   const sleigh = { x: canvas.width / 2, w: 118, h: 74 };
+   const items = [];
+   const popups = [];
+   const keys = {};
+   function resizeCanvas() {
+    if (!canvas.isConnected || !canvas.parentElement) return;
+    const w = canvas.parentElement.clientWidth, h = canvas.parentElement.clientHeight;
+    if (!w || !h || (w === canvas.width && h === canvas.height)) return;
+    const sx = w / canvas.width, sy = h / canvas.height;
+    sleigh.x *= sx;
+    items.forEach(it => { it.x *= sx; it.y *= sy; });
+    popups.forEach(p => { p.x *= sx; p.y *= sy; });
+    canvas.width = w; canvas.height = h;
+    sleigh.x = Math.max(sleigh.w / 2, Math.min(w - sleigh.w / 2, sleigh.x));
+    lastFrame = null;
+   }
+   window.addEventListener('resize', resizeCanvas);
+   // Limit overlapping media requests on collision bursts. A missing or
+   // gesture-blocked MP3 falls back to short synthesized feedback.
+   const catchAudio = {};
+   const catchSpec = {
+    correct: { key: 'correct', fallback: 'chime', volume: 0.9 },
+    wrong: { key: 'wrong', fallback: 'buzzer', volume: 0.92 },
+    boom: { key: 'bomb', fallback: 'boom', volume: 0.96 }
+   };
+   function disposeCatchAudio(audio) {
+    if (!audio) return;
+    audio._cancelled = true;
+    audio.onerror = null;
+    try { audio.pause(); audio.removeAttribute('src'); audio.load(); } catch (e) {}
+   }
+   function catchSound(type) {
+    if (!state.soundOn || ended) return;
+    const now = performance.now();
+    const spec = catchSpec[type];
+    const prev = catchAudio[type];
+    if (prev && now - prev.at < 180) return;
+    if (prev && prev.unavailable) {
+     prev.at = now;
+     playSynthSound(spec.fallback);
+     return;
+    }
+    if (prev) disposeCatchAudio(prev.audio);
+    const record = { at: now, audio: null, unavailable: false };
+    catchAudio[type] = record;
+    const fallback = () => {
+     if (ended || catchAudio[type] !== record) return;
+     record.unavailable = true;
+     playSynthSound(spec.fallback);
+    };
+    record.audio = playAudioFromCandidates(spec.key, {
+     volume: spec.volume, onAllFail: fallback, onBlocked: fallback
+    });
+   }
+   function updateHud() {
+    const lv = LEVELS[lvlIdx];
+    document.getElementById('hudMissionStatus').textContent = `🛷 第 ${lv.num}/3 關 | 分數: ${score}/${lv.target} | 🎃 -${lv.distractPenalty}`;
+   }
+   updateHud();
+   const onKD = (e) => {
+    if (['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD'].includes(e.code)) {
+     e.preventDefault();
+     keys[e.code] = true;
+    }
+   };
+   const onKU = (e) => { keys[e.code] = false; };
+   window.addEventListener('keydown', onKD);
+   window.addEventListener('keyup', onKU);
+   function setSleighX(clientX) {
+    const r = canvas.getBoundingClientRect();
+    if (!r.width) return;
+    sleigh.x = Math.max(sleigh.w / 2, Math.min(canvas.width - sleigh.w / 2, (clientX - r.left) * canvas.width / r.width));
+   }
+   // One input path per browser, with touch fallback for older iPad Safari.
+   const onPointer = e => { if (stunFrames <= 0) setSleighX(e.clientX); };
+   const onPointerDown = e => {
+    if (e.pointerType !== 'mouse' && canvas.setPointerCapture) {
+     try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+    onPointer(e);
+   };
+   const onTouch = e => {
+    if (e.cancelable) e.preventDefault();
+    if (e.touches[0] && stunFrames <= 0) setSleighX(e.touches[0].clientX);
+   };
+   if (window.PointerEvent) {
+    canvas.addEventListener('pointermove', onPointer);
+    canvas.addEventListener('pointerdown', onPointerDown);
+   } else {
+    canvas.addEventListener('mousemove', onPointer);
+    canvas.addEventListener('touchstart', onTouch, { passive: false });
+    canvas.addEventListener('touchmove', onTouch, { passive: false });
+   }
+   function resetTiming() {
+    lastFrame = null;
+    Object.keys(keys).forEach(k => { keys[k] = false; });
+   }
+   window.addEventListener('blur', resetTiming);
+   document.addEventListener('visibilitychange', resetTiming);
+   function spawnItem() {
+    const lv = LEVELS[lvlIdx];
+    const roll = Math.random();
+    let type = 'xmas';
+    let emoji = '🎄';
+    let imgRef = null;
+    if (roll < lv.goldRate) {
+     type = 'gold';
+     emoji = '🌟';
+    } else if (roll < lv.goldRate + lv.bombRate) {
+     type = 'bomb';
+     emoji = '💣';
+    } else if (roll < lv.goldRate + lv.bombRate + lv.distractRate) {
+     type = 'distract';
+     emoji = distractions[Math.floor(Math.random() * distractions.length)];
+    } else {
+     const pick = xmasPool[Math.floor(Math.random() * xmasPool.length)];
+     emoji = pick.emoji;
+     imgRef = pick.img;
+    }
+    const speedRamp = Math.floor(score / 25) * 0.28;
+    items.push({
+     type,
+     emoji,
+     imgRef,
+     x: 42 + Math.random() * Math.max(100, canvas.width - 84),
+     y: -36,
+     size: type === 'xmas' ? 56 : 48,
+     vy: lv.speedBase + speedRamp + Math.random() * 1.4 + (type === 'gold' ? 2.2 : 0)
+    });
+   }
+   function tick(ts) {
+    if (ended) return;
+    if (document.hidden) { lastFrame = null; rafId = requestAnimationFrame(tick); return; }
+    if (!canvas.width || !canvas.height) { resizeCanvas(); rafId = requestAnimationFrame(tick); return; }
+    if (lastFrame === null) lastFrame = ts - 1000 / 60;
+    const elapsed = Math.min(34, Math.max(0, ts - lastFrame));
+    lastFrame = ts;
+    const frame = elapsed / (1000 / 60);
+    const lv = LEVELS[lvlIdx];
+    if (stunFrames > 0) {
+     stunFrames = Math.max(0, stunFrames - frame);
+    } else {
+     if (keys['ArrowLeft'] || keys['KeyA']) sleigh.x -= 9.5 * frame;
+     if (keys['ArrowRight'] || keys['KeyD']) sleigh.x += 9.5 * frame;
+     sleigh.x = Math.max(sleigh.w / 2, Math.min(canvas.width - sleigh.w / 2, sleigh.x));
+    }
+    if (bannerTimer > 0) {
+     bannerTimer = Math.max(0, bannerTimer - frame);
+    } else {
+     spawnElapsed += elapsed;
+     if (spawnElapsed >= lv.spawnMs) {
+      spawnElapsed = 0;
+      if (items.length < 30) spawnItem();
+     }
+    }
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.save();
+    if (stunFrames > 35) {
+     ctx.translate((Math.random() - 0.5) * 14, (Math.random() - 0.5) * 14);
+    }
+    const sleighY = canvas.height - sleigh.h - 24;
+    for (let i = items.length - 1; i >= 0; i--) {
+     const it = items[i];
+     it.y += it.vy * frame;
+     if (it.type === 'xmas' && it.imgRef) {
+      ctx.drawImage(it.imgRef, it.x - it.size / 2, it.y - it.size / 2, it.size, it.size);
+     } else {
+      ctx.font = `${it.size}px Fredoka`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(it.emoji, it.x, it.y);
+     }
+     if (
+      it.y + it.size / 2 >= sleighY &&
+      it.y - it.size / 2 <= sleighY + sleigh.h &&
+      Math.abs(it.x - sleigh.x) <= sleigh.w * 0.58
+     ) {
+      items.splice(i, 1);
+      if (it.type === 'xmas') {
+       score += 5;
+       catchSound('correct'); // correctxmas.mp3
+       popups.push({ x: it.x, y: sleighY, text: '+5', color: '#7dffb3', life: 40 });
+      } else if (it.type === 'gold') {
+       score += 10;
+       catchSound('correct'); // correctxmas.mp3
+       popups.push({ x: it.x, y: sleighY, text: '+10 ⭐', color: '#ffe28a', life: 48 });
+      } else if (it.type === 'distract') {
+       const pen = lv.distractPenalty;
+       score = Math.max(0, score - pen);
+       catchSound('wrong'); // wrongxmas.mp3
+       popups.push({ x: it.x, y: sleighY, text: `-${pen}`, color: '#ff7070', life: 46 });
+      } else if (it.type === 'bomb') {
+       score = Math.max(0, score - 10);
+       stunFrames = 55;
+       catchSound('boom'); // bomb.mp3
+       popups.push({ x: it.x, y: sleighY, text: '-10 💥', color: '#ff4d4d', life: 50 });
+      }
+      updateHud();
+      if (score >= lv.target) {
+       if (lvlIdx < LEVELS.length - 1) {
+        lvlIdx++;
+        score = 0;
+        items.length = 0;
+        spawnElapsed = 0;
+        const nextLv = LEVELS[lvlIdx];
+        bannerText = `🎉 Level ${nextLv.num} 第 ${nextLv.num} 關：目標 ${nextLv.target} 分 (干擾物 -${nextLv.distractPenalty})`;
+        bannerTimer = 120;
+        playSound('fanfare');
+        elfSay(`Level ${LEVELS[lvlIdx - 1].num} cleared! Level ${nextLv.num}: Faster drops and more distractors (-${nextLv.distractPenalty} pts)!<br>第 ${LEVELS[lvlIdx - 1].num} 關過關！第 ${nextLv.num} 關速度更快、干擾物更多（扣 ${nextLv.distractPenalty} 分）！`);
+        updateHud();
+        break; // list was cleared; do not read stale indexes on this frame
+       } else {
+        ended = true;
+        ctx.restore();
+        completeMission(4, 240, 3);
+        return;
+       }
+      }
+      continue;
+     }
+     if (it.y > canvas.height + 60) items.splice(i, 1);
+    }
+    ctx.save();
+    if (stunFrames > 0 && Math.floor(stunFrames / 5) % 2 === 0) ctx.globalAlpha = 0.45;
+    if (sleighImg.loaded && sleighImg.naturalWidth) {
+     ctx.drawImage(sleighImg, sleigh.x - sleigh.w / 2, sleighY, sleigh.w, sleigh.h);
+    } else {
+     ctx.font = '64px Fredoka';
+     ctx.textAlign = 'center';
+     ctx.textBaseline = 'middle';
+     ctx.fillText('🛷', sleigh.x, sleighY + sleigh.h / 2);
+    }
+    ctx.restore();
+    for (let i = popups.length - 1; i >= 0; i--) {
+     const p = popups[i];
+     p.y -= 1.6 * frame;
+     p.life -= frame;
+     if (p.life <= 0) { popups.splice(i, 1); continue; }
+     ctx.globalAlpha = Math.min(1, p.life / 25);
+     ctx.font = 'bold 28px Fredoka';
+     ctx.textAlign = 'center';
+     ctx.fillStyle = p.color;
+     ctx.fillText(p.text, p.x, p.y);
+     ctx.globalAlpha = 1;
+    }
+    if (bannerTimer > 0) {
+     const bw = Math.min(canvas.width - 32, 680);
+     ctx.fillStyle = 'rgba(9, 24, 46, 0.90)';
+     ctx.fillRect(canvas.width / 2 - bw / 2, canvas.height / 2 - 52, bw, 104);
+     ctx.strokeStyle = '#ffe28a';
+     ctx.lineWidth = 4;
+     ctx.strokeRect(canvas.width / 2 - bw / 2, canvas.height / 2 - 52, bw, 104);
+     ctx.fillStyle = '#ffe28a';
+     ctx.font = 'bold 26px "Fredoka", "Noto Sans TC", sans-serif';
+     ctx.textAlign = 'center';
+     ctx.textBaseline = 'middle';
+     ctx.fillText(bannerText, canvas.width / 2, canvas.height / 2, bw - 24);
+    }
+    ctx.restore();
+    rafId = requestAnimationFrame(tick);
+   }
+   rafId = requestAnimationFrame(tick);
+   state.activeCleanup = () => {
+    ended = true;
+    if (rafId) cancelAnimationFrame(rafId);
+    window.removeEventListener('blur', resetTiming);
+    document.removeEventListener('visibilitychange', resetTiming);
+    canvas.removeEventListener('pointermove', onPointer);
+    canvas.removeEventListener('pointerdown', onPointerDown);
+    canvas.removeEventListener('mousemove', onPointer);
+    canvas.removeEventListener('touchstart', onTouch);
+    canvas.removeEventListener('touchmove', onTouch);
+    Object.values(catchAudio).forEach(record => disposeCatchAudio(record.audio));
+    items.length = 0; popups.length = 0;
+    window.removeEventListener('keydown', onKD);
+    window.removeEventListener('keyup', onKU);
+    window.removeEventListener('resize', resizeCanvas);
+   };
+  }
+  /* =========================================================================
+   MISSION 5: ARCTIC OCEAN — SUPER SANTA ICE RUN (jump.mp3)
+   ========================================================================= */
+  const MISSION5_QUESTIONS = {
+   '1-2': [
+    'Merry Christmas!',
+    'Happy New Year!',
+    "Ho! Ho! Ho! It's Santa Claus!",
+    "Look! It's a snowman!",
+    'Here is a big present!'
+   ],
+   '3-4': [
+    { word: 'gingerbread man', zh: '薑餅人' },
+    { word: 'reindeer', zh: '馴鹿' },
+    { word: 'candy cane', zh: '拐杖糖' },
+    { word: 'sleigh', zh: '雪橇' },
+    { word: 'stocking', zh: '聖誕襪' }
+   ],
+   '5-6': [
+    { img: ASSETS.q56[0], item: 'ornaments', zh: '聖誕裝飾（複數）', plural: true, loc: 'on the door', locZh: '在門上', emoji: '🪩🚪' },
+    { img: ASSETS.q56[1], item: 'fireplace', zh: '壁爐', plural: false, loc: 'by the window', locZh: '在窗戶旁', emoji: '🔥🪟' },
+    { img: ASSETS.q56[2], item: 'chimney', zh: '煙囪', plural: false, loc: 'on the roof', locZh: '在屋頂上', emoji: '🏠❄️' },
+    { img: ASSETS.q56[3], item: 'ribbons', zh: '緞帶（複數）', plural: true, loc: 'under the tree', locZh: '在樹下', emoji: '🎗️🎄' },
+    { img: ASSETS.q56[4], item: 'bow', zh: '蝴蝶結', plural: false, loc: 'on top of the tree', locZh: '在樹頂上', emoji: '🎀🎄' },
+    { img: ASSETS.q56[5], item: 'wreath', zh: '聖誕花環', plural: false, loc: 'on the door', locZh: '在門上', emoji: '🌿🚪' },
+    { img: ASSETS.q56[6], item: 'nutcrackers', zh: '胡桃鉗娃娃（複數）', plural: true, loc: 'by the window', locZh: '在窗戶旁', emoji: '💂🪟' }
+   ]
+  };
+  const M5_G34_DISTRACTORS = [
+   { word: 'gingerbread man', zh: '薑餅人' },
+   { word: 'reindeer', zh: '馴鹿' },
+   { word: 'candy cane', zh: '拐杖糖' },
+   { word: 'sleigh', zh: '雪橇' },
+   { word: 'stocking', zh: '聖誕襪' },
+   { word: 'elf', zh: '小精靈' }
+  ];
+  const M5_G56_NOUNS = [
+   { en: 'ornament', zh: '聖誕裝飾' },
+   { en: 'ornaments', zh: '聖誕裝飾（複數）' },
+   { en: 'fireplace', zh: '壁爐' },
+   { en: 'fireplaces', zh: '壁爐（複數）' },
+   { en: 'chimney', zh: '煙囪' },
+   { en: 'chimneys', zh: '煙囪（複數）' },
+   { en: 'ribbon', zh: '緞帶' },
+   { en: 'ribbons', zh: '緞帶（複數）' },
+   { en: 'bow', zh: '蝴蝶結' },
+   { en: 'bows', zh: '蝴蝶結（複數）' },
+   { en: 'wreath', zh: '聖誕花環' },
+   { en: 'wreaths', zh: '聖誕花環（複數）' },
+   { en: 'nutcracker', zh: '胡桃鉗娃娃' },
+   { en: 'nutcrackers', zh: '胡桃鉗娃娃（複數）' }
+  ];
+  const M5_G56_LOCATIONS = [
+   { en: 'by the window', zh: '在窗戶旁' },
+   { en: 'under the tree', zh: '在樹下' },
+   { en: 'on the roof', zh: '在屋頂上' },
+   { en: 'on the door', zh: '在門上' },
+   { en: 'on top of the tree', zh: '在樹頂上' },
+   { en: 'in the fireplace', zh: '在壁爐裡' }
+  ];
+  function runMission5(container) {
+   const grade = state.grade || '1-2';
+   const totalBlocks = (MISSION5_QUESTIONS[grade] || MISSION5_QUESTIONS['1-2']).length;
+   const greenImgs = ASSETS.greenBlocks.map((src, i) => {
+    const img = new Image();
+    img.loaded = false;
+    loadAssetWithFallback(
+     img,
+     src,
+     () => {
+      if (i === 3) {
+       loadAssetWithFallback(img, ASSETS.greenBlocks[0], null, () => { img.loaded = true; });
+      }
+     },
+     () => { img.loaded = true; }
+    );
+    return img;
+   });
+   const iceImgs = ASSETS.iceBlocks.map(src => {
+    const img = new Image();
+    img.loaded = false;
+    loadAssetWithFallback(img, src, null, () => { img.loaded = true; });
+    return img;
+   });
+   elfSay(`Arctic Ocean! Climb upward like Super Mario and hit all ${totalBlocks} Ice Question Blocks!<br>第五站北極海！像超級瑪利歐一樣往上跳（可以二段跳喔！），頂破 ${totalBlocks} 個冰塊題目！`);
+   container.innerHTML = `
+    <div class="canvas-stage">
+     <canvas id="m5Canvas"></canvas>
+     <div class="touch-dpad">
+      <div style="display:flex; gap:12px;">
+       <button class="dpad-btn" id="m5L">◀ 左 Left</button>
+       <button class="dpad-btn" id="m5R">右 Right ▶</button>
+      </div>
+      <button class="dpad-btn" id="m5J" style="background:rgba(247,183,49,0.45);">⬆ 跳 JUMP</button>
+     </div>
+    </div>
+   `;
+   const canvas = document.getElementById('m5Canvas');
+   const ctx = canvas.getContext('2d');
+   function resizeCanvas() {
+    canvas.width = canvas.parentElement.clientWidth;
+    canvas.height = canvas.parentElement.clientHeight;
+   }
+   resizeCanvas();
+   window.addEventListener('resize', resizeCanvas);
+   const isSevenBlockTower = totalBlocks === 7;
+   const worldH = isSevenBlockTower ? 2260 : 1660;
+   const getTowerW = () => Math.min(920, Math.max(330, canvas.width - 28));
+   const getTowerLeft = () => (canvas.width - getTowerW()) / 2;
+   const greenPlatforms = isSevenBlockTower ? [
+    { rx: 0.03, y: worldH - 64, rw: 0.94, h: 44, imgIdx: 0 },
+    { rx: 0.08, y: worldH - 185, rw: 0.28, h: 38, imgIdx: 1 },
+    { rx: 0.56, y: worldH - 305, rw: 0.30, h: 38, imgIdx: 2 },
+    { rx: 0.22, y: worldH - 425, rw: 0.26, h: 38, imgIdx: 3, movingX: true, baseRx: 0.22, amp: 0.11, phase: 0, dx: 0 },
+    { rx: 0.60, y: worldH - 545, rw: 0.28, h: 38, imgIdx: 0 },
+    { rx: 0.12, y: worldH - 665, rw: 0.30, h: 38, imgIdx: 1 },
+    { rx: 0.48, y: worldH - 785, rw: 0.26, h: 38, imgIdx: 2, movingX: true, baseRx: 0.48, amp: 0.12, phase: 1.5, dx: 0 },
+    { rx: 0.10, y: worldH - 905, rw: 0.30, h: 38, imgIdx: 3 },
+    { rx: 0.58, y: worldH - 1025, rw: 0.28, h: 38, imgIdx: 0 },
+    { rx: 0.28, y: worldH - 1145, rw: 0.26, h: 38, imgIdx: 1, movingX: true, baseRx: 0.28, amp: 0.12, phase: 3.1, dx: 0 },
+    { rx: 0.60, y: worldH - 1265, rw: 0.28, h: 38, imgIdx: 2 },
+    { rx: 0.14, y: worldH - 1385, rw: 0.30, h: 38, imgIdx: 3 },
+    { rx: 0.48, y: worldH - 1505, rw: 0.26, h: 38, imgIdx: 0, movingX: true, baseRx: 0.48, amp: 0.12, phase: 0.8, dx: 0 },
+    { rx: 0.12, y: worldH - 1625, rw: 0.30, h: 38, imgIdx: 1 },
+    { rx: 0.58, y: worldH - 1745, rw: 0.28, h: 38, imgIdx: 2 },
+    { rx: 0.26, y: worldH - 1865, rw: 0.26, h: 38, imgIdx: 3, movingX: true, baseRx: 0.26, amp: 0.11, phase: 2.3, dx: 0 },
+    { rx: 0.10, y: worldH - 1985, rw: 0.30, h: 38, imgIdx: 1 },
+    { rx: 0.36, y: worldH - 2100, rw: 0.34, h: 42, imgIdx: 0 }
+   ] : [
+    { rx: 0.03, y: worldH - 64, rw: 0.94, h: 44, imgIdx: 0 },
+    { rx: 0.08, y: worldH - 185, rw: 0.28, h: 38, imgIdx: 1 },
+    { rx: 0.56, y: worldH - 305, rw: 0.30, h: 38, imgIdx: 2 },
+    { rx: 0.22, y: worldH - 425, rw: 0.26, h: 38, imgIdx: 3, movingX: true, baseRx: 0.22, amp: 0.11, phase: 0, dx: 0 },
+    { rx: 0.60, y: worldH - 545, rw: 0.28, h: 38, imgIdx: 0 },
+    { rx: 0.12, y: worldH - 665, rw: 0.30, h: 38, imgIdx: 1 },
+    { rx: 0.48, y: worldH - 785, rw: 0.26, h: 38, imgIdx: 2, movingX: true, baseRx: 0.48, amp: 0.12, phase: 1.5, dx: 0 },
+    { rx: 0.10, y: worldH - 905, rw: 0.30, h: 38, imgIdx: 3 },
+    { rx: 0.58, y: worldH - 1025, rw: 0.28, h: 38, imgIdx: 0 },
+    { rx: 0.28, y: worldH - 1145, rw: 0.26, h: 38, imgIdx: 1, movingX: true, baseRx: 0.28, amp: 0.12, phase: 3.1, dx: 0 },
+    { rx: 0.60, y: worldH - 1265, rw: 0.28, h: 38, imgIdx: 2 },
+    { rx: 0.14, y: worldH - 1385, rw: 0.30, h: 38, imgIdx: 3 },
+    { rx: 0.34, y: worldH - 1500, rw: 0.34, h: 42, imgIdx: 0 }
+   ];
+   const iceQuestionBlocks = isSevenBlockTower ? [
+    { id: 0, rx: 0.68, y: worldH - 405, w: 66, h: 66, imgIdx: 0, solved: false, cpPlatIdx: 2 },
+    { id: 1, rx: 0.22, y: worldH - 765, w: 66, h: 66, imgIdx: 1, solved: false, cpPlatIdx: 5 },
+    { id: 2, rx: 0.68, y: worldH - 1125, w: 66, h: 66, imgIdx: 0, solved: false, cpPlatIdx: 8 },
+    { id: 3, rx: 0.24, y: worldH - 1485, w: 66, h: 66, imgIdx: 1, solved: false, cpPlatIdx: 11 },
+    { id: 4, rx: 0.68, y: worldH - 1845, w: 66, h: 66, imgIdx: 0, solved: false, cpPlatIdx: 14 },
+    { id: 5, rx: 0.20, y: worldH - 2085, w: 66, h: 66, imgIdx: 1, solved: false, cpPlatIdx: 16 },
+    { id: 6, rx: 0.49, y: worldH - 2205, w: 66, h: 66, imgIdx: 0, solved: false, cpPlatIdx: 17 }
+   ] : [
+    { id: 0, rx: 0.68, y: worldH - 405, w: 66, h: 66, imgIdx: 0, solved: false, cpPlatIdx: 2 },
+    { id: 1, rx: 0.22, y: worldH - 765, w: 66, h: 66, imgIdx: 1, solved: false, cpPlatIdx: 5 },
+    { id: 2, rx: 0.68, y: worldH - 1125, w: 66, h: 66, imgIdx: 0, solved: false, cpPlatIdx: 8 },
+    { id: 3, rx: 0.24, y: worldH - 1485, w: 66, h: 66, imgIdx: 1, solved: false, cpPlatIdx: 11 },
+    { id: 4, rx: 0.47, y: worldH - 1605, w: 66, h: 66, imgIdx: 0, solved: false, cpPlatIdx: 12 }
+   ];
+   const player = {
+    x: getTowerLeft() + getTowerW() * 0.46,
+    y: worldH - 125,
+    vx: 0,
+    vy: 0,
+    w: 44,
+    h: 52,
+    onGround: false,
+    jumpsLeft: 2,
+    coyoteFrames: 0,
+    jumpBuffer: 0
+   };
+   let checkpoint = { rx: 0.46, y: worldH - 125 };
+   let solved = 0, paused = false, rafId = null;
+   const keys = {};
+   function updateHud() {
+    const altPct = Math.min(100, Math.max(0, Math.round(((worldH - 125 - player.y) / (worldH - 260)) * 100)));
+    document.getElementById('hudMissionStatus').textContent = `🧊 冰塊題目: ${solved}/${totalBlocks} | ⬆️ 高度: ${altPct}%`;
+   }
+   updateHud();
+   function triggerJump() {
+    if (paused) return;
+    player.jumpBuffer = 8;
+   }
+   const onKD = e => {
+    if (paused || /^(SELECT|INPUT|TEXTAREA|BUTTON)$/.test(e.target.tagName || '')) return;
+    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'Space'].includes(e.code)) e.preventDefault();
+    if ((e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') && !keys[e.code]) {
+     triggerJump();
+    }
+    keys[e.code] = true;
+   };
+   const onKU = e => { keys[e.code] = false; };
+   window.addEventListener('keydown', onKD);
+   window.addEventListener('keyup', onKU);
+   function bindBtn(id, code, isJump = false) {
+    const el = document.getElementById(id);
+    const start = e => {
+     e.preventDefault();
+     el.classList.add('pressed');
+     if (el.setPointerCapture && e.pointerId !== undefined) {
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
+     }
+     if (isJump) triggerJump();
+     else keys[code] = true;
+    };
+    const end = e => {
+     el.classList.remove('pressed');
+     if (!isJump) keys[code] = false;
+    };
+    if (window.PointerEvent) {
+     el.addEventListener('pointerdown', start);
+     el.addEventListener('pointerup', end);
+     el.addEventListener('pointercancel', end);
+     el.addEventListener('lostpointercapture', end);
+    } else {
+     el.addEventListener('touchstart', start, { passive: false });
+     el.addEventListener('touchend', end);
+     el.addEventListener('touchcancel', end);
+     el.addEventListener('mousedown', start);
+     el.addEventListener('mouseup', end);
+     el.addEventListener('mouseleave', end);
+    }
+   }
+   bindBtn('m5L', 'ArrowLeft'); bindBtn('m5R', 'ArrowRight'); bindBtn('m5J', 'Space', true);
+   function openQuiz(block) {
+    paused = true;
+    keys['ArrowLeft'] = false;
+    keys['ArrowRight'] = false;
+    keys['KeyA'] = false;
+    keys['KeyD'] = false;
+    const card = document.getElementById('m5QuizCard');
+    openModal('m5QuizModal');
+    card.scrollTop = 0;
+    function showQuizFeedback(msg) {
+     let fbEl = document.getElementById('m5QuizFeedback');
+     if (!fbEl) {
+      fbEl = document.createElement('div');
+      fbEl.id = 'm5QuizFeedback';
+      card.appendChild(fbEl);
+     }
+     fbEl.style.cssText = 'margin:12px auto 0; padding:10px 18px; border-radius:14px; background:rgba(214,40,40,0.92); border:2.5px solid #ffe28a; color:#ffffff; font-size:1.08rem; font-weight:700; line-height:1.4; max-width:720px;';
+     fbEl.innerHTML = msg;
+     card.classList.remove('shake-el');
+     void card.offsetWidth;
+     card.classList.add('shake-el');
+    }
+    const pass = () => {
+     if (block.solved) return;
+     block.solved = true;
+     solved++;
+     const cpPlat = greenPlatforms[block.cpPlatIdx];
+     if (cpPlat && cpPlat.y - player.h - 4 < checkpoint.y) {
+      checkpoint = { rx: cpPlat.rx + cpPlat.rw * 0.45, y: cpPlat.y - player.h - 4 };
+     }
+     playSound('correct'); // correctxmas.mp3
+     closeModal('m5QuizModal');
+     updateHud();
+     paused = false;
+     if (solved >= totalBlocks) {
+      completeMission(5, 220, 3);
+     } else {
+      elfSay(`Checkpoint saved! ${totalBlocks - solved} left—keep climbing!<br>答對了！已存檔！還剩 ${totalBlocks - solved} 個冰塊題目，繼續往上跳！`);
+     }
+    };
+    if (grade === '1-2') {
+     const sentence = MISSION5_QUESTIONS['1-2'][block.id];
+     const words = sentence.split(' ');
+     const shuf = [...words].sort(() => Math.random() - 0.5);
+     let chosen = [];
+     function renderG12() {
+      card.innerHTML = `
+       <h3 class="festive-title" style="font-size:clamp(2.2rem, 4vw, 3rem); color:var(--gold-light); margin:0 0 14px;">
+        Ice Block #${block.id + 1}: Unscramble!<br>
+        <span style="font-family:var(--font-ui); font-size:clamp(1.2rem, 2.2vw, 1.6rem);">冰塊題目 #${block.id + 1}：按順序點選單字排成正確句子！</span>
+       </h3>
+       <div class="m5-sentence-box">
+        ${chosen.join(' ') || '<span style="opacity:0.65; font-size:clamp(1.25rem, 2.2vw, 1.65rem);">Tap words in order... 請依序點選下面的單字</span>'}
+       </div>
+       <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:14px; margin-bottom:20px;">
+        ${shuf.map((w, i) => `<button class="btn btn-gold m5-word-btn" onclick="pickG12(${i})">${w}</button>`).join('')}
+       </div>
+       <button class="btn btn-sm" style="font-size:1.2rem; padding:12px 24px;" onclick="clearG12()">🔄 Clear 清除重排</button>
+      `;
+     }
+     window.pickG12 = i => {
+      chosen.push(shuf[i]);
+      playSound('collect');
+      renderG12();
+      if (chosen.length === words.length) {
+       if (chosen.join(' ') === sentence) pass();
+       else { playSound('wrong'); const msg = 'Try again! 順序不太對喔，再試一次！'; elfSay(msg); chosen = []; renderG12(); showQuizFeedback('❌ ' + msg); }
+      }
+     };
+     window.clearG12 = () => { chosen = []; renderG12(); };
+     renderG12();
+    } else if (grade === '3-4') {
+     const q = MISSION5_QUESTIONS['3-4'][block.id];
+     const v = ASSETS.vocab[q.word];
+     const opts = [q, ...M5_G34_DISTRACTORS.filter(x => x.word !== q.word).sort(() => Math.random() - 0.5).slice(0, 3)]
+      .sort(() => Math.random() - 0.5);
+     card.innerHTML = `
+      <h3 class="festive-title" style="font-size:clamp(2.2rem, 4vw, 3rem); color:var(--gold-light); margin:0 0 12px;">
+       Ice Block #${block.id + 1}: Complete the Sentence!<br>
+       <span style="font-family:var(--font-ui); font-size:clamp(1.2rem, 2.2vw, 1.6rem);">冰塊題目 #${block.id + 1}：看圖片選出正確的單字！</span>
+      </h3>
+      <div id="m5G34PhotoWrap"></div>
+      <p class="m5-g34-sentence">
+       It is a/an ________.<br><span style="color:#cbe7ff; font-size:0.85em;">這是 ${q.zh}。</span>
+      </p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px;">
+       ${opts.map(o => `<button class="btn btn-green m5-g34-opt" onclick="checkG34('${o.word}')">${o.word} (${o.zh})</button>`).join('')}
+      </div>
+     `;
+     const photoWrap = document.getElementById('m5G34PhotoWrap');
+     const g34Img = document.createElement('img');
+     g34Img.style.cssText = 'width:176px;height:176px;object-fit:cover;border-radius:20px;border:4px solid var(--gold);';
+     loadAssetWithFallback(g34Img, v.img, () => {
+      photoWrap.innerHTML = `<div style="font-size:6rem">${v.emoji}</div>`;
+     });
+     photoWrap.appendChild(g34Img);
+     window.checkG34 = ans => {
+      if (ans === q.word) pass();
+      else { playSound('wrong'); const msg = 'Not quite—look closely at the photo!<br>差一點點！仔細看圖片再選一次喔！'; elfSay(msg); showQuizFeedback('❌ ' + msg); }
+     };
+    } else {
+     const q = MISSION5_QUESTIONS['5-6'][block.id];
+     const fb = `<div style="width:290px;height:165px;margin:0 auto;border-radius:18px;background:#1d3b5c;border:3px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;"><div style="font-size:4.2rem;">${q.emoji}</div><div style="color:#ffe28a;font-size:1.25rem;font-weight:700;">${q.zh} — ${q.locZh}</div></div>`;
+     card.innerHTML = `
+      <h3 class="festive-title" style="font-size:clamp(2.1rem, 3.8vw, 2.85rem); color:var(--gold-light); margin:0 0 12px;">
+       Ice Block #${block.id + 1}: Q & A Grammar!<br>
+       <span style="font-family:var(--font-ui); font-size:clamp(1.15rem, 2vw, 1.5rem);">冰塊題目 #${block.id + 1}：看圖完成問答句子！</span>
+      </h3>
+      <div id="m5G56PhotoWrap"></div>
+      <div class="m5-g56-box">
+       <div style="margin-bottom:14px;">
+        <strong>Q (問):</strong> Where
+        <select id="g56V" class="m5-g56-select">
+         <option value="" selected disabled>___</option>
+         <option value="is">is</option>
+         <option value="are">are</option>
+        </select>
+        the
+        <select id="g56N" class="m5-g56-select">
+         <option value="" selected disabled>___</option>
+         ${M5_G56_NOUNS.map(n => `<option value="${n.en}">${n.en} (${n.zh})</option>`).join('')}
+        </select>?
+        <div style="font-size:0.8em; color:#cbe7ff; margin-top:4px;">（___ 在哪裡？）</div>
+       </div>
+       <div>
+        <strong>A (答):</strong>
+        <select id="g56S" class="m5-g56-select">
+         <option value="" selected disabled>___</option>
+         <option value="It is">It is (它在)</option>
+         <option value="They are">They are (它們在)</option>
+        </select>
+        <select id="g56L" class="m5-g56-select">
+         <option value="" selected disabled>___</option>
+         ${M5_G56_LOCATIONS.map(l => `<option value="${l.en}">${l.en} (${l.zh})</option>`).join('')}
+        </select>.
+       </div>
+      </div>
+      <button class="btn btn-green m5-g56-check" style="font-size:1.75rem; padding:14px 36px;" onclick="checkG56()">Check Answer 檢查答案 ✔</button>
+     `;
+     const p56Wrap = document.getElementById('m5G56PhotoWrap');
+     const g56Img = document.createElement('img');
+     g56Img.className = 'm5-g56-photo';
+     g56Img.alt = 'Christmas grammar picture ' + (block.id + 1);
+     g56Img.decoding = 'async';
+     loadAssetWithFallback(g56Img, q.img, () => {
+      p56Wrap.innerHTML = fb;
+     });
+     p56Wrap.appendChild(g56Img);
+     ['g56V', 'g56N', 'g56S', 'g56L'].forEach(id => {
+      document.getElementById(id).addEventListener('change', () => {
+       const feedback = document.getElementById('m5QuizFeedback');
+       if (feedback) feedback.remove();
+      });
+     });
+     window.checkG56 = () => {
+      const v = document.getElementById('g56V').value;
+      const n = document.getElementById('g56N').value;
+      const s = document.getElementById('g56S').value;
+      const l = document.getElementById('g56L').value;
+      if (!v || !n || !s || !l) {
+       playSound('wrong');
+       const msg = 'Please complete all 4 blanks!<br>請把 4 個空格都選好喔！';
+       elfSay(msg);
+       showQuizFeedback('❌ ' + msg);
+       return;
+      }
+      const verbOk = q.plural ? v === 'are' : v === 'is';
+      const subjOk = q.plural ? s === 'They are' : s === 'It is';
+      if (verbOk && subjOk && n === q.item && l === q.loc) {
+       pass();
+      } else {
+       playSound('wrong');
+       const hints = [];
+       if (!verbOk || !subjOk) hints.push('singular/plural 單複數 (is / It is vs are / They are)');
+       if (n !== q.item) hints.push('item 物品名稱');
+       if (l !== q.loc) hints.push('location 位置');
+       const msg = 'Check ' + hints.join(' & ') + '!<br>請再檢查：' + hints.join('、') + '！';
+       elfSay(msg);
+       showQuizFeedback('❌ ' + msg);
+      }
+     };
+    }
+   }
+   let frameTick = 0;
+   let lastStep = null;
+   function loop(ts) {
+    if (document.hidden || paused) {
+     lastStep = null;
+     rafId = requestAnimationFrame(loop);
+     return;
+    }
+    // Match the original 60 Hz gameplay on high-refresh iPads.
+    if (lastStep === null) lastStep = ts - 1000 / 60;
+    if (ts - lastStep < 15.5) {
+     rafId = requestAnimationFrame(loop);
+     return;
+    }
+    lastStep = ts;
+    frameTick++;
+    const towerW = getTowerW();
+    const tLeft = getTowerLeft();
+    if (!paused) {
+     const moveSpeed = Math.max(5.4, Math.min(7.0, towerW * 0.0085));
+     if (keys['ArrowLeft'] || keys['KeyA']) player.vx = -moveSpeed;
+     else if (keys['ArrowRight'] || keys['KeyD']) player.vx = moveSpeed;
+     else player.vx *= 0.8;
+     for (const p of greenPlatforms) {
+      if (p.movingX) {
+       const oldRx = p.rx;
+       p.phase += 0.02;
+       p.rx = Math.max(0.04, Math.min(0.96 - p.rw, p.baseRx + Math.sin(p.phase) * p.amp));
+       p.dx = (p.rx - oldRx) * towerW;
+      }
+     }
+     if (player.onGround) {
+      player.coyoteFrames = 8;
+      player.jumpsLeft = 2;
+     } else if (player.coyoteFrames > 0) {
+      player.coyoteFrames--;
+     }
+     if (player.jumpBuffer > 0) {
+      player.jumpBuffer--;
+      if (player.coyoteFrames > 0) {
+       player.vy = -15.8;
+       player.onGround = false;
+       player.coyoteFrames = 0;
+       player.jumpsLeft = 1;
+       player.jumpBuffer = 0;
+       playSound('jump'); // jump.mp3
+      } else if (player.jumpsLeft > 0) {
+       player.vy = -14.2;
+       player.jumpsLeft--;
+       player.jumpBuffer = 0;
+       playSound('jump'); // jump.mp3
+      }
+     }
+     player.vy = Math.min(15, player.vy + 0.6);
+     player.x += player.vx;
+     player.y += player.vy;
+     player.x = Math.max(tLeft + 8, Math.min(tLeft + towerW - player.w - 8, player.x));
+     player.onGround = false;
+     for (const p of greenPlatforms) {
+      const px = tLeft + p.rx * towerW;
+      const pw = p.rw * towerW;
+      if (
+       player.vy >= 0 &&
+       player.x + player.w - 6 > px &&
+       player.x + 6 < px + pw &&
+       player.y + player.h >= p.y &&
+       player.y + player.h <= p.y + 28
+      ) {
+       player.y = p.y - player.h;
+       player.vy = 0;
+       player.onGround = true;
+       if (p.movingX && p.dx) player.x += p.dx;
+      }
+     }
+     const lowestUnsolved = iceQuestionBlocks.find(b => !b.solved);
+     const safeFallLimit = lowestUnsolved ? Math.max(checkpoint.y, lowestUnsolved.y + 120) : checkpoint.y;
+     if (solved > 0 && player.y > safeFallLimit + 390) {
+      player.x = tLeft + checkpoint.rx * towerW;
+      player.y = checkpoint.y;
+      player.vy = -6;
+      playSound('collect');
+     } else if (player.y > worldH - 110) {
+      player.y = worldH - 110;
+      player.vy = 0;
+      player.onGround = true;
+     }
+     for (const b of iceQuestionBlocks) {
+      const bx = tLeft + b.rx * towerW;
+      if (
+       !b.solved &&
+       player.x + player.w > bx &&
+       player.x < bx + b.w &&
+       player.y < b.y + b.h &&
+       player.y + player.h > b.y
+      ) {
+       player.vy = 1.5;
+       openQuiz(b);
+       break;
+      }
+     }
+     if (frameTick % 12 === 0) updateHud();
+    }
+    const camY = Math.max(0, Math.min(worldH - canvas.height, player.y - canvas.height * 0.54));
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+    ctx.fillRect(tLeft, 0, 4, canvas.height);
+    ctx.fillRect(tLeft + towerW - 4, 0, 4, canvas.height);
+    ctx.save();
+    ctx.translate(0, -camY);
+    for (const p of greenPlatforms) {
+     const px = tLeft + p.rx * towerW;
+     const pw = p.rw * towerW;
+     const img = greenImgs[p.imgIdx];
+     if (img && img.loaded) {
+      ctx.drawImage(img, px, p.y, pw, p.h);
+     } else {
+      ctx.fillStyle = '#1b8a4b';
+      ctx.fillRect(px, p.y, pw, p.h);
+      ctx.fillStyle = '#47d17e';
+      ctx.fillRect(px, p.y, pw, 8);
+      ctx.strokeStyle = '#0c4f28';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(px, p.y, pw, p.h);
+     }
+    }
+    for (const b of iceQuestionBlocks) {
+     const bx = tLeft + b.rx * towerW;
+     const bob = b.solved ? 0 : Math.sin(frameTick * 0.08 + b.id) * 4;
+     const img = iceImgs[b.imgIdx];
+     if (img && img.loaded) {
+      ctx.drawImage(img, bx, b.y + bob, b.w, b.h);
+     } else {
+      ctx.fillStyle = b.solved ? '#f7b731' : '#8be0ff';
+      ctx.fillRect(bx, b.y + bob, b.w, b.h);
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.fillRect(bx + 4, b.y + bob + 4, b.w - 8, 12);
+     }
+     ctx.strokeStyle = b.solved ? '#ffe28a' : '#ffffff';
+     ctx.lineWidth = 4;
+     ctx.strokeRect(bx, b.y + bob, b.w, b.h);
+     ctx.font = 'bold 26px Fredoka';
+     ctx.textAlign = 'center';
+     ctx.fillStyle = b.solved ? '#104f2a' : '#ffd700';
+     ctx.fillText(b.solved ? '✅' : '🎅?', bx + b.w / 2, b.y + bob + 43);
+    }
+    ctx.font = '46px Fredoka';
+    ctx.textAlign = 'center';
+    ctx.fillText('🎅', player.x + player.w / 2, player.y + 44);
+    ctx.restore();
+    const nextBlock = iceQuestionBlocks.find(b => !b.solved);
+    if (nextBlock) {
+     const targetScreenY = nextBlock.y - camY;
+     const isAbove = targetScreenY < 24;
+     const isBelow = targetScreenY > canvas.height - 24;
+     if (isAbove || isBelow) {
+      const targetX = Math.max(100, Math.min(canvas.width - 100, tLeft + nextBlock.rx * towerW + nextBlock.w / 2));
+      const badgeY = isAbove ? 12 : Math.max(60, canvas.height - 120);
+      ctx.fillStyle = 'rgba(9, 24, 46, 0.85)';
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') ctx.roundRect(targetX - 92, badgeY, 184, 36, 18);
+      else ctx.rect(targetX - 92, badgeY, 184, 36);
+      ctx.fill();
+      ctx.strokeStyle = '#ffe28a';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.fillStyle = '#ffe28a';
+      ctx.font = 'bold 15px "Fredoka", "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`${isAbove ? '⬆️' : '⬇️'} 冰塊題目 #${nextBlock.id + 1}`, targetX, badgeY + 18);
+     }
+    }
+    rafId = requestAnimationFrame(loop);
+   }
+   rafId = requestAnimationFrame(loop);
+   state.activeCleanup = () => {
+    cancelAnimationFrame(rafId);
+    closeModal('m5QuizModal');
+    window.removeEventListener('keydown', onKD);
+    window.removeEventListener('keyup', onKU);
+    window.removeEventListener('resize', resizeCanvas);
+   };
+  }
+
+  /* =========================================================================
+   MISSION 6: SVALBARD, NORWAY — NORTHERN LIGHTS CIPHER
+   ========================================================================= */
+  function runMission6(container) {
+   const TARGET = 'MERRY CHRISTMAS FROM TAIWAN!';
+   const SYMBOLS = ['🎅','🎄','🎁','⛄','🔔','🦌','🛷','❄️','⭐','🕯️','🧦','🍬','🍪','🧝','🌿','🎀','🔥','🏠','🧤','🧣','⛸️','🎿','🌟','🎶','🐻‍❄️','🐧'];
+   const alpha = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+   const map = {}; alpha.forEach((c, i) => { map[c] = SYMBOLS[i]; });
+   let hints = 3, elapsed = 0;
+   const chars = TARGET.split('');
+   const inputs = chars.map(c => (/[A-Z]/.test(c) ? '' : c));
+   let activeIdx = chars.findIndex(c => /[A-Z]/.test(c));
+   elfSay('Svalbard Stop! Click the matching letter in the top Christmas key to decode the secret message!<br>第六站挪威斯瓦巴！對照上方聖誕密碼表，點選字母解開神秘祝福吧！');
+   container.innerHTML = `
+    <div class="cipher-wrap">
+     <p style="margin:0 0 10px; color:#ffe28a; font-weight:600; font-size:1.05rem;">
+      👆 Tap a letter in the Christmas Cipher Key below (or use your keyboard)!<br>
+      <span style="color:#d8f3ff;">請點擊下方「聖誕密碼表」中的字母（或用鍵盤打字）填入發光的格子！</span>
+     </p>
+     <div class="cipher-key" id="m6KeyGrid"></div>
+     <div class="cipher-msg" id="m6Msg"></div>
+     <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin:10px 0 4px;">
+      <button class="btn btn-sm btn-green" id="m6Check">✔ Check Code 檢查密碼</button>
+      <button class="btn btn-sm btn-gold" id="m6Hint">💡 Elf Hint 小精靈提示 (3)</button>
+     </div>
+    </div>
+   `;
+   function nextEditable(from) {
+    for (let i = from; i < chars.length; i++) if (/[A-Z]/.test(chars[i])) return i;
+    return from;
+   }
+   function typeLetter(l) {
+    if (!/[A-Z]/.test(chars[activeIdx])) return;
+    inputs[activeIdx] = l;
+    playSound('collect');
+    activeIdx = nextEditable(activeIdx + 1);
+    renderMsg();
+   }
+   const keyGrid = document.getElementById('m6KeyGrid');
+   alpha.forEach(c => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'cipher-key-cell';
+    btn.innerHTML = `<span style="font-size:1.45rem;">${map[c]}</span><strong>${c}</strong>`;
+    btn.onclick = () => typeLetter(c);
+    keyGrid.appendChild(btn);
+   });
+   function renderMsg() {
+    const row = document.getElementById('m6Msg');
+    row.innerHTML = '';
+    let wordGroup = document.createElement('div');
+    wordGroup.className = 'cipher-word-group';
+    chars.forEach((ch, idx) => {
+     if (ch === ' ') {
+      row.appendChild(wordGroup);
+      wordGroup = document.createElement('div');
+      wordGroup.className = 'cipher-word-group';
+      return;
+     }
+     const w = document.createElement('div');
+     w.className = 'cipher-slot-wrap';
+     if (ch === '!') {
+      w.innerHTML = `<div style="font-size:1.25rem;">✨</div><div class="cipher-cell" style="border:none;">!</div>`;
+     } else {
+      const cell = document.createElement('div');
+      cell.className = `cipher-cell ${idx === activeIdx ? 'active' : ''}`;
+      cell.id = `m6c_${idx}`;
+      cell.textContent = inputs[idx];
+      cell.onclick = () => { activeIdx = idx; renderMsg(); };
+      w.innerHTML = `<div style="font-size:1.3rem;">${map[ch]}</div>`;
+      w.appendChild(cell);
+     }
+     wordGroup.appendChild(w);
+    });
+    row.appendChild(wordGroup);
+   }
+   const onKD = e => {
+    const k = e.key.toUpperCase();
+    if (/^[A-Z]$/.test(k)) typeLetter(k);
+    else if (e.key === 'Backspace') { inputs[activeIdx] = ''; renderMsg(); }
+   };
+   window.addEventListener('keydown', onKD);
+   document.getElementById('m6Check').onclick = () => {
+    let ok = true;
+    chars.forEach((ch, idx) => {
+     if (!/[A-Z]/.test(ch)) return;
+     const cell = document.getElementById(`m6c_${idx}`);
+     if (inputs[idx] === ch) { cell.classList.add('correct'); cell.classList.remove('wrong'); }
+     else { cell.classList.add('wrong'); cell.classList.remove('correct'); ok = false; }
+    });
+    if (ok) { playSound('correct'); completeMission(6, 140 + Math.max(20, 140 - elapsed), hints >= 2 ? 3 : 2); }
+    else { playSound('wrong'); elfSay('Red letters need another look!<br>紅色的格子有錯喔，再對照上面的圖案檢查一下！'); }
+   };
+   document.getElementById('m6Hint').onclick = () => {
+    if (hints <= 0) return;
+    const wIdx = chars.findIndex((ch, idx) => /[A-Z]/.test(ch) && inputs[idx] !== ch);
+    if (wIdx === -1) return;
+    inputs[wIdx] = chars[wIdx];
+    hints--;
+    document.getElementById('m6Hint').textContent = `💡 Elf Hint 小精靈提示 (${hints})`;
+    playSound('chime');
+    renderMsg();
+   };
+   const timer = setInterval(() => {
+    elapsed++;
+    document.getElementById('hudMissionStatus').textContent = `⏱️ ${elapsed}秒 | 💡 提示剩餘: ${hints}`;
+   }, 1000);
+   renderMsg();
+   state.activeCleanup = () => { clearInterval(timer); window.removeEventListener('keydown', onKD); };
+  }
+  /* =========================================================================
+   MISSION 7: THE NORTH POLE — PHOTO, SANTA LETTER & VOICE GREETING
+   ========================================================================= */
+  function runMission7(container) {
+   let step = 1;
+   let camStream = null;
+   let micStream = null;
+   let waveRaf = null;
+   function stopStreams() {
+    if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+    if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+    if (waveRaf) { cancelAnimationFrame(waveRaf); waveRaf = null; }
+    if (state.soundOn) startBgm();
+   }
+   function renderStep() {
+    stopStreams();
+    document.getElementById('hudMissionStatus').textContent = `🎅 北極終點站 — 第 ${step}/3 步`;
+    const pills = `
+     <div class="m7-steps">
+      <span class="m7-step-pill ${step === 1 ? 'active' : 'done'}">1. 📸 拍張探險照</span>
+      <span class="m7-step-pill ${step === 2 ? 'active' : step > 2 ? 'done' : ''}">2. ✉️ 寫信給聖誕老公公</span>
+      <span class="m7-step-pill ${step === 3 ? 'active' : ''}">3. 🎤 錄下聖誕祝福</span>
+     </div>
+    `;
+    if (step === 1) {
+     elfSay('Final Stop: The North Pole! Step 1: Smile and capture your photo!<br>最後一站北極！第一步：笑一個，拍下你的探險照片放到證書上吧！');
+     container.innerHTML = `
+      <div class="m7-card">
+       ${pills}
+       <h3 class="festive-title" style="font-size:2.35rem; margin:4px 0; color:var(--gold-light);">📸 Capture Your Photo 拍張探險照</h3>
+       <p style="margin:4px 0 10px; color:#cbe7ff;">Your photo will appear inside a festive Christmas border on your certificate!<br>你的照片會放進漂亮的聖誕證書相框裡喔！</p>
+       <div class="cam-frame" id="m7CamFrame">
+        <video id="m7Video" autoplay playsinline muted style="display:none;"></video>
+        <img id="m7PhotoPreview" alt="Captured Photo" style="display:none;" />
+        <div id="m7CamPlaceholder" style="padding:14px; color:#9be2ff;">正在開啟相機...</div>
+       </div>
+       <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:14px;">
+        <button class="btn btn-sm btn-gold" id="m7SnapBtn">📸 Capture 拍照</button>
+        <button class="btn btn-sm" id="m7UploadBtn" onclick="document.getElementById('m7PhotoFile').click()">🖼️ Upload 上傳照片</button>
+        <input type="file" id="m7PhotoFile" accept="image/*" style="display:none;" />
+        <button class="btn btn-sm btn-green" id="m7NextStep1">下一步：寫信給聖誕老公公 ➡</button>
+       </div>
+      </div>
+     `;
+     const video = document.getElementById('m7Video');
+     const preview = document.getElementById('m7PhotoPreview');
+     const placeholder = document.getElementById('m7CamPlaceholder');
+     const snapBtn = document.getElementById('m7SnapBtn');
+     if (state.playerPhoto) {
+      preview.src = state.playerPhoto;
+      preview.style.display = 'block';
+      placeholder.style.display = 'none';
+      snapBtn.textContent = '🔄 Retake 重拍';
+     }
+     async function startCamera() {
+      try {
+       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('no-cam');
+       camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+       video.srcObject = camStream;
+       if (!state.playerPhoto) {
+        video.style.display = 'block';
+        placeholder.style.display = 'none';
+       }
+      } catch (err) {
+       if (!state.playerPhoto) {
+        placeholder.textContent = '無法使用相機 — 可以按「上傳照片」或直接進入下一步喔！';
+       }
+      }
+     }
+     startCamera();
+     snapBtn.onclick = () => {
+      if (preview.style.display === 'block' && camStream) {
+       preview.style.display = 'none';
+       video.style.display = 'block';
+       snapBtn.textContent = '📸 Capture 拍照';
+       return;
+      }
+      if (camStream && video.videoWidth > 0) {
+       const c = document.createElement('canvas');
+       c.width = video.videoWidth;
+       c.height = video.videoHeight;
+       c.getContext('2d').drawImage(video, 0, 0);
+       state.playerPhoto = c.toDataURL('image/png');
+       preview.src = state.playerPhoto;
+       preview.style.display = 'block';
+       video.style.display = 'none';
+       snapBtn.textContent = '🔄 Retake 重拍';
+       playSound('chime');
+       elfSay('Looking great! Tap Next to write your wishes!<br>拍得真棒！點「下一步」寫下你的聖誕願望給聖誕老公公吧！');
+      } else {
+       document.getElementById('m7PhotoFile').click();
+      }
+     };
+     document.getElementById('m7PhotoFile').onchange = e => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+       state.playerPhoto = ev.target.result;
+       preview.src = state.playerPhoto;
+       preview.style.display = 'block';
+       video.style.display = 'none';
+       placeholder.style.display = 'none';
+       snapBtn.textContent = '🔄 Retake 重拍';
+       playSound('chime');
+      };
+      reader.readAsDataURL(f);
+     };
+     document.getElementById('m7NextStep1').onclick = () => {
+      playSound('collect');
+      step = 2;
+      renderStep();
+     };
+    } else if (step === 2) {
+     elfSay('Step 2: Write your Christmas wishes to Santa Claus!<br>第二步：寫一封信告訴聖誕老公公你的聖誕願望！');
+     container.innerHTML = `
+      <div class="m7-card">
+       ${pills}
+       <h3 class="festive-title" style="font-size:2.35rem; margin:4px 0; color:var(--gold-light);">✉️ Write Your Wishes 寫給聖誕老公公</h3>
+       <div class="santa-letter-box">
+        <div class="festive-title" style="font-size:1.95rem; color:#c0392b; text-shadow:none; margin-bottom:6px;">
+         Dear Santa Claus! <span style="font-family:var(--font-ui); font-size:1.15rem;">親愛的聖誕老公公：</span>
+        </div>
+        <div>
+         My name is (我的名字是)
+         <input id="m7LetterName" class="letter-inline-input" type="text" value="${escapeHtml(state.playerName)}" placeholder="你的名字" />.
+         I am from (我來自)
+         <input id="m7LetterFrom" class="letter-inline-input" type="text" value="${escapeHtml(state.playerFrom || 'Taiwan')}" placeholder="你的城市/國家" />.
+        </div>
+        <div style="margin-top:10px; font-weight:700;">All I want for Christmas is/are (我最想要的聖誕禮物是)：</div>
+        <textarea id="m7LetterWish" class="letter-textarea" placeholder="Write your Christmas wishes here... 在這裡寫下你的聖誕願望！">${escapeHtml(state.santaWish)}</textarea>
+       </div>
+       <div id="m7LetterErr" style="min-height:22px; color:#ff9c9c; font-weight:600; margin-bottom:8px;"></div>
+       <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+        <button class="btn btn-sm" id="m7BackStep2">⬅ 上一步</button>
+        <button class="btn btn-green" id="m7NextStep2">下一步：錄下聖誕祝福 🎤</button>
+       </div>
+      </div>
+     `;
+     document.getElementById('m7BackStep2').onclick = () => { step = 1; renderStep(); };
+     document.getElementById('m7NextStep2').onclick = () => {
+      const nVal = document.getElementById('m7LetterName').value.trim();
+      const fVal = document.getElementById('m7LetterFrom').value.trim();
+      const wVal = document.getElementById('m7LetterWish').value.trim();
+      if (!wVal) {
+       document.getElementById('m7LetterErr').textContent = '請至少寫下一個聖誕願望給聖誕老公公喔！';
+       playSound('wrong'); // wrongxmas.mp3
+       return;
+      }
+      if (nVal) state.playerName = nVal;
+      state.playerFrom = fVal || 'Taiwan';
+      state.santaWish = wVal;
+      playSound('chime');
+      step = 3;
+      renderStep();
+     };
+    } else {
+     elfSay('Step 3: Record "Merry Christmas and Happy New Year!" and send it to Santa!<br>第三步：大聲唸出「Merry Christmas and Happy New Year!」並送給聖誕老公公！');
+     container.innerHTML = `
+      <div class="m7-card">
+       ${pills}
+       <div style="font-size:2.6rem;">🎅🎤🎄</div>
+       <h3 class="festive-title" style="font-size:2.35rem; margin:4px 0; color:var(--gold-light);">Say to Santa 大聲對聖誕老公公說：</h3>
+       <p style="font-size:1.45rem; font-weight:700; color:#ffe28a; margin:6px 0 4px;">
+        "Merry Christmas and Happy New Year!"
+       </p>
+       <p style="font-size:1.05rem; color:#d8f3ff; margin:0 0 10px;">（聖誕快樂，新年快樂！）</p>
+       <canvas id="waveCanvas" width="700" height="140"></canvas>
+       <div id="m7Status" style="font-size:1.05rem; color:#cbe7ff; margin-bottom:14px;">
+        準備好就按下「開始錄音」喔！
+       </div>
+       <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+        <button class="btn btn-sm" id="m7BackStep3">⬅ 上一步</button>
+        <button class="btn btn-sm" id="m7Rec">🔴 Record 開始錄音</button>
+        <button class="btn btn-sm btn-gold" id="m7Play" disabled>▶ Play 聽聽看</button>
+        <button class="btn btn-green glow-pulse" id="m7Send">Send to Santa! 送出祝福領證書 🎁</button>
+       </div>
+      </div>
+     `;
+     const wave = document.getElementById('waveCanvas');
+     const wCtx = wave.getContext('2d');
+     const recBtn = document.getElementById('m7Rec');
+     const playBtn = document.getElementById('m7Play');
+     const statusEl = document.getElementById('m7Status');
+     let recorder = null, chunks = [], audioUrl = null, recording = false, analyser = null, dataArr = null;
+     function draw() {
+      wCtx.clearRect(0, 0, wave.width, wave.height);
+      wCtx.strokeStyle = '#ffe28a';
+      wCtx.lineWidth = 3.5;
+      wCtx.beginPath();
+      if (analyser && recording) {
+       analyser.getByteTimeDomainData(dataArr);
+       const slice = wave.width / dataArr.length;
+       for (let i = 0; i < dataArr.length; i++) {
+        const y = (dataArr[i] / 128.0) * (wave.height / 2);
+        if (i === 0) wCtx.moveTo(0, y); else wCtx.lineTo(i * slice, y);
+       }
+      } else {
+       const mid = wave.height / 2, t = Date.now() * 0.004;
+       for (let x = 0; x < wave.width; x += 6) {
+        const y = mid + Math.sin(x * 0.035 + t) * (recording ? 32 : 8);
+        if (x === 0) wCtx.moveTo(x, y); else wCtx.lineTo(x, y);
+       }
+      }
+      wCtx.stroke();
+      waveRaf = requestAnimationFrame(draw);
+     }
+     draw();
+     document.getElementById('m7BackStep3').onclick = () => { step = 2; renderStep(); };
+     recBtn.onclick = async () => {
+      if (!recording) {
+       try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('no-mic');
+        pauseBgm(); // Pause bgm.mp3 during voice recording
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const ctx = getAudioCtx();
+        if (ctx) {
+         const src = ctx.createMediaStreamSource(micStream);
+         analyser = ctx.createAnalyser();
+         analyser.fftSize = 256;
+         src.connect(analyser);
+         dataArr = new Uint8Array(analyser.frequencyBinCount);
+        }
+        chunks = [];
+        let recOptions = {};
+        if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported) {
+         if (MediaRecorder.isTypeSupported('audio/mp4')) recOptions = { mimeType: 'audio/mp4' };
+         else if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) recOptions = { mimeType: 'audio/webm;codecs=opus' };
+         else if (MediaRecorder.isTypeSupported('audio/webm')) recOptions = { mimeType: 'audio/webm' };
+        }
+        recorder = new MediaRecorder(micStream, recOptions);
+        recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+        recorder.onstop = () => {
+         const blobType = recorder.mimeType || recOptions.mimeType || 'audio/mp4';
+         if (audioUrl) URL.revokeObjectURL(audioUrl);
+         audioUrl = URL.createObjectURL(new Blob(chunks, { type: blobType }));
+         playBtn.disabled = false;
+         statusEl.textContent = '錄音完成！可以按「聽聽看」或直接送給聖誕老公公領取證書！';
+         if (state.soundOn) startBgm();
+        };
+        recorder.start();
+        recording = true;
+        recBtn.textContent = '⏹ Stop 停止錄音';
+        statusEl.textContent = '錄音中... 請大聲又清楚地唸出來喔！';
+       } catch (err) {
+        if (state.soundOn) startBgm();
+        statusEl.textContent = '免麥克風模式！直接大聲唸出來，再按「送出祝福領證書」吧！';
+       }
+      } else {
+       recording = false;
+       recBtn.textContent = '🔴 Re-record 重新錄音';
+       if (recorder && recorder.state !== 'inactive') recorder.stop();
+       if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+      }
+     };
+     playBtn.onclick = () => { if (audioUrl) new Audio(audioUrl).play(); };
+     document.getElementById('m7Send').onclick = () => completeMission(7, 250, 3);
+    }
+   }
+   renderStep();
+   state.activeCleanup = stopStreams;
+  }
+  /* =========================================================================
+   9. BOOTSTRAP ON WINDOW LOAD
+   ========================================================================= */
+  window.onload = function () {
+   preloadAudioUrls();
+   unlockAudioForMobile();
+   initSnowCanvas();
+   bindFolderLoader();
+   bindCustomCertLoader();
+   initAssets();
+   const params = new URLSearchParams(window.location.search);
+   if (params.get('leaderboard') === '1' || window.location.hash.toLowerCase() === '#leaderboard') {
+    openLeaderboardModal('all');
+   }
+  };
+ </script>
+</body>
+</html>
