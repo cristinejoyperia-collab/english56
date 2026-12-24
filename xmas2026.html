@@ -1046,34 +1046,97 @@
    justify-content: center;
    overflow-y: auto;
    -webkit-overflow-scrolling: touch;
-   --m2-tile-size: clamp(88px, 7.6vw, 130px);
-   --m2-tile-font: clamp(2.9rem, 5.2vw, 4.5rem);
+   --m2-tile-size: clamp(78px, 6.8vw, 118px);
+   --m2-tile-font: clamp(2.5rem, 4.6vw, 4.1rem);
   }
   .m2-board.word-med {
-   --m2-tile-size: clamp(76px, 6.2vw, 110px);
-   --m2-tile-font: clamp(2.5rem, 4.3vw, 3.8rem);
+   --m2-tile-size: clamp(68px, 5.8vw, 102px);
+   --m2-tile-font: clamp(2.2rem, 3.9vw, 3.5rem);
   }
   .m2-board.word-long {
-   --m2-tile-size: clamp(66px, 5.2vw, 96px);
-   --m2-tile-font: clamp(2.2rem, 3.6vw, 3.3rem);
+   --m2-tile-size: clamp(58px, 4.9vw, 88px);
+   --m2-tile-font: clamp(1.95rem, 3.3vw, 3.0rem);
+  }
+  .m2-clue-card {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   gap: 16px;
+   padding: 10px 24px;
+   margin-bottom: 14px;
+   max-width: 100%;
+   border-radius: 22px;
+   background: linear-gradient(135deg, rgba(27, 122, 67, 0.36) 0%, rgba(16, 42, 77, 0.92) 100%);
+   border: 3px solid var(--gold-light);
+   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), 0 0 18px rgba(247, 183, 49, 0.25);
+   cursor: pointer;
+   transition: transform 0.12s ease, filter 0.15s ease;
+  }
+  .m2-clue-card:hover {
+   filter: brightness(1.08);
+   transform: translateY(-1px);
+  }
+  .m2-clue-thumb {
+   width: clamp(58px, 6.2vw, 82px);
+   height: clamp(58px, 6.2vw, 82px);
+   border-radius: 16px;
+   border: 3px solid var(--gold-light);
+   background: rgba(255, 255, 255, 0.14);
+   overflow: hidden;
+   flex-shrink: 0;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   font-size: clamp(2.2rem, 3.6vw, 3.1rem);
+  }
+  .m2-clue-thumb img {
+   width: 100%;
+   height: 100%;
+   object-fit: cover;
+   display: block;
+  }
+  .m2-clue-text {
+   text-align: left;
+   min-width: 0;
+  }
+  .m2-clue-label {
+   font-size: clamp(0.85rem, 1.3vw, 1rem);
+   font-weight: 700;
+   color: #9be2ff;
+   letter-spacing: 0.4px;
+  }
+  .m2-clue-word {
+   font-size: clamp(1.9rem, 3.8vw, 3.2rem);
+   font-weight: 700;
+   color: var(--gold-light);
+   line-height: 1.12;
+   letter-spacing: 1.5px;
+   text-shadow: 0 3px 8px rgba(0, 0, 0, 0.65);
+   word-break: break-word;
+  }
+  .m2-clue-zh {
+   font-size: clamp(0.95rem, 1.5vw, 1.15rem);
+   font-weight: 600;
+   color: #d8f3ff;
+   margin-top: 2px;
   }
   .m2-controls {
    display: flex;
    justify-content: center;
-   gap: 16px;
+   gap: 14px;
    flex-wrap: wrap;
-   margin-bottom: 18px;
+   margin-bottom: 12px;
   }
   .m2-controls .btn-sm {
-   font-size: clamp(1.1rem, 1.8vw, 1.45rem);
-   padding: 12px 24px;
+   font-size: clamp(1.05rem, 1.7vw, 1.35rem);
+   padding: 10px 22px;
   }
   .m2-slots {
    display: flex;
    flex-wrap: wrap;
    justify-content: center;
-   gap: 14px;
-   margin: 18px 0 28px;
+   gap: 12px;
+   margin: 12px 0 20px;
    min-height: var(--m2-tile-size);
    width: 100%;
   }
@@ -4356,10 +4419,39 @@
    const M2_TIME_LIMIT = 60;
    let timeLeft = M2_TIME_LIMIT;
    let roundLocked = false;
-   elfSay('Japan Stop! Listen and click the ice blocks to spell each word before the snowman melts!<br>第二站日本！仔細聽發音，在雪人融化前點選冰塊拼出正確的英文單字！');
+   const M2_ZH_MAP = {
+    'santa claus': '聖誕老公公',
+    'present': '禮物',
+    'christmas tree': '聖誕樹',
+    'snowman': '雪人',
+    'star': '星星',
+    'jingle bell': '聖誕鈴鐺',
+    'gingerbread man': '薑餅人',
+    'reindeer': '馴鹿',
+    'sleigh': '雪橇',
+    'stocking': '聖誕襪',
+    'elf': '小精靈',
+    'candy cane': '拐杖糖',
+    'ornament': '聖誕裝飾',
+    'nutcracker': '胡桃鉗娃娃',
+    'fireplace': '壁爐',
+    'chimney': '煙囪',
+    'wreath': '聖誕花環',
+    'ribbon': '緞帶',
+    'bow': '蝴蝶結'
+   };
+   elfSay('Japan Stop! Look at the word clue at the top, listen, and click the ice blocks to spell it before the snowman melts!<br>第二站日本！看上方的單字提示並聽發音，在雪人融化前點選冰塊拼出正確的英文單字！');
    container.innerHTML = `
     <div class="m2-wrap">
      <div class="m2-board" id="m2Board">
+      <div class="m2-clue-card" id="m2ClueCard" title="點擊聽單字發音 (Tap to hear the word)">
+       <div class="m2-clue-thumb" id="m2ClueThumb">❄️</div>
+       <div class="m2-clue-text">
+        <div class="m2-clue-label">💡 Spell This Word 拼出這個單字</div>
+        <div class="m2-clue-word" id="m2ClueWord"></div>
+        <div class="m2-clue-zh" id="m2ClueZh"></div>
+       </div>
+      </div>
       <div class="m2-controls">
        <button class="btn btn-sm btn-gold" id="m2SpeakBtn">🔊 Listen Again 再聽一次</button>
        <button class="btn btn-sm btn-green" id="m2ShuffleBtn">🔀 Shuffle 重新洗牌</button>
@@ -4477,7 +4569,7 @@
      firstTry = false;
      streak = 0;
      updateHud();
-     elfSay('Almost! Listen again and check the letters!<br>差一點點！按「再聽一次」檢查看看字母順序喔！');
+     elfSay('Almost! Check the word clue at the top and try again!<br>差一點點！看上方的單字提示再檢查看看字母順序喔！');
      const board = container.querySelector('.m2-board');
      if (board) board.classList.add('shake-el');
      nextRoundTimer = setTimeout(() => {
@@ -4511,6 +4603,31 @@
      isSpace: ch === ' ',
      tileIdx: null
     }));
+    const clueWordEl = document.getElementById('m2ClueWord');
+    const clueZhEl = document.getElementById('m2ClueZh');
+    const clueThumbEl = document.getElementById('m2ClueThumb');
+    const wordKey = currentWord.toLowerCase();
+    const vocabMeta = ASSETS.vocab[wordKey] || { img: '', emoji: '🎄' };
+    if (clueWordEl) clueWordEl.textContent = currentWord;
+    if (clueZhEl) clueZhEl.textContent = M2_ZH_MAP[wordKey] || '';
+    if (clueThumbEl) {
+     clueThumbEl.textContent = vocabMeta.emoji;
+     if (vocabMeta.img) {
+      const clueImg = new Image();
+      clueImg.alt = currentWord;
+      loadAssetWithFallback(
+       clueImg,
+       vocabMeta.img,
+       () => { clueThumbEl.textContent = vocabMeta.emoji; },
+       () => {
+        if (currentWord.toLowerCase() === wordKey) {
+         clueThumbEl.innerHTML = '';
+         clueThumbEl.appendChild(clueImg);
+        }
+       }
+      );
+     }
+    }
     updateHud();
     renderSnowman(timeLeft);
     renderRoundBoard();
@@ -4533,6 +4650,8 @@
     }, 1000);
    }
    document.getElementById('m2SpeakBtn').onclick = () => speakWord(currentWord);
+   const m2ClueCardEl = document.getElementById('m2ClueCard');
+   if (m2ClueCardEl) m2ClueCardEl.onclick = () => speakWord(currentWord);
    document.getElementById('m2ShuffleBtn').onclick = () => {
     if (roundLocked) return;
     slots.forEach((s) => { if (!s.isSpace) s.tileIdx = null; });
