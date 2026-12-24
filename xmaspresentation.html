@@ -424,6 +424,19 @@
     font-size: clamp(78px, 11.5vw, 156px);
     line-height: 1;
   }
+  .rebus-svg {
+    width: clamp(82px, 11.5vw, 156px);
+    height: clamp(82px, 11.5vw, 156px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .rebus-svg svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.14));
+  }
   .rebus-zh {
     font-size: clamp(26px, 3.2vw, 46px);
     font-weight: 900;
@@ -469,12 +482,16 @@
   .rebus-row.rebus-medium .rebus-glyph {
     font-size: clamp(62px, 8.8vw, 124px);
   }
+  .rebus-row.rebus-medium .rebus-svg {
+    width: clamp(66px, 8.8vw, 124px);
+    height: clamp(66px, 8.8vw, 124px);
+  }
   .rebus-row.rebus-medium .rebus-text-glyph {
     font-size: clamp(56px, 7.8vw, 110px);
   }
   .rebus-row.rebus-medium .rebus-zh {
-    font-size: clamp(22px, 2.5vw, 36px);
-    padding: 3px 14px;
+    font-size: clamp(18px, 2.15vw, 31px);
+    padding: 3px 12px;
   }
   .rebus-row.rebus-medium .rebus-op {
     font-size: clamp(40px, 5.5vw, 82px);
@@ -492,6 +509,10 @@
   }
   .rebus-row.rebus-wide .rebus-glyph {
     font-size: clamp(52px, 7.2vw, 106px);
+  }
+  .rebus-row.rebus-wide .rebus-svg {
+    width: clamp(56px, 7.2vw, 106px);
+    height: clamp(56px, 7.2vw, 106px);
   }
   .rebus-row.rebus-wide .rebus-text-glyph {
     font-size: clamp(44px, 6.2vw, 92px);
@@ -1505,8 +1526,61 @@
 
 <script>
 /* ============================================================================
-   1. DATA DEFINITIONS (Vocabulary, Exact Hotspots, Sentence Patterns, Tasks)
+   1. CUSTOM SVG ICONS & DATA DEFINITIONS
 ============================================================================ */
+const CRACKER_SVG = `
+<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="crackers">
+  <g transform="translate(-4, -6) rotate(-9 60 60)">
+    <rect x="22" y="22" width="72" height="72" rx="10" fill="#e0a045" stroke="#a66418" stroke-width="4"/>
+    <rect x="27" y="27" width="62" height="62" rx="6" fill="#f2be6b"/>
+    <circle cx="43" cy="43" r="3" fill="#b97722"/>
+    <circle cx="58" cy="43" r="3" fill="#b97722"/>
+    <circle cx="73" cy="43" r="3" fill="#b97722"/>
+    <circle cx="43" cy="58" r="3" fill="#b97722"/>
+    <circle cx="58" cy="58" r="3" fill="#b97722"/>
+    <circle cx="73" cy="58" r="3" fill="#b97722"/>
+  </g>
+  <g transform="translate(10, 10) rotate(7 60 60)">
+    <rect x="20" y="20" width="76" height="76" rx="10" fill="#d99438" stroke="#995814" stroke-width="4"/>
+    <rect x="25" y="25" width="66" height="66" rx="7" fill="#f8cc7c"/>
+    <circle cx="40" cy="40" r="3.4" fill="#b06d1c"/>
+    <circle cx="58" cy="40" r="3.4" fill="#b06d1c"/>
+    <circle cx="76" cy="40" r="3.4" fill="#b06d1c"/>
+    <circle cx="40" cy="58" r="3.4" fill="#b06d1c"/>
+    <circle cx="58" cy="58" r="3.4" fill="#b06d1c"/>
+    <circle cx="76" cy="58" r="3.4" fill="#b06d1c"/>
+    <circle cx="40" cy="76" r="3.4" fill="#b06d1c"/>
+    <circle cx="58" cy="76" r="3.4" fill="#b06d1c"/>
+    <circle cx="76" cy="76" r="3.4" fill="#b06d1c"/>
+    <circle cx="49" cy="49" r="2" fill="#fffaf0"/>
+    <circle cx="67" cy="48" r="2" fill="#fffaf0"/>
+    <circle cx="49" cy="67" r="2" fill="#fffaf0"/>
+    <circle cx="67" cy="68" r="2" fill="#fffaf0"/>
+  </g>
+</svg>`;
+
+const CHIMP_SVG = `
+<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="chimp">
+  <circle cx="20" cy="58" r="16" fill="#2d2624"/>
+  <circle cx="20" cy="58" r="10" fill="#e6b095"/>
+  <circle cx="100" cy="58" r="16" fill="#2d2624"/>
+  <circle cx="100" cy="58" r="10" fill="#e6b095"/>
+  <ellipse cx="60" cy="60" rx="42" ry="44" fill="#2d2624"/>
+  <path d="M52 18 Q60 6 68 18 Z" fill="#2d2624"/>
+  <circle cx="46" cy="50" r="18" fill="#f0c2a8"/>
+  <circle cx="74" cy="50" r="18" fill="#f0c2a8"/>
+  <ellipse cx="60" cy="74" rx="28" ry="22" fill="#f0c2a8"/>
+  <circle cx="46" cy="49" r="5.5" fill="#1f1917"/>
+  <circle cx="44.2" cy="47.2" r="1.8" fill="#ffffff"/>
+  <circle cx="74" cy="49" r="5.5" fill="#1f1917"/>
+  <circle cx="72.2" cy="47.2" r="1.8" fill="#ffffff"/>
+  <ellipse cx="55" cy="64" rx="2.8" ry="2" fill="#7a4c3b"/>
+  <ellipse cx="65" cy="64" rx="2.8" ry="2" fill="#7a4c3b"/>
+  <path d="M44 76 Q60 89 76 76" fill="none" stroke="#5c3324" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="36" cy="68" rx="5" ry="3" fill="#eb8a8a" opacity="0.5"/>
+  <ellipse cx="84" cy="68" rx="5" ry="3" fill="#eb8a8a" opacity="0.5"/>
+</svg>`;
+
 const VOCAB_DATA = [
   {
     id: 'fireplace',
@@ -1538,7 +1612,7 @@ const VOCAB_DATA = [
     rebus: [
       { type: 'emoji', display: '🥜', zh: '堅果', speak: 'Nut' },
       { type: 'op', display: '+', speak: 'plus' },
-      { type: 'emoji', display: '🍘', zh: '餅乾', speak: 'Cracker' }
+      { type: 'svg', display: CRACKER_SVG, zh: '脆餅', speak: 'Cracker' }
     ],
     hotspot: { x: 44.8, y: 80.2, w: 6.8, h: 13.8 }
   },
@@ -1553,7 +1627,7 @@ const VOCAB_DATA = [
     defaultExt: 'jpg',
     emoji: '🧱',
     rebus: [
-      { type: 'emoji', display: '🐵', zh: '黑猩猩', speak: 'Chimp' },
+      { type: 'svg', display: CHIMP_SVG, zh: '黑猩猩 (簡稱)', speak: 'Chimp' },
       { type: 'op', display: '−', speak: 'minus' },
       { type: 'text', display: 'P', speak: 'P' },
       { type: 'op', display: '+', speak: 'plus' },
@@ -2087,6 +2161,8 @@ function buildVocabSlides() {
               }
               const inner = part.type === 'emoji'
                 ? `<div class="rebus-glyph">${part.display}</div>${part.zh ? `<div class="rebus-zh">${part.zh}</div>` : ''}`
+                : part.type === 'svg'
+                ? `<div class="rebus-svg">${part.display}</div>${part.zh ? `<div class="rebus-zh">${part.zh}</div>` : ''}`
                 : `<div class="rebus-text-glyph">${part.display}</div>`;
               return `
                 <button class="rebus-tile" id="tile-${v.id}-${pIdx}" onclick="speakSingleTile('${v.id}', ${pIdx})" title="Tap to listen">
