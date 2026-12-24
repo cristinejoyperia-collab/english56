@@ -38,7 +38,7 @@
     background: #1a3b2c;
   }
 
-  /* Global Background Layer (Slides 2–13) */
+  /* Global Background Layer (Slides 2–14) */
   #bgLayer {
     position: fixed;
     inset: 0;
@@ -128,7 +128,7 @@
     background: #fff;
     color: var(--ink);
     cursor: pointer;
-    max-width: 190px;
+    max-width: 210px;
   }
   .vol-wrap {
     display: inline-flex;
@@ -622,7 +622,6 @@
     justify-content: center;
     position: relative;
   }
-  /* Tight wrapper so hotspot % coordinates ALWAYS match the exact image pixels */
   .puzzle-frame {
     position: relative;
     display: inline-flex;
@@ -710,7 +709,7 @@
     to { opacity: 0; transform: translate(-50%, -50%) scale(1.8); }
   }
 
-  /* Zoom-In Overlay when Hidden Item is Tapped (Tap again to put back) */
+  /* Zoom-In Overlay when Hidden Item is Tapped */
   #zoomModal {
     position: fixed;
     inset: 0;
@@ -1141,7 +1140,7 @@
   .feedback-card.wrong .feedback-en { color: var(--red); }
   .feedback-zh { font-size: clamp(20px, 2.6vw, 32px); font-weight: 800; color: var(--muted); margin-top: 6px; }
 
-  /* ================= SLIDES 12 & 13: FULLSCREEN INSTRUCTION SLIDES ================= */
+  /* ================= SLIDES 12, 13 & 14: FULLSCREEN INSTRUCTION SLIDES ================= */
   .hero-icon {
     font-size: clamp(54px, 9vw, 112px);
     line-height: 1;
@@ -1149,7 +1148,7 @@
     filter: drop-shadow(0 8px 16px rgba(0,0,0,0.16));
   }
   .hero-title {
-    font-size: clamp(32px, 4.8vw, 66px);
+    font-size: clamp(32px, 4.6vw, 64px);
     font-weight: 900;
     color: var(--red);
     text-align: center;
@@ -1157,21 +1156,21 @@
     max-width: 94%;
   }
   .hero-sub {
-    font-size: clamp(22px, 3vw, 40px);
+    font-size: clamp(22px, 2.8vw, 38px);
     font-weight: 800;
     color: var(--ink);
     text-align: center;
     line-height: 1.35;
-    max-width: 90%;
+    max-width: 92%;
     margin-top: 10px;
   }
   .hero-zh {
-    font-size: clamp(18px, 2.3vw, 30px);
+    font-size: clamp(18px, 2.2vw, 29px);
     font-weight: 800;
     color: var(--green);
     text-align: center;
     line-height: 1.4;
-    max-width: 90%;
+    max-width: 92%;
     margin-top: 6px;
   }
   .hero-actions {
@@ -1182,7 +1181,7 @@
     margin-top: 22px;
   }
 
-  /* Slide 13 Mission Step Cards */
+  /* Slide 13 & 14 Step Cards */
   .mission-steps {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -1205,6 +1204,8 @@
   }
   .mission-card.game1 { border-color: var(--green); background: #f3fdf7; }
   .mission-card.game2 { border-color: var(--red); background: #fff5f6; }
+  .mission-card.cert-dl { border-color: var(--gold-dark); background: #fffaf0; }
+  .mission-card.cert-up { border-color: #2563eb; background: #f0f6ff; }
   .mission-badge {
     display: inline-flex;
     align-items: center;
@@ -1218,6 +1219,8 @@
   }
   .mission-card.game1 .mission-badge { background: var(--green); }
   .mission-card.game2 .mission-badge { background: var(--red); }
+  .mission-card.cert-dl .mission-badge { background: var(--gold-dark); }
+  .mission-card.cert-up .mission-badge { background: #2563eb; }
   .mission-en {
     font-size: clamp(20px, 2.3vw, 32px);
     font-weight: 900;
@@ -1229,6 +1232,14 @@
     font-weight: 800;
     color: var(--muted);
     line-height: 1.35;
+  }
+  .cert-highlight {
+    color: var(--red-dark);
+    background: #fff0d4;
+    padding: 2px 12px;
+    border-radius: 14px;
+    border: 2px solid var(--gold);
+    display: inline-block;
   }
 
   /* ================= ASSETS DRAWER MODAL ================= */
@@ -1469,6 +1480,36 @@
 
       <div class="hero-actions">
         <button class="btn-big btn-red" onclick="speak('Merry Missions Game. You will play two games on your iPad. Game one. Finish game one. Then come to me and show me your iPad to get three points. Game two. After game one, scan the QR code for game two. Finish it to get seven points!')">🔊 Read Aloud 朗讀</button>
+        <button class="btn-big btn-green" onclick="goToSlide(currentSlide + 1)">🎅 Next: Certificate 下一步 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 14: SANTA'S NICE LIST OFFICIAL CERTIFICATE -->
+  <section class="slide" id="slide-certificate" data-title="14. Certificate 乖寶寶證書">
+    <div class="panel">
+      <div class="hero-icon">🎅📜✨</div>
+      <div class="hero-title">Santa's Nice List Certificate</div>
+      <div class="hero-sub">
+        Once you finish Game 2, you will get a <span class="cert-highlight">Santa's Nice List Official Certificate</span>!
+      </div>
+      <div class="hero-zh">完成遊戲 2 後，你會得到一張「聖誕老人乖寶寶官方證書」！</div>
+
+      <div class="mission-steps">
+        <div class="mission-card cert-dl">
+          <div class="mission-badge">1️⃣ Download 下載 ⬇️</div>
+          <div class="mission-en">Download your certificate on your iPad.</div>
+          <div class="mission-zh">把你的證書下載到 iPad 裡。</div>
+        </div>
+        <div class="mission-card cert-up">
+          <div class="mission-badge">2️⃣ Upload 上傳 ☁️</div>
+          <div class="mission-en">Upload your certificate to Padlet!</div>
+          <div class="mission-zh">把你的證書上傳到 Padlet！</div>
+        </div>
+      </div>
+
+      <div class="hero-actions">
+        <button class="btn-big btn-red" onclick="speak('Once you finish game two, you will get a Santa\'s Nice List Official Certificate! Step one. Download your certificate on your iPad. Step two. Upload your certificate to Padlet!')">🔊 Read Aloud 朗讀</button>
         <button class="btn-big btn-gold" onclick="goToSlide(0)">🔄 Back to Cover 回到封面</button>
       </div>
     </div>
