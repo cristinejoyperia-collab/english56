@@ -781,6 +781,131 @@
   .lb-row-top1 { background: rgba(255, 215, 0, 0.16); }
   .lb-row-top2 { background: rgba(192, 192, 192, 0.13); }
   .lb-row-top3 { background: rgba(205, 127, 50, 0.14); }
+  .lb-row-me {
+   background: rgba(39, 168, 93, 0.28) !important;
+   box-shadow: inset 4px 0 0 #7dffb3, inset -4px 0 0 #7dffb3;
+  }
+  .lb-me-tag {
+   display: inline-block;
+   margin-left: 6px;
+   padding: 2px 8px;
+   border-radius: 999px;
+   background: #27a85d;
+   color: #fff;
+   font-size: 0.72em;
+   font-weight: 700;
+   vertical-align: middle;
+  }
+  .lb-live-dot {
+   display: inline-block;
+   width: 9px;
+   height: 9px;
+   border-radius: 50%;
+   background: #4ade80;
+   box-shadow: 0 0 8px #4ade80;
+   margin-right: 6px;
+   vertical-align: middle;
+  }
+  .lb-device-tag {
+   font-size: 0.76em;
+   opacity: 0.85;
+   margin-left: 5px;
+  }
+  .lb-summary-bar {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   flex-wrap: wrap;
+   gap: 10px;
+   width: 100%;
+   max-width: 1200px;
+   margin: 0 auto 12px;
+   padding: 10px 16px;
+   border-radius: 16px;
+   background: rgba(255, 255, 255, 0.08);
+   border: 1.5px solid rgba(255, 226, 138, 0.35);
+   flex-shrink: 0;
+  }
+  .lb-summary-stats {
+   display: flex;
+   align-items: center;
+   gap: 12px;
+   flex-wrap: wrap;
+   font-size: 0.96rem;
+   font-weight: 700;
+   color: #d8f3ff;
+  }
+  .lb-stat-chip {
+   padding: 4px 12px;
+   border-radius: 999px;
+   background: rgba(9, 24, 46, 0.75);
+   border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  .lb-tools-row {
+   display: flex;
+   align-items: center;
+   gap: 8px;
+   flex-wrap: wrap;
+  }
+  .lb-search-input {
+   padding: 7px 14px;
+   border-radius: 999px;
+   border: 2px solid rgba(255, 226, 138, 0.6);
+   background: rgba(255, 255, 255, 0.95);
+   color: #0b192c;
+   font-family: var(--font-ui);
+   font-size: 0.95rem;
+   font-weight: 600;
+   outline: none;
+   width: 190px;
+  }
+  .lb-progress-wrap {
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   gap: 4px;
+  }
+  .lb-step-dots {
+   display: inline-flex;
+   gap: 4px;
+   align-items: center;
+  }
+  .lb-dot {
+   width: 22px;
+   height: 22px;
+   border-radius: 6px;
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   font-size: 0.72rem;
+   font-weight: 700;
+   border: 1.5px solid rgba(255, 255, 255, 0.25);
+   background: rgba(255, 255, 255, 0.08);
+   color: rgba(255, 255, 255, 0.5);
+  }
+  .lb-dot.done {
+   background: #1b7a43;
+   border-color: #88f7b2;
+   color: #fff;
+  }
+  .lb-dot.playing {
+   background: #f7b731;
+   border-color: #fff3c4;
+   color: #3d1e00;
+   animation: lbDotPulse 1.2s infinite;
+  }
+  @keyframes lbDotPulse {
+   0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 226, 138, 0.8); }
+   50% { transform: scale(1.12); box-shadow: 0 0 10px 2px rgba(255, 226, 138, 0.7); }
+  }
+  .hud-badge.clickable {
+   cursor: pointer;
+   transition: filter 0.15s ease, transform 0.12s ease;
+  }
+  .hud-badge.clickable:hover {
+   filter: brightness(1.15);
+   transform: translateY(-1px);
+  }
   .lb-footer {
    display: flex;
    justify-content: space-between;
@@ -1561,9 +1686,10 @@
  <header id="topHud" class="top-hud">
   <div class="hud-group">
    <button id="hudBackBtn" class="btn btn-sm" style="display:none;" onclick="exitMissionToMap()">⬅ Map 地圖</button>
-   <span class="hud-badge">🎅 <span id="hudName">Explorer</span></span>
+   <span class="hud-badge clickable" onclick="openEditNameModal()" title="點擊修改你的探險家名字">🎅 <span id="hudName">Explorer</span> ✏️</span>
    <span class="hud-badge">🎓 Grades <span id="hudGrade">1-2</span> 年級</span>
    <span class="hud-badge gold">⭐ <span id="hudScore">0</span></span>
+   <span id="hudClassmatesBadge" class="hud-badge clickable" onclick="openLeaderboardModal()" title="查看同學們的即時進度" style="border-color:#7dffb3; color:#b8ffd6;">👥 <span id="hudClassmatesCount">...</span> 同學</span>
    <span id="hudMissionStatus" class="hud-badge gold" style="display:none;">準備好了</span>
   </div>
   <div class="hud-group">
@@ -1672,6 +1798,17 @@
     <button class="lb-tab" data-grade="3-4" onclick="renderLeaderboard('3-4')">Grades 3–4（中年級）</button>
     <button class="lb-tab" data-grade="5-6" onclick="renderLeaderboard('5-6')">Grades 5–6（高年級）</button>
    </div>
+   <div class="lb-summary-bar">
+    <div class="lb-summary-stats">
+     <span class="lb-stat-chip">👥 Classmates 同學：<strong id="lbStatTotal">0</strong></span>
+     <span class="lb-stat-chip" style="border-color:#7dffb3; color:#b8ffd6;">🟢 Online 線上中：<strong id="lbStatOnline">0</strong></span>
+     <span class="lb-stat-chip" style="border-color:#ffe28a; color:#ffe28a;">🏆 Finished 通關：<strong id="lbStatDone">0</strong></span>
+    </div>
+    <div class="lb-tools-row">
+     <input id="lbSearchInput" class="lb-search-input" type="text" placeholder="🔍 搜尋同學名字..." oninput="applyLbFilterAndRender()" />
+     <button id="lbSortBtn" class="btn btn-sm" onclick="toggleLbSortMode()">📊 排序：分數</button>
+    </div>
+   </div>
    <div class="lb-table-scroll">
     <table class="lb-table">
      <thead id="lbTableHead">
@@ -1705,6 +1842,20 @@
     <button class="btn btn-sm" onclick="closeModal('teacherResetModal')">Cancel 取消</button>
     <button class="btn btn-sm btn-gold" onclick="verifyAndResetLeaderboard('current')">清除目前年級</button>
     <button class="btn btn-sm" style="background:#961616;" onclick="verifyAndResetLeaderboard('all')">清除全部年級</button>
+   </div>
+  </div>
+ </div>
+ <!-- ==================== EDIT EXPLORER NAME MODAL ==================== -->
+ <div id="editNameModal" class="modal-backdrop" style="z-index:1100;">
+  <div class="modal-card" style="max-width:480px;">
+   <button class="modal-close" onclick="closeModal('editNameModal')">✕</button>
+   <h3 class="festive-title" style="font-size:2.1rem; margin:0 0 8px; color:var(--gold-light);">✏️ Update Explorer Name 修改名字</h3>
+   <p style="margin:0 0 14px; color:#cbe7ff;">Your new name will update right away on your classmates' leaderboard!<br>修改後會立即同步更新到大家的即時英雄榜喔！</p>
+   <input id="editNameInput" class="reg-input" type="text" maxlength="20" placeholder="Enter new name... 輸入新名字" autocomplete="off" />
+   <div id="editNameError" style="min-height:24px; color:#ff9c9c; font-weight:600; margin:10px 0;"></div>
+   <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+    <button class="btn btn-sm" onclick="closeModal('editNameModal')">Cancel 取消</button>
+    <button class="btn btn-sm btn-green" onclick="saveUpdatedPlayerName()">✔ Save 儲存並同步</button>
    </div>
   </div>
  </div>
@@ -1928,6 +2079,8 @@
    savedToLeaderboard: false,
    sessionId: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
    leaderboardKey: null,
+   playerStatus: 'idle',
+   deviceLabel: '',
    activeCleanup: null,
    playerPhoto: null,
    santaWish: ''
@@ -2706,10 +2859,40 @@
   const FIREBASE_DB_URL = 'https://christmas-489ea-default-rtdb.firebaseio.com';
   const TEACHER_PIN = '1225'; // Teacher-only PIN (Christmas Day: 1225)
   const GRADE_KEYS = ['1-2', '3-4', '5-6'];
+  const ACTIVE_WINDOW_MS = 3 * 60 * 1000; // 3 minutes = shown as Live Online
   let activeLeaderboardGrade = 'all';
   let lbAutoRefresh = true;
   let lbAutoTimer = null;
+  let lbHeartbeatTimer = null;
+  let lbHudPollTimer = null;
+  let lbSortMode = 'score'; // 'score' | 'progress'
+  let lbLastFetchedEntries = [];
+  let lbEventSources = [];
   const memoryLeaderboard = { '1-2': [], '3-4': [], '5-6': [] };
+  function detectDeviceLabel() {
+   const ua = navigator.userAgent || '';
+   if (/iPad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return '📱 iPad';
+   if (/iPhone/i.test(ua)) return '📱 iPhone';
+   if (/CrOS/i.test(ua)) return '💻 Chromebook';
+   if (/Android/i.test(ua)) return /Mobile/i.test(ua) ? '📱 Android' : '📱 Tablet';
+   if (/Mac/i.test(ua)) return '💻 Mac';
+   if (/Win/i.test(ua)) return '🖥️ PC';
+   return '💻 Device';
+  }
+  state.deviceLabel = detectDeviceLabel();
+  function getOrCreatePlayerKey(gradeKey, playerName) {
+   const norm = String(playerName || '').trim().toLowerCase();
+   const storageKey = `mm2026_key_${gradeKey}_${norm}`;
+   try {
+    const existing = localStorage.getItem(storageKey);
+    if (existing && /^[A-Za-z0-9_-]{6,64}$/.test(existing)) return existing;
+    const fresh = 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+    localStorage.setItem(storageKey, fresh);
+    return fresh;
+   } catch (e) {
+    return 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+   }
+  }
   function setLbSyncStatus(text, isOnline) {
    const el = document.getElementById('lbSyncStatus');
    if (!el) return;
@@ -2717,17 +2900,50 @@
    el.style.borderColor = isOnline ? '#7dffb3' : '#ffe28a';
    el.style.color = isOnline ? '#b8ffd6' : '#ffe28a';
   }
+  function describeFirebaseError(err) {
+   const msg = String((err && err.message) || '');
+   if (msg.includes('401') || msg.includes('403')) return '⚠️ Firebase 權限拒絕 (401) — 請檢查 RTDB 規則';
+   return '🟡 離線模式（暫存本機）';
+  }
+  function isEntryLiveOnline(entry) {
+   if (!entry || !entry.updatedAt) return false;
+   return (Date.now() - Number(entry.updatedAt)) <= ACTIVE_WINDOW_MS;
+  }
+  function sortLbEntries(entries, mode = lbSortMode) {
+   const copy = [...entries];
+   copy.sort((a, b) => {
+    const pA = a.progress != null ? Number(a.progress) : 7;
+    const pB = b.progress != null ? Number(b.progress) : 7;
+    const sA = Number(a.score || 0);
+    const sB = Number(b.score || 0);
+    const tA = Number(a.time != null ? a.time : 9999);
+    const tB = Number(b.time != null ? b.time : 9999);
+    if (mode === 'progress') {
+     return (pB - pA) || (sB - sA) || (tA - tB);
+    }
+    return (sB - sA) || (pB - pA) || (tA - tB);
+   });
+   return copy;
+  }
   function normalizeLbEntries(rawObj, gradeTag = null, limit = 200) {
    if (!rawObj || typeof rawObj !== 'object') return [];
-   const arr = (Array.isArray(rawObj) ? rawObj : Object.values(rawObj))
-    .filter(Boolean)
-    .map((e) => (gradeTag && !e.grade ? { ...e, grade: gradeTag } : e));
-   arr.sort((a, b) =>
-    (Number(b.score || 0) - Number(a.score || 0)) ||
-    (Number(b.progress != null ? b.progress : 7) - Number(a.progress != null ? a.progress : 7)) ||
-    (Number(a.time || 9999) - Number(b.time || 9999))
-   );
-   return limit > 0 ? arr.slice(0, limit) : arr;
+   const rawList = Array.isArray(rawObj)
+    ? rawObj.filter(Boolean)
+    : Object.entries(rawObj)
+      .filter(([, v]) => v && typeof v === 'object')
+      .map(([k, v]) => ({ ...v, _fbKey: k }));
+   // Deduplicate by sessionId if any old duplicate records exist
+   const bySession = new Map();
+   rawList.forEach((item, idx) => {
+    const e = gradeTag && !item.grade ? { ...item, grade: gradeTag } : item;
+    const dedupeId = e.sessionId || e._fbKey || `row_${idx}`;
+    const prev = bySession.get(dedupeId);
+    if (!prev || Number(e.updatedAt || 0) >= Number(prev.updatedAt || 0)) {
+     bySession.set(dedupeId, e);
+    }
+   });
+   const sorted = sortLbEntries(Array.from(bySession.values()), lbSortMode);
+   return limit > 0 ? sorted.slice(0, limit) : sorted;
   }
   async function fetchGradeLeaderboard(gradeKey, limit = 200) {
    if (gradeKey === 'all') {
@@ -2741,16 +2957,18 @@
     const data = await res.json();
     const entries = normalizeLbEntries(data, gradeKey, limit);
     memoryLeaderboard[gradeKey] = entries;
-    setLbSyncStatus('🟢 Firebase 即時同步中', true);
+    setLbSyncStatus('🟢 Firebase 跨裝置即時同步中', true);
+    updateHudClassmatesCounter();
     return entries;
    } catch (err) {
-    setLbSyncStatus('🟡 離線模式', false);
+    setLbSyncStatus(describeFirebaseError(err), false);
     return normalizeLbEntries(memoryLeaderboard[gradeKey], gradeKey, limit);
    }
   }
   async function fetchAllLeaderboards(limitPerGrade = 0) {
    const result = { '1-2': [], '3-4': [], '5-6': [] };
    let anyOnline = false;
+   let lastErr = null;
    await Promise.all(GRADE_KEYS.map(async (g) => {
     try {
      const res = await fetch(`${FIREBASE_DB_URL}/leaderboard/${encodeURIComponent(g)}.json`, { cache: 'no-store' });
@@ -2760,14 +2978,25 @@
      memoryLeaderboard[g] = result[g];
      anyOnline = true;
     } catch (err) {
+     lastErr = err;
      result[g] = normalizeLbEntries(memoryLeaderboard[g], g, limitPerGrade);
     }
    }));
-   setLbSyncStatus(anyOnline ? '🟢 Firebase 即時同步中' : '🟡 離線模式', anyOnline);
+   setLbSyncStatus(anyOnline ? '🟢 Firebase 跨裝置即時同步中' : describeFirebaseError(lastErr), anyOnline);
+   updateHudClassmatesCounter();
    return result;
   }
-  async function saveScoreToLeaderboard() {
-   if (!state.playerName) return;
+  function updateHudClassmatesCounter() {
+   const el = document.getElementById('hudClassmatesCount');
+   if (!el) return;
+   const targetGrade = state.grade;
+   const list = targetGrade && memoryLeaderboard[targetGrade]
+    ? memoryLeaderboard[targetGrade]
+    : [...memoryLeaderboard['1-2'], ...memoryLeaderboard['3-4'], ...memoryLeaderboard['5-6']];
+   el.textContent = String(list.length);
+  }
+  async function saveScoreToLeaderboard(statusOverride = null, currentStopOverride = null) {
+   if (!state.playerName || !state.grade) return;
    const elapsedSec = state.startTimeMs ? Math.max(0, Math.round((Date.now() - state.startTimeMs) / 1000)) : 0;
    state.totalSeconds = elapsedSec;
    const completedIds = Object.keys(state.completed).map(Number).filter(Boolean).sort((a, b) => a - b);
@@ -2775,10 +3004,22 @@
    const highestLevel = completedIds.length ? Math.max(...completedIds) : 0;
    const totalStars = Object.values(state.completed).reduce((sum, r) => sum + (r.stars || 0), 0);
    const gradeKey = state.grade || '1-2';
+   if (statusOverride) state.playerStatus = statusOverride;
+   const activeStop = currentStopOverride !== null ? currentStopOverride : (state.currentMissionId || 0);
+   const computedStatus = completedCount >= 7
+    ? 'finished'
+    : (activeStop > 0 ? 'playing' : (state.playerStatus || 'map'));
+   if (!state.leaderboardKey) {
+    state.leaderboardKey = getOrCreatePlayerKey(gradeKey, state.playerName);
+    state.sessionId = state.leaderboardKey;
+   }
    const entry = {
     sessionId: state.sessionId,
     grade: gradeKey,
     name: state.playerName,
+    device: state.deviceLabel || detectDeviceLabel(),
+    status: computedStatus,
+    currentStop: activeStop,
     progress: completedCount,
     lastLevel: highestLevel,
     completedMissions: completedIds,
@@ -2791,49 +3032,87 @@
     (e) => (e.sessionId ? e.sessionId !== state.sessionId : e.name !== state.playerName)
    );
    memoryLeaderboard[gradeKey] = normalizeLbEntries([...filtered, entry], gradeKey);
+   updateHudClassmatesCounter();
    try {
-    if (state.leaderboardKey) {
-     const res = await fetch(
-      `${FIREBASE_DB_URL}/leaderboard/${encodeURIComponent(gradeKey)}/${encodeURIComponent(state.leaderboardKey)}.json`,
-      {
-       method: 'PUT',
-       headers: { 'Content-Type': 'application/json' },
-       body: JSON.stringify(entry)
-      }
-     );
-     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    } else {
-     const res = await fetch(`${FIREBASE_DB_URL}/leaderboard/${encodeURIComponent(gradeKey)}.json`, {
-      method: 'POST',
+    // Deterministic PUT eliminates duplicate POST race conditions across devices & refreshes
+    const res = await fetch(
+     `${FIREBASE_DB_URL}/leaderboard/${encodeURIComponent(gradeKey)}/${encodeURIComponent(state.leaderboardKey)}.json`,
+     {
+      method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(entry)
-     });
-     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-     const resData = await res.json();
-     if (resData && resData.name) state.leaderboardKey = resData.name;
-    }
+     }
+    );
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     state.savedToLeaderboard = true;
-    setLbSyncStatus('🟢 Firebase 即時同步中', true);
+    setLbSyncStatus('🟢 Firebase 跨裝置即時同步中', true);
    } catch (err) {
-    setLbSyncStatus('🟡 已暫存於本機（離線）', false);
+    setLbSyncStatus(describeFirebaseError(err), false);
    }
+  }
+  function startPlayerHeartbeat() {
+   if (lbHeartbeatTimer) clearInterval(lbHeartbeatTimer);
+   lbHeartbeatTimer = setInterval(() => {
+    if (state.playerName && state.grade && !document.hidden) {
+     saveScoreToLeaderboard();
+    }
+   }, 25000);
+   if (lbHudPollTimer) clearInterval(lbHudPollTimer);
+   lbHudPollTimer = setInterval(() => {
+    if (state.playerName && state.grade && !document.hidden) {
+     const modal = document.getElementById('leaderboardModal');
+     if (!modal || !modal.classList.contains('open')) {
+      fetchGradeLeaderboard(state.grade, 200);
+     }
+    }
+   }, 15000);
   }
   function formatTimeSec(sec) {
    const m = Math.floor((sec || 0) / 60);
    const s = (sec || 0) % 60;
    return `${m}:${String(s).padStart(2, '0')}`;
   }
+  function closeLbEventSources() {
+   lbEventSources.forEach((es) => {
+    try { es.close(); } catch (e) {}
+   });
+   lbEventSources = [];
+  }
+  function connectLbLiveStream(gradeKey) {
+   closeLbEventSources();
+   if (!lbAutoRefresh || typeof EventSource === 'undefined') return;
+   const gradesToWatch = gradeKey === 'all' ? GRADE_KEYS : [gradeKey];
+   gradesToWatch.forEach((g) => {
+    try {
+     const es = new EventSource(`${FIREBASE_DB_URL}/leaderboard/${encodeURIComponent(g)}.json`);
+     const handleEvent = () => {
+      const modal = document.getElementById('leaderboardModal');
+      if (modal && modal.classList.contains('open') && !document.hidden) {
+       renderLeaderboard(activeLeaderboardGrade, true);
+      }
+     };
+     es.addEventListener('put', handleEvent);
+     es.addEventListener('patch', handleEvent);
+     es.onerror = () => {
+      // Fallback polling timer continues silently even if school firewall blocks SSE
+     };
+     lbEventSources.push(es);
+    } catch (e) {}
+   });
+  }
   function startLbAutoTimer() {
    stopLbAutoTimer();
    if (!lbAutoRefresh) return;
+   connectLbLiveStream(activeLeaderboardGrade);
    lbAutoTimer = setInterval(() => {
     const modal = document.getElementById('leaderboardModal');
     if (modal && modal.classList.contains('open') && !document.hidden) {
      renderLeaderboard(activeLeaderboardGrade, true);
     }
-   }, 10000);
+   }, 5000);
   }
   function stopLbAutoTimer() {
+   closeLbEventSources();
    if (lbAutoTimer) {
     clearInterval(lbAutoTimer);
     lbAutoTimer = null;
@@ -2846,6 +3125,42 @@
    if (lbAutoRefresh) startLbAutoTimer();
    else stopLbAutoTimer();
   }
+  function toggleLbSortMode() {
+   lbSortMode = lbSortMode === 'score' ? 'progress' : 'score';
+   const btn = document.getElementById('lbSortBtn');
+   if (btn) btn.textContent = lbSortMode === 'score' ? '📊 排序：分數' : '🚩 排序：進度';
+   playSound('collect');
+   applyLbFilterAndRender();
+  }
+  function openEditNameModal() {
+   if (!state.playerName) return;
+   const inp = document.getElementById('editNameInput');
+   const err = document.getElementById('editNameError');
+   if (inp) inp.value = state.playerName;
+   if (err) err.textContent = '';
+   openModal('editNameModal');
+   setTimeout(() => { if (inp) inp.focus(); }, 80);
+  }
+  async function saveUpdatedPlayerName() {
+   const inp = document.getElementById('editNameInput');
+   const err = document.getElementById('editNameError');
+   const newName = (inp ? inp.value : '').trim();
+   if (!newName) {
+    if (err) err.textContent = '名字不能空白喔！(Please enter a name)';
+    playSound('buzzer');
+    return;
+   }
+   state.playerName = newName;
+   try {
+    const storageKey = `mm2026_key_${state.grade}_${newName.toLowerCase()}`;
+    if (state.leaderboardKey) localStorage.setItem(storageKey, state.leaderboardKey);
+   } catch (e) {}
+   updateTopHud();
+   await saveScoreToLeaderboard();
+   playSound('chime');
+   closeModal('editNameModal');
+   elfSay(`Name updated to ${escapeHtml(newName)}! Classmates can see it now!<br>名字已更新為「${escapeHtml(newName)}」，並同步到排行榜囉！`);
+  }
   function openLeaderboardModal(preferredGrade = null) {
    const backBtn = document.getElementById('lbBackBtn');
    if (backBtn) {
@@ -2854,6 +3169,8 @@
    }
    const autoBtn = document.getElementById('lbAutoBtn');
    if (autoBtn) autoBtn.textContent = lbAutoRefresh ? '📡 Auto: ON 自動更新' : '⏸ Auto: OFF 手動更新';
+   const sortBtn = document.getElementById('lbSortBtn');
+   if (sortBtn) sortBtn.textContent = lbSortMode === 'score' ? '📊 排序：分數' : '🚩 排序：進度';
    openModal('leaderboardModal');
    const targetGrade = preferredGrade || state.grade || activeLeaderboardGrade || 'all';
    renderLeaderboard(targetGrade);
@@ -2867,20 +3184,100 @@
    playSound('collect');
    renderLeaderboard(activeLeaderboardGrade);
   }
+  function formatCurrentActivityText(entry) {
+   const done = entry.progress != null ? Number(entry.progress) : 7;
+   const curStop = Number(entry.currentStop || 0);
+   const lastLv = entry.lastLevel != null ? Number(entry.lastLevel) : done;
+   if (done >= 7 || entry.status === 'finished') {
+    return '✅ 7/7 全部通關';
+   }
+   if (curStop > 0 && entry.status === 'playing') {
+    const st = STOPS.find((s) => s.id === curStop);
+    return `🎮 挑戰中：第 ${curStop} 站 ${st ? st.zh : ''} (${done}/7)`;
+   }
+   if (done <= 0) {
+    return '🚀 0/7 剛加入冒險';
+   }
+   const lastSt = STOPS.find((s) => s.id === lastLv);
+   return `🗺️ 已過 ${done}/7（最後：${lastSt ? lastSt.zh : `Level ${lastLv}`}）`;
+  }
   function formatProgressBadge(entry) {
    const done = entry.progress != null ? Number(entry.progress) : 7;
-   const lastLv = entry.lastLevel != null ? Number(entry.lastLevel) : done;
-   if (done <= 0) {
-    return `<span style="color:#ffd180;font-weight:700;">🚀 0/7 剛開始</span>`;
+   const curStop = Number(entry.currentStop || 0);
+   const completedSet = new Set(
+    Array.isArray(entry.completedMissions)
+     ? entry.completedMissions.map(Number)
+     : Array.from({ length: Math.min(7, Math.max(0, done)) }, (_, k) => k + 1)
+   );
+   const dotsHtml = STOPS.map((st) => {
+    const isDone = completedSet.has(st.id);
+    const isPlaying = !isDone && curStop === st.id && entry.status === 'playing';
+    const cls = isDone ? 'done' : (isPlaying ? 'playing' : '');
+    const sym = isDone ? '✓' : (isPlaying ? '▶' : st.id);
+    const tip = `${st.id}. ${st.name} (${st.zh})${isDone ? ' — 已完成' : isPlaying ? ' — 挑戰中' : ''}`;
+    return `<span class="lb-dot ${cls}" title="${escapeHtml(tip)}">${sym}</span>`;
+   }).join('');
+   const label = formatCurrentActivityText(entry);
+   const color = done >= 7 ? '#7dffb3' : (curStop > 0 && entry.status === 'playing' ? '#ffe28a' : '#9be2ff');
+   return `
+    <div class="lb-progress-wrap">
+     <div class="lb-step-dots">${dotsHtml}</div>
+     <div style="font-size:0.78em; color:${color}; font-weight:700;">${escapeHtml(label)}</div>
+    </div>
+   `;
+  }
+  function updateLbSummaryStats(entries) {
+   const totalEl = document.getElementById('lbStatTotal');
+   const onlineEl = document.getElementById('lbStatOnline');
+   const doneEl = document.getElementById('lbStatDone');
+   if (totalEl) totalEl.textContent = String(entries.length);
+   if (onlineEl) onlineEl.textContent = String(entries.filter(isEntryLiveOnline).length);
+   if (doneEl) doneEl.textContent = String(entries.filter((e) => (e.progress != null ? Number(e.progress) : 7) >= 7).length);
+  }
+  function applyLbFilterAndRender() {
+   const isAll = activeLeaderboardGrade === 'all';
+   const colCount = isAll ? 7 : 6;
+   const searchEl = document.getElementById('lbSearchInput');
+   const query = (searchEl ? searchEl.value : '').trim().toLowerCase();
+   const sorted = sortLbEntries(lbLastFetchedEntries, lbSortMode);
+   updateLbSummaryStats(sorted);
+   const filtered = query
+    ? sorted.filter((e) => String(e.name || '').toLowerCase().includes(query))
+    : sorted;
+   const tbody = document.getElementById('lbTableBody');
+   if (!tbody) return;
+   if (!filtered.length) {
+    const label = isAll ? '任何年級' : `Grades ${activeLeaderboardGrade}`;
+    const emptyMsg = query
+     ? `找不到名字包含「${escapeHtml(query)}」的同學喔！`
+     : `目前還沒有 ${label} 的探險家紀錄喔！快來當第一名吧！`;
+    tbody.innerHTML = `<tr><td colspan="${colCount}" style="padding:28px;color:#a9c8e8;">${emptyMsg}</td></tr>`;
+    return;
    }
-   if (done >= 7) {
-    return `<span style="color:#7dffb3;font-weight:700;">✅ 7/7 全部完成</span>`;
-   }
-   const stopInfo = STOPS.find((s) => s.id === lastLv);
-   const stopLabel = stopInfo ? ` (${stopInfo.zh})` : '';
-   return `<span style="color:#9be2ff;font-weight:700;">🚩 Level ${done}/7${stopLabel}</span>`;
+   const medals = ['🥇', '🥈', '🥉'];
+   tbody.innerHTML = filtered.map((e, i) => {
+    const isMe = state.playerName && ((state.sessionId && e.sessionId === state.sessionId) || (!e.sessionId && e.name === state.playerName && e.grade === state.grade));
+    const isOnline = isEntryLiveOnline(e);
+    const rankClass = i === 0 ? 'lb-row-top1' : i === 1 ? 'lb-row-top2' : i === 2 ? 'lb-row-top3' : '';
+    const devIcon = e.device ? `<span class="lb-device-tag" title="${escapeHtml(e.device)}">${escapeHtml(e.device.split(' ')[0])}</span>` : '';
+    return `
+     <tr class="${rankClass} ${isMe ? 'lb-row-me' : ''}">
+      <td style="font-size:1.3em;">${medals[i] || `#${i + 1}`}</td>
+      ${isAll ? `<td><span style="background:rgba(255,255,255,0.14);padding:3px 10px;border-radius:999px;font-weight:700;font-size:0.9em;">G${escapeHtml(e.grade || '')}</span></td>` : ''}
+      <td style="font-weight:700; text-align:left; padding-left:14px;">
+       ${isOnline ? '<span class="lb-live-dot" title="線上冒險中 (Live)"></span>' : ''}
+       ${escapeHtml(e.name)}${devIcon}${isMe ? '<span class="lb-me-tag">⭐ YOU 你</span>' : ''}
+      </td>
+      <td>${formatProgressBadge(e)}</td>
+      <td style="color:var(--gold-light);font-weight:700;">${e.score || 0}</td>
+      <td>⭐ ${e.stars || 0}</td>
+      <td>${formatTimeSec(e.time)}</td>
+     </tr>
+    `;
+   }).join('');
   }
   async function renderLeaderboard(gradeKey, silent = false) {
+   const gradeChanged = activeLeaderboardGrade !== gradeKey;
    activeLeaderboardGrade = gradeKey;
    document.querySelectorAll('.lb-tab').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.grade === gradeKey);
@@ -2893,8 +3290,8 @@
      <tr>
       <th>Rank<br><span style="font-size:0.78em;">名次</span></th>
       ${isAll ? '<th>Grade<br><span style="font-size:0.78em;">年級</span></th>' : ''}
-      <th>Explorer<br><span style="font-size:0.78em;">探險家</span></th>
-      <th>Progress<br><span style="font-size:0.78em;">完成進度</span></th>
+      <th>Explorer<br><span style="font-size:0.78em;">探險家（同學）</span></th>
+      <th>Classmate Progress<br><span style="font-size:0.78em;">7 關即時進度</span></th>
       <th>Score<br><span style="font-size:0.78em;">分數</span></th>
       <th>Stars<br><span style="font-size:0.78em;">星星</span></th>
       <th>Time<br><span style="font-size:0.78em;">花費時間</span></th>
@@ -2906,25 +3303,13 @@
     const label = isAll ? '全部年級' : `Grades ${gradeKey}`;
     tbody.innerHTML = `<tr><td colspan="${colCount}" style="padding:28px;color:#cbe7ff;">⏳ 正在載入 ${label} 排行榜...</td></tr>`;
    }
+   if (gradeChanged && lbAutoRefresh) {
+    connectLbLiveStream(gradeKey);
+   }
    const entries = await fetchGradeLeaderboard(gradeKey);
    if (activeLeaderboardGrade !== gradeKey) return;
-   if (!entries.length) {
-    const label = isAll ? '任何年級' : `Grades ${gradeKey}`;
-    tbody.innerHTML = `<tr><td colspan="${colCount}" style="padding:28px;color:#a9c8e8;">目前還沒有 ${label} 的探險家紀錄喔！快來當第一名吧！</td></tr>`;
-    return;
-   }
-   const medals = ['🥇', '🥈', '🥉'];
-   tbody.innerHTML = entries.map((e, i) => `
-    <tr class="${i === 0 ? 'lb-row-top1' : i === 1 ? 'lb-row-top2' : i === 2 ? 'lb-row-top3' : ''}">
-     <td style="font-size:1.3em;">${medals[i] || `#${i + 1}`}</td>
-     ${isAll ? `<td><span style="background:rgba(255,255,255,0.14);padding:3px 10px;border-radius:999px;font-weight:700;font-size:0.9em;">G${escapeHtml(e.grade || '')}</span></td>` : ''}
-     <td style="font-weight:700;">${escapeHtml(e.name)}</td>
-     <td>${formatProgressBadge(e)}</td>
-     <td style="color:var(--gold-light);font-weight:700;">${e.score || 0}</td>
-     <td>⭐ ${e.stars || 0}</td>
-     <td>${formatTimeSec(e.time)}</td>
-    </tr>
-   `).join('');
+   lbLastFetchedEntries = entries;
+   applyLbFilterAndRender();
   }
   /* ================= PURE-JS MULTI-SHEET EXCEL (.XLSX) EXPORTER ================= */
   const XLSX_CRC_TABLE = (() => {
@@ -3097,8 +3482,8 @@
     'Explorer 探險家',
     'Progress 進度',
     'Missions Done 完成數',
-    'Status 狀態',
-    'Last Stop 最後完成站',
+    'Current Activity 目前動態',
+    'Device 裝置',
     'Score 分數',
     'Stars 星星',
     'Time 時間',
@@ -3118,20 +3503,22 @@
     const sLeft = zebra ? 3 : 0;
     const sCenter = zebra ? 4 : 2;
     const done = e.progress != null ? Number(e.progress) : 7;
-    const lastLv = e.lastLevel != null ? Number(e.lastLevel) : done;
-    const stopInfo = STOPS.find((st) => st.id === lastLv);
-    const stopText = done <= 0 ? 'Not yet 尚未完成' : (stopInfo ? `${stopInfo.id}. ${stopInfo.name} (${stopInfo.zh})` : `Level ${lastLv}`);
-    const statusText = done >= 7 ? 'Completed 已完成' : (done > 0 ? 'In Progress 進行中' : 'Started 剛開始');
+    const activityText = formatCurrentActivityText(e);
     const statusStyle = done >= 7 ? 5 : (done > 0 ? 6 : 7);
     const completedSet = new Set(
      Array.isArray(e.completedMissions)
       ? e.completedMissions.map(Number)
       : Array.from({ length: Math.min(7, Math.max(0, done)) }, (_, k) => k + 1)
     );
-    const missionCells = [1, 2, 3, 4, 5, 6, 7].map((mId) => ({
-     v: completedSet.has(mId) ? '✅' : '⬜',
-     s: completedSet.has(mId) ? 5 : sCenter
-    }));
+    const curStop = Number(e.currentStop || 0);
+    const missionCells = [1, 2, 3, 4, 5, 6, 7].map((mId) => {
+     const isDone = completedSet.has(mId);
+     const isPlaying = !isDone && curStop === mId && e.status === 'playing';
+     return {
+      v: isDone ? '✅' : (isPlaying ? '🎮' : '⬜'),
+      s: isDone ? 5 : (isPlaying ? 7 : sCenter)
+     };
+    });
     const updatedStr = e.updatedAt ? new Date(e.updatedAt).toLocaleString('zh-TW', { hour12: false }) : '';
     rows.push([
      { v: idx + 1, t: 'n', s: sCenter },
@@ -3139,8 +3526,8 @@
      { v: e.name || '', s: sLeft },
      { v: `${done}/7`, s: statusStyle },
      { v: done, t: 'n', s: sCenter },
-     { v: statusText, s: statusStyle },
-     { v: stopText, s: sLeft },
+     { v: activityText, s: statusStyle },
+     { v: e.device || '', s: sCenter },
      { v: Number(e.score || 0), t: 'n', s: 8 },
      { v: Number(e.stars || 0), t: 'n', s: sCenter },
      { v: formatTimeSec(e.time), s: sCenter },
@@ -3211,7 +3598,7 @@
       ];
      })()
     ];
-    const playerWidths = [11, 12, 22, 13, 18, 20, 28, 12, 11, 12, 14, 10, 10, 10, 12, 11, 10, 10, 22];
+    const playerWidths = [11, 12, 22, 13, 18, 30, 15, 12, 11, 12, 14, 10, 10, 10, 12, 11, 10, 10, 22];
     const summaryWidths = [16, 22, 24, 20, 20, 20, 20];
     const sheets = [
      { name: 'Summary 統計總覽', rows: summaryRows, widths: summaryWidths, autoFilter: false },
@@ -3367,8 +3754,13 @@
     }
     state.playerName = nameVal;
     state.startTimeMs = Date.now();
+    state.leaderboardKey = getOrCreatePlayerKey(state.grade, nameVal);
+    state.sessionId = state.leaderboardKey;
+    state.playerStatus = 'map';
     updateTopHud();
-    saveScoreToLeaderboard();
+    saveScoreToLeaderboard('map', 0);
+    fetchGradeLeaderboard(state.grade, 200);
+    startPlayerHeartbeat();
     startBgm();
     playSound('fanfare');
     showScreen('mapScreen');
@@ -3545,6 +3937,7 @@
   function exitMissionToMap() {
    cleanupCurrentMission();
    state.currentMissionId = null;
+   saveScoreToLeaderboard('map', 0);
    showScreen('mapScreen');
    renderMapPins();
    const nextStop = STOPS[Math.min(state.unlockedStop - 1, 6)];
@@ -3553,6 +3946,7 @@
   function startMission(stopId) {
    cleanupCurrentMission();
    state.currentMissionId = stopId;
+   saveScoreToLeaderboard('playing', stopId);
    showScreen('missionScreen');
    const bgEl = document.getElementById('missionBgImg');
    loadAssetWithFallback(
@@ -3636,7 +4030,7 @@
    state.currentMissionId = null;
    showScreen('mapScreen');
    renderMapPins();
-   saveScoreToLeaderboard();
+   saveScoreToLeaderboard(stopId === 7 ? 'finished' : 'map', 0);
    if (stopId === 7) {
     playSound('fanfare');
     pendingPassportCloseAction = () => {
@@ -5486,7 +5880,11 @@
        playSound('wrong'); // wrongxmas.mp3
        return;
       }
-      if (nVal) state.playerName = nVal;
+      if (nVal && nVal !== state.playerName) {
+       state.playerName = nVal;
+       updateTopHud();
+       saveScoreToLeaderboard('playing', 7);
+      }
       state.playerFrom = fVal || 'Taiwan';
       state.santaWish = wVal;
       playSound('chime');
