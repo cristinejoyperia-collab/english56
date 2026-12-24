@@ -180,8 +180,9 @@
     }
 
     /* =========================================================================
-       2B. CRYSTALLIZE-INSPIRED SAKURA PRELOADER
+       2B. LOVEFROM-INSPIRED MINIMALIST EDITORIAL COVER (#editorial-cover)
        ========================================================================= */
+    /* ================= CRYSTALLIZE-INSPIRED SAKURA PRELOADER ================= */
     #sakura-preloader {
       position: fixed;
       inset: 0;
@@ -288,9 +289,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* =========================================================================
-       2C. ANIMATED MUSEUM BACKGROUND & LOVEFROM-INSPIRED EDITORIAL COVER
-       ========================================================================= */
+    /* ================= ANIMATED MUSEUM BACKGROUND ON COVER ================= */
     .museum-bg {
       position: fixed;
       inset: 0;
@@ -387,7 +386,7 @@
       100% { transform: rotate(-5deg); opacity: 0.28; }
     }
 
-    /* Curated Gallery Wing Exhibition Frames (Left & Right Museum Wings) */
+    /* Curated Gallery Alcove Frames (Left & Right Museum Wings) */
     .museum-frames-layer {
       position: absolute;
       inset: 0;
@@ -2147,7 +2146,7 @@
       <div class="cover-meta-right">
         <span id="cover-clock" class="cover-clock">CHANGHUA &middot; --:-- CST</span>
         <button id="cover-lang-btn" class="cover-text-btn" type="button">EN / 繁中</button>
-        <button id="cover-theme-btn" class="cover-text-btn" type="button">Obsidian &middot; Twilight</button>
+        <button id="cover-theme-btn" class="cover-text-btn" type="button">Obsidian &middot; Day</button>
         <button id="cover-skip-btn" class="cover-text-btn accent-skip" type="button" data-i18n="cover_skip">Skip to Campus &rarr;</button>
       </div>
     </header>
@@ -2317,6 +2316,12 @@
       <span class="hide-sm" data-i18n="lucky_bloom">Lucky Bloom</span>
     </button>
 
+    <input type="file" id="car-photo-input" accept="image/png,image/jpeg,image/webp" hidden>
+    <button id="car-photo-btn" class="hud-btn" type="button" title="Upload Custom Car Photo (pinkcar.png)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M5 17H3v-5l2.5-5h13L21 12v5h-2"/><circle cx="7.5" cy="17" r="2.2"/><circle cx="16.5" cy="17" r="2.2"/><line x1="9.7" y1="17" x2="14.3" y2="17"/></svg>
+      <span class="hide-sm" data-i18n="car_photo">Car Photo</span>
+    </button>
+
     <button id="lang-btn" class="hud-btn" type="button" title="Switch Language / 切換語言">EN | 繁中</button>
 
     <button id="theme-btn" class="hud-btn" type="button" title="Switch Theme: Obsidian / Twilight / Day">
@@ -2346,6 +2351,7 @@
     <div class="drive-hint-bar">
       <span data-i18n="drive_hint">WASD / Arrows to Drive &bull; Click Ground to Auto-Drive</span>
       <button id="reset-blocks-btn" class="reset-blocks-btn" type="button" data-i18n="reset_blocks">[Reset Blocks]</button>
+      <button id="toggle-car-mode-btn" class="reset-blocks-btn" type="button" style="display:none;">[3D Car]</button>
     </div>
 
     <nav class="bottom-dock" aria-label="Campus Zones">
@@ -2885,6 +2891,9 @@
           ms_grades: 'Grade 5 & 6 English',
           ms_bilingual: 'Bilingual 2030',
           lucky_bloom: 'Lucky Bloom',
+          car_photo: 'Car Photo',
+          car_3d_mode: '[3D Car]',
+          car_img_mode: '[pinkcar.png]',
           board: 'Board',
           drive_hint: 'WASD / Arrows to Drive • Click Ground to Auto-Drive',
           reset_blocks: '[Reset Blocks]',
@@ -2931,6 +2940,9 @@
           ms_grades: '五、六年級英語',
           ms_bilingual: '2030 雙語國家',
           lucky_bloom: '幸運抽抽樂',
+          car_photo: '車輛照片',
+          car_3d_mode: '[3D 接駁車]',
+          car_img_mode: '[照片車]',
           board: '電子白板',
           drive_hint: 'WASD / 方向鍵駕駛 • 點擊地面自動前往',
           reset_blocks: '[重排積木]',
@@ -3263,9 +3275,7 @@
         langBtn.classList.toggle('active', lang === 'zh');
         if (coverLangBtn) coverLangBtn.textContent = lang === 'en' ? 'EN / 繁中' : '繁中 / EN';
         if (coverZhSub) coverZhSub.classList.toggle('visible', lang === 'zh');
-        if (state.activePadZone) {
-          zonePromptText.textContent = dict.press_explore + getZoneLabel(state.activePadZone);
-        }
+        if (window.__refreshCarModeLabel) window.__refreshCarModeLabel();
         updateDynamicCounts();
         if (drawer.classList.contains('open')) renderDrawerCards();
       }
@@ -3398,7 +3408,6 @@
         var H = window.innerHeight;
 
         function resizeLoader() {
-          if (finished) return;
           W = window.innerWidth;
           H = window.innerHeight;
           canvas.width = Math.floor(W * dpr);
@@ -3412,7 +3421,6 @@
         var pointerTiltX = 0;
         var pointerTiltY = 0;
         overlay.addEventListener('pointermove', function (e) {
-          if (finished) return;
           pointerTiltX = (e.clientX / W - 0.5) * 0.5;
           pointerTiltY = (e.clientY / H - 0.5) * 0.35;
           spinBoost = Math.min(0.06, spinBoost + 0.008);
@@ -3420,7 +3428,7 @@
 
         if (skipBtn) skipBtn.addEventListener('click', finishNow);
 
-        /* Pre-generate 42 crystalline sakura shatter shards */
+        /* Pre-generate 40 crystalline sakura shatter shards */
         var shards = [];
         var shardPalette = [
           'rgba(255, 240, 247, 0.92)',
@@ -3477,7 +3485,7 @@
             ctx.stroke();
           }
 
-          /* 5 Faceted Crystal Sakura Petals (with characteristic sakura notch) */
+          /* 5 Faceted Crystal Sakura Petals (with characteristic sakura notch!) */
           var petalLen = radius * (0.22 + 0.78 * growT);
           var petalW = petalLen * 0.44;
           for (var p = 0; p < 5; p++) {
@@ -3610,7 +3618,7 @@
             ctx.arc(cx, cy, baseRadius * (1 + s * 2.2), 0, Math.PI * 2);
             ctx.stroke();
 
-            /* Faceted Sakura Shards bursting outward */
+            /* Faceted Sakura Shards bursting outward with clean breathing space */
             for (var i = 0; i < shards.length; i++) {
               var sh = shards[i];
               sh.x += sh.vx;
@@ -4026,11 +4034,7 @@
           var ctx = c.getContext('2d');
           ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
           ctx.beginPath();
-          if (typeof ctx.roundRect === 'function') {
-            ctx.roundRect(10, 10, 492, 140, 24);
-          } else {
-            ctx.rect(10, 10, 492, 140);
-          }
+          ctx.roundRect(10, 10, 492, 140, 24);
           ctx.fill();
           ctx.lineWidth = 5;
           ctx.strokeStyle = hex;
@@ -4301,10 +4305,12 @@
         scene.add(fireflies);
 
         /* =========================================================================
-           8. SLEEK DARK-GRAPHITE & SATIN-ROSE MINI-SHUTTLE WITH HEADLIGHT BEAMS
+           8. SLEEK DARK-GRAPHITE & SATIN-ROSE MINI-SHUTTLE + CUSTOM PINKCAR.PNG
            ========================================================================= */
         var shuttle = new THREE.Group();
         var bodyGroup = new THREE.Group();
+        var shuttle3dMeshGroup = new THREE.Group();
+        bodyGroup.add(shuttle3dMeshGroup);
         shuttle.add(bodyGroup);
 
         var graphiteMat = new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.35, metalness: 0.4 });
@@ -4315,33 +4321,33 @@
         var chassis = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.72, 2.9), graphiteMat);
         chassis.position.y = 0.68;
         chassis.castShadow = true;
-        bodyGroup.add(chassis);
+        shuttle3dMeshGroup.add(chassis);
 
         var stripe = new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.16, 2.92), roseMat);
         stripe.position.y = 0.56;
-        bodyGroup.add(stripe);
+        shuttle3dMeshGroup.add(stripe);
 
         var cabin = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.68, 1.65), graphiteMat);
         cabin.position.set(0, 1.32, -0.15);
         cabin.castShadow = true;
-        bodyGroup.add(cabin);
+        shuttle3dMeshGroup.add(cabin);
 
         var windshield = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.44, 1.48), glassMat);
         windshield.position.set(0, 1.32, -0.1);
-        bodyGroup.add(windshield);
+        shuttle3dMeshGroup.add(windshield);
 
-        /* Glowing Front Headlights & Soft Ground Light Beams */
+        /* Glowing Front Headlights & Soft Ground Light Beams (shared by 3D shuttle & pinkcar.png) */
         var headMat = new THREE.MeshBasicMaterial({ color: 0xfef9c3 });
         var beamMat = new THREE.MeshBasicMaterial({ color: 0xfef3c7, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false });
         [-0.52, 0.52].forEach(function (hx) {
           var hl = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), headMat);
           hl.position.set(hx, 0.72, 1.44);
-          bodyGroup.add(hl);
+          shuttle3dMeshGroup.add(hl);
 
           var beam = new THREE.Mesh(new THREE.ConeGeometry(1.15, 5.2, 16, 1, true), beamMat);
           beam.rotation.x = -Math.PI / 2;
           beam.position.set(hx, 0.28, 4.0);
-          bodyGroup.add(beam);
+          shuttle.add(beam);
         });
 
         /* Glowing Red Tail / Brake Lights */
@@ -4349,7 +4355,7 @@
         [-0.54, 0.54].forEach(function (tx) {
           var tl = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.14, 0.08), tailMat);
           tl.position.set(tx, 0.72, -1.45);
-          bodyGroup.add(tl);
+          shuttle3dMeshGroup.add(tl);
         });
 
         var wheels = [];
@@ -4361,6 +4367,145 @@
           shuttle.add(w);
           wheels.push(w);
         });
+
+        /* Custom PNG Car Cutout Group (Auto-loads pinkcar.png or live uploaded photo) */
+        var customCarGroup = new THREE.Group();
+        customCarGroup.visible = false;
+
+        var carShadowDisc = new THREE.Mesh(
+          new THREE.CircleGeometry(1.48, 28),
+          new THREE.MeshBasicMaterial({ color: 0x050810, transparent: true, opacity: 0.52 })
+        );
+        carShadowDisc.rotation.x = -Math.PI / 2;
+        carShadowDisc.position.y = 0.19;
+        customCarGroup.add(carShadowDisc);
+
+        var carPinkGlow = new THREE.Mesh(
+          new THREE.RingGeometry(1.42, 1.62, 32),
+          new THREE.MeshBasicMaterial({ color: 0xf472b6, side: THREE.DoubleSide, transparent: true, opacity: 0.72 })
+        );
+        carPinkGlow.rotation.x = -Math.PI / 2;
+        carPinkGlow.position.y = 0.2;
+        customCarGroup.add(carPinkGlow);
+
+        var customCarSpriteMat = new THREE.SpriteMaterial({ transparent: true, alphaTest: 0.06 });
+        var customCarSprite = new THREE.Sprite(customCarSpriteMat);
+        customCarSprite.scale.set(3.5, 3.5, 1);
+        customCarSprite.position.set(0, 1.72, 0);
+        customCarGroup.add(customCarSprite);
+        shuttle.add(customCarGroup);
+
+        var hasCustomCarPhoto = false;
+        var useCustomCarPhoto = false;
+        var carTexRight = null;
+        var carTexLeft = null;
+        var carPhotoBtn = document.getElementById('car-photo-btn');
+        var carPhotoInput = document.getElementById('car-photo-input');
+        var toggleCarModeBtn = document.getElementById('toggle-car-mode-btn');
+
+        function buildCarPhotoTextures(img) {
+          var size = 512;
+          var cR = document.createElement('canvas');
+          cR.width = size;
+          cR.height = size;
+          var ctxR = cR.getContext('2d');
+          var iw = img.naturalWidth || img.width || 512;
+          var ih = img.naturalHeight || img.height || 512;
+          var fitScale = Math.min((size - 24) / iw, (size - 24) / ih);
+          var dw = iw * fitScale;
+          var dh = ih * fitScale;
+          var dx = (size - dw) / 2;
+          var dy = size - dh - 12;
+          ctxR.drawImage(img, dx, dy, dw, dh);
+
+          var cL = document.createElement('canvas');
+          cL.width = size;
+          cL.height = size;
+          var ctxL = cL.getContext('2d');
+          ctxL.translate(size, 0);
+          ctxL.scale(-1, 1);
+          ctxL.drawImage(cR, 0, 0);
+
+          if (carTexRight) carTexRight.dispose();
+          if (carTexLeft) carTexLeft.dispose();
+
+          carTexRight = new THREE.CanvasTexture(cR);
+          carTexRight.encoding = THREE.sRGBEncoding;
+          carTexLeft = new THREE.CanvasTexture(cL);
+          carTexLeft.encoding = THREE.sRGBEncoding;
+        }
+
+        function syncCarVisualMode() {
+          var showPhoto = hasCustomCarPhoto && useCustomCarPhoto;
+          shuttle3dMeshGroup.visible = !showPhoto;
+          wheels.forEach(function (w) { w.visible = !showPhoto; });
+          customCarGroup.visible = showPhoto;
+          if (carPhotoBtn) carPhotoBtn.classList.toggle('active', showPhoto);
+          if (toggleCarModeBtn) {
+            toggleCarModeBtn.style.display = hasCustomCarPhoto ? 'inline-block' : 'none';
+            toggleCarModeBtn.textContent = showPhoto ? I18N[state.lang].car_3d_mode : I18N[state.lang].car_img_mode;
+          }
+        }
+        window.__refreshCarModeLabel = syncCarVisualMode;
+
+        function applyCarPhotoImage(img) {
+          try {
+            buildCarPhotoTextures(img);
+            customCarSpriteMat.map = carTexRight;
+            customCarSpriteMat.needsUpdate = true;
+            hasCustomCarPhoto = true;
+            useCustomCarPhoto = true;
+            syncCarVisualMode();
+          } catch (err) {
+            console.error('Car photo texture error:', err);
+          }
+        }
+
+        function tryLoadCarPhotoUrl(url) {
+          var img = new Image();
+          img.onload = function () {
+            if (img.naturalWidth > 0) applyCarPhotoImage(img);
+          };
+          img.onerror = function () {
+            /* Fallback silently to the 3D Mini-Shuttle until pinkcar.png is placed in the folder */
+          };
+          img.src = url;
+        }
+
+        /* Auto-load pinkcar.png from your GitHub repository folder */
+        tryLoadCarPhotoUrl('pinkcar.png');
+
+        /* Live Upload Button so you can preview pinkcar.png right away */
+        if (carPhotoBtn && carPhotoInput) {
+          carPhotoBtn.addEventListener('click', function () {
+            playChime('click');
+            carPhotoInput.click();
+          });
+          carPhotoInput.addEventListener('change', function (e) {
+            var file = e.target.files && e.target.files[0];
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function (ev) {
+              var img = new Image();
+              img.onload = function () {
+                applyCarPhotoImage(img);
+                playChime('stamp');
+              };
+              img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+            carPhotoInput.value = '';
+          });
+        }
+
+        if (toggleCarModeBtn) {
+          toggleCarModeBtn.addEventListener('click', function () {
+            if (!hasCustomCarPhoto) return;
+            useCustomCarPhoto = !useCustomCarPhoto;
+            syncCarVisualMode();
+            playChime('click');
+          });
+        }
 
         shuttle.position.set(0, 0, 8.8);
         shuttle.rotation.y = Math.PI;
@@ -4683,6 +4828,20 @@
           wheels.forEach(function (w) { w.rotation.x += carSpeed * dt * 1.4; });
           bodyGroup.position.y = Math.abs(Math.sin(elapsedTotal * 12)) * Math.min(0.05, Math.abs(carSpeed) * 0.004);
 
+          if (hasCustomCarPhoto && useCustomCarPhoto) {
+            customCarSprite.position.y = 1.72 + Math.abs(Math.sin(elapsedTotal * 12)) * Math.min(0.09, Math.abs(carSpeed) * 0.007);
+            var screenDotX = fx * 18.5 + fz * -14.0;
+            if (screenDotX > 1.2 && carTexRight && customCarSpriteMat.map !== carTexRight) {
+              customCarSpriteMat.map = carTexRight;
+              customCarSpriteMat.needsUpdate = true;
+            } else if (screenDotX < -1.2 && carTexLeft && customCarSpriteMat.map !== carTexLeft) {
+              customCarSpriteMat.map = carTexLeft;
+              customCarSpriteMat.needsUpdate = true;
+            }
+            var targetTilt = Math.abs(carSpeed) > 0.35 ? (keys.left ? 0.05 : keys.right ? -0.05 : 0) : 0;
+            customCarSpriteMat.rotation += (targetTilt - customCarSpriteMat.rotation) * Math.min(1, dt * 10);
+          }
+
           if (targetRing.material.opacity > 0) {
             var s = 1 + Math.sin(elapsedTotal * 7) * 0.14;
             targetRing.scale.set(s, s, 1);
@@ -4777,5 +4936,4 @@
     })();
   </script>
 </body>
-<!-- END OF FULL FILE -->
 </html>
